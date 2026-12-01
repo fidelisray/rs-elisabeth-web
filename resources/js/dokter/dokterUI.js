@@ -401,9 +401,10 @@ export function createScheduleGrid(dokter) {
     activeDays.forEach((day) => {
         let slotsHtml = "";
         schedule[day].forEach((item) => {
-            const sessionList = Array.isArray(item.sessions) && item.sessions.length > 0
-                ? item.sessions
-                : item.jam.map((j, idx) => ({ jam: j, sesi: idx + 1 }));
+            const sessionList =
+                Array.isArray(item.sessions) && item.sessions.length > 0
+                    ? item.sessions
+                    : item.jam.map((j, idx) => ({ jam: j, sesi: idx + 1 }));
 
             sessionList.forEach((slot) => {
                 const jam = slot.jam;
@@ -465,7 +466,7 @@ export function createDoctorCard(dokter) {
                     <div class="col-12 col-md-4 col-xl-2 border-end text-center mb-3 mb-md-0 doctor-card-photo">
                         <div class="p-2 text-center">
                             <img
-                                src="https://mobile.rs-elisabeth.com/paramedic/${encodeURIComponent(dokter.paramedicCode)}.png"
+                                src="https://mobile.rs-elisabeth.com/paramedic/${encodeURIComponent(dokter.paramedicCode)}.webp"
                                 class="img-fluid mb-3 rounded-3"
                                 style="width:165px;height:200px;object-fit:cover;object-position:top center;"
                                 alt="${t("doctorPhoto")}"
@@ -768,9 +769,10 @@ export function renderModal(doctorData) {
         activeDays.forEach(([day, detail]) => {
             let timeSlotsHtml = "";
             detail.forEach((data) => {
-                const sessionList = Array.isArray(data.sessions) && data.sessions.length > 0
-                    ? data.sessions
-                    : data.jam.map((j, idx) => ({ jam: j, sesi: idx + 1 }));
+                const sessionList =
+                    Array.isArray(data.sessions) && data.sessions.length > 0
+                        ? data.sessions
+                        : data.jam.map((j, idx) => ({ jam: j, sesi: idx + 1 }));
 
                 sessionList.forEach((slot) => {
                     const jam = slot.jam;
