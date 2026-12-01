@@ -49,3 +49,6 @@ compose.yaml
 /docs
 /.codegraph
 switch-env.*
+.agents
+AGENTS.md
+boost.json
