@@ -1,0 +1,200 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Tests\TestCase;
+
+class CrmLeadSubmissionTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config([
+            'cache.default' => 'array',
+            'cms_api.base_url' => 'http://cms.local.test/api/v1/cms',
+            'cms_api.cons_id' => 'WEB-TEST',
+            'cms_api.secret_key' => 'SECRET-TEST-KEY',
+        ]);
+
+        Cache::flush();
+    }
+
+    public function test_crm_lead_submission_forwards_signed_payload_with_utm_and_returns_lead_code(): void
+    {
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/leads' => Http::response([
+                'success' => true,
+                'status_code' => 201,
+                'message' => 'Permintaan informasi berhasil diterima.',
+                'data' => [
+                    'lead_code' => 'LD-20261201-ABC123',
+                    'status' => 'new',
+                    'submitted_at' => '2026-12-01T10:30:00+07:00',
+                ],
+            ], 201),
+        ]);
+
+        $response = $this->postJson('/permintaan-informasi', [
+            'full_name' => 'Budi Santoso',
+            'phone_number' => '0812-3456-7890',
+            'email' => 'budi@example.test',
+            'message' => 'Mohon informasi rincian paket MCU jantung dan jadwal tersedia.',
+            'source_type' => 'promotion',
+            'source_id' => 42,
+            'utm_source' => 'instagram',
+            'utm_campaign' => 'mcu_desember',
+            'hp_website' => '',
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.lead_code', 'LD-20261201-ABC123');
+
+        Http::assertSent(function (Request $request): bool {
+            $body = json_decode($request->body(), true);
+
+            return $request->url() === 'http://cms.local.test/api/v1/cms/leads'
+                && $request->hasHeader('X-Cons-ID')
+                && $request->hasHeader('X-Timestamp')
+                && $request->hasHeader('X-Signature')
+                && ($body['phone_number'] ?? null) === '081234567890'
+                && ($body['source_type'] ?? null) === 'promotion'
+                && ($body['source_id'] ?? null) === 42
+                && ($body['utm_source'] ?? null) === 'instagram'
+                && ($body['utm_campaign'] ?? null) === 'mcu_desember'
+                && ($body['source_channel'] ?? null) === 'web_public';
+        });
+    }
+
+    public function test_crm_lead_submission_rejects_honeypot_and_invalid_inputs_without_calling_cms(): void
+    {
+        Http::fake();
+
+        $this->postJson('/permintaan-informasi', [
+            'full_name' => 'Bot Spam',
+            'phone_number' => '081234567890',
+            'message' => 'Spam message',
+            'source_type' => 'general',
+            'hp_website' => 'https://spam.example',
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors(['hp_website']);
+
+        $this->postJson('/permintaan-informasi', [
+            'full_name' => 'A',
+            'phone_number' => '123',
+            'email' => 'not-an-email',
+            'message' => 'Hi',
+            'source_type' => 'invalid_source',
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors(['full_name', 'phone_number', 'email', 'message', 'source_type']);
+
+        Http::assertNothingSent();
+    }
+
+    public function test_crm_lead_submission_maps_upstream_429_and_503_with_zero_pii_in_logs(): void
+    {
+        Log::spy();
+
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/leads' => Http::sequence()
+                ->push(['success' => false, 'message' => 'Too many requests'], 429, ['Retry-After' => '45'])
+                ->push(['success' => false, 'message' => 'Server error'], 500),
+        ]);
+
+        $payload = [
+            'full_name' => 'PII_SECRET_PATIENT_NAME',
+            'phone_number' => '081299998888',
+            'email' => 'pii.patient@example.test',
+            'message' => 'PII_SECRET_COMPLAINT_TEXT mohon info layanan.',
+            'source_type' => 'general',
+        ];
+
+        $this->postJson('/permintaan-informasi', $payload)
+            ->assertStatus(429)
+            ->assertHeader('Retry-After', '45');
+
+        $this->postJson('/permintaan-informasi', $payload)
+            ->assertStatus(503)
+            ->assertJsonPath('success', false);
+
+        Log::shouldHaveReceived('warning')->atLeast()->twice()->withArgs(function (string $message, array $context): bool {
+            $serialized = $message.' '.json_encode($context, JSON_THROW_ON_ERROR);
+
+            return ! str_contains($serialized, 'PII_SECRET_PATIENT_NAME')
+                && ! str_contains($serialized, '081299998888')
+                && ! str_contains($serialized, 'pii.patient@example.test')
+                && ! str_contains($serialized, 'PII_SECRET_COMPLAINT_TEXT');
+        });
+    }
+
+    public function test_public_pages_preserve_whatsapp_cta_and_render_crm_lead_triggers_and_modal(): void
+    {
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/promotions*' => Http::response([
+                'data' => [[
+                    'id' => 11,
+                    'title' => 'Paket MCU Jantung',
+                    'slug' => 'paket-mcu-jantung',
+                    'excerpt' => 'Ringkasan promo MCU.',
+                    'description' => '<p>Detail MCU.</p>',
+                    'is_active' => true,
+                ]],
+            ], 200),
+            'http://cms.local.test/api/v1/cms/facilities*' => Http::response([
+                'data' => [[
+                    'id' => 22,
+                    'name' => 'IGD 24 Jam',
+                    'slug' => 'igd-24-jam',
+                    'category' => 'Layanan Darurat',
+                    'description' => '<p>Siaga 24 jam.</p>',
+                    'wa_action_url' => 'https://wa.me/6281234567890',
+                    'has_appointment_cta' => true,
+                ]],
+            ], 200),
+            'http://cms.local.test/api/v1/cms/room-facilities/vip-anggrek*' => Http::response([
+                'data' => [
+                    'id' => 33,
+                    'name' => 'VIP Anggrek',
+                    'slug' => 'vip-anggrek',
+                    'tagline' => 'Kamar VIP',
+                    'description' => '<p>Deskripsi VIP.</p>',
+                ],
+            ], 200),
+        ]);
+
+        $this->get('/promotions')
+            ->assertOk()
+            ->assertSee('wa.me')
+            ->assertSee('data-crm-lead-trigger', false)
+            ->assertSee('data-lead-source-type="promotion"', false)
+            ->assertSee('data-promo-slug="paket-mcu-jantung"', false)
+            ->assertSee('id="crmLeadModal"', false);
+
+        $this->get('/fasilitas')
+            ->assertOk()
+            ->assertSee('wa.me')
+            ->assertSee('data-crm-lead-trigger', false)
+            ->assertSee('data-lead-source-type="facility_service"', false)
+            ->assertSee('id="crmLeadModal"', false);
+
+        $this->get('/ruang-perawatan/vip-anggrek')
+            ->assertOk()
+            ->assertSee('wa.me')
+            ->assertSee('data-crm-lead-trigger', false)
+            ->assertSee('data-lead-source-type="room_facility"', false)
+            ->assertSee('id="crmLeadModal"', false);
+
+        $this->get('/informasi-pelanggan')
+            ->assertOk()
+            ->assertSee('data-crm-lead-trigger', false)
+            ->assertSee('data-lead-source-type="general"', false)
+            ->assertSee('id="crmLeadModal"', false);
+    }
+}

@@ -198,7 +198,6 @@
                                     </div>
                                     @endif
 
-                                    @if(!empty($facility->wa_action_url) || $facility->has_appointment_cta)
                                     <div class="facility-cta">
                                         @if(!empty($facility->wa_action_url))
                                         <a href="{{ $facility->wa_action_url }}" target="_blank" rel="noopener" class="btn-primary-facility">
@@ -213,8 +212,19 @@
                                             <span>{{ __('Buat Janji') }}</span>
                                         </a>
                                         @endif
+
+                                        <button
+                                            type="button"
+                                            class="btn-outline-facility"
+                                            data-crm-lead-trigger
+                                            data-lead-source-type="facility_service"
+                                            data-lead-source-id="{{ $facility->id }}"
+                                            data-lead-context-title="{{ $facility->name }}"
+                                        >
+                                            <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+                                            <span>{{ __('Tanya Informasi Layanan') }}</span>
+                                        </button>
                                     </div>
-                                    @endif
                                 </div>
                             </article>
                             @endforeach
@@ -260,6 +270,8 @@
 
     </main>
 
+    @include('components.crm-lead-modal')
+
     {{-- ===== FOOTER ===== --}}
     @include('components.footer')
 
@@ -269,7 +281,8 @@
     @vite([
         'resources/js/navbar/navbar.js',
         'resources/js/navbar/navbar-dropdown.js',
-        'resources/js/facilities-and-services/facilities.js'
+        'resources/js/facilities-and-services/facilities.js',
+        'resources/js/components/crm-lead-modal.js'
     ])
     @include('components.json-ld')
     </body>

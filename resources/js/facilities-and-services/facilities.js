@@ -355,11 +355,25 @@ function initFacilitiesShowcase() {
         });
     }
 
-    // Penanganan deep-link hash URL (misal #facility-icu dari halaman Beranda)
+    // Penanganan deep-link query ?facility={slug} atau hash URL (#facility-icu dari halaman Beranda / Pratinjau CMS)
+    const queryParams = new URLSearchParams(window.location.search);
+    const queryFacility = (queryParams.get("facility") || "").trim();
     const hash = window.location.hash;
     let initialTarget = null;
 
-    if (hash && hash.length > 1) {
+    if (queryFacility !== "") {
+        const candidateId = queryFacility.startsWith("facility-")
+            ? queryFacility
+            : `facility-${queryFacility}`;
+        const matchingBtn = facilityButtons.find(
+            (btn) => btn.getAttribute("data-target") === candidateId
+        );
+        if (matchingBtn) {
+            initialTarget = candidateId;
+        }
+    }
+
+    if (!initialTarget && hash && hash.length > 1) {
         const hashId = decodeURIComponent(hash.substring(1));
         const matchingBtn = facilityButtons.find(
             (btn) => btn.getAttribute("data-target") === hashId

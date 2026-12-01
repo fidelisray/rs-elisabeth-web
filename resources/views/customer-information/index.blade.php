@@ -115,6 +115,36 @@
                     </div>
                 </div>
 
+                <!-- PERMINTAAN INFORMASI / HUBUNGI KAMI -->
+                <div class="row justify-content-center mt-5">
+                    <div class="col-md-10">
+                        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white text-center">
+                            <div class="mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center" style="width: 56px; height: 56px; background-color: rgba(2, 97, 153, 0.1); color: #026199;">
+                                <i class="fa-regular fa-envelope-open fs-4" aria-hidden="true"></i>
+                            </div>
+                            <h3 class="h4 fw-bold mb-2" style="color: #0f2744;">{{ __('Butuh Informasi Lebih Lanjut?') }}</h3>
+                            <p class="text-muted mb-4 mx-auto" style="max-width: 580px;">
+                                {{ __('Kirimkan pertanyaan Anda terkait layanan, jadwal, maupun persiapan kunjungan agar tim layanan pelanggan kami dapat menghubungi Anda kembali.') }}
+                            </p>
+                            <div class="d-flex flex-wrap justify-content-center gap-2">
+                                <button
+                                    type="button"
+                                    class="btn btn-primary rounded-pill px-4 py-2 fw-bold"
+                                    data-crm-lead-trigger
+                                    data-lead-source-type="general"
+                                    data-lead-source-id=""
+                                    data-lead-context-title="{{ __('Permintaan Informasi Umum') }}"
+                                >
+                                    <i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i> {{ __('Kirim Permintaan Informasi') }}
+                                </button>
+                                <a href="https://wa.me/{{ config('services.whatsapp.number') }}" target="_blank" rel="noopener" class="btn btn-outline-success rounded-pill px-4 py-2 fw-semibold">
+                                    <i class="fa-brands fa-whatsapp me-2" aria-hidden="true"></i> {{ __('Hubungi via WhatsApp') }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- LOKASI RUMAH SAKIT -->
                 <div class="section-title text-center mb-4 mt-5">
                     <h2 class="fw-bold">{{ __('Lokasi Rumah Sakit') }}</h2>
@@ -139,6 +169,7 @@
         </section>
     </main>
 
+    @include('components.crm-lead-modal')
     @include('components.footer')
 
     @include('components.floating-buttons')
@@ -146,7 +177,8 @@
     <script src="https://kit.fontawesome.com/726e331ad1.js" crossorigin="anonymous"></script>
     @vite([
         'resources/js/navbar/navbar.js',
-        'resources/js/navbar/navbar-dropdown.js'
+        'resources/js/navbar/navbar-dropdown.js',
+        'resources/js/components/crm-lead-modal.js'
     ])
     @include('components.json-ld')
     </body>

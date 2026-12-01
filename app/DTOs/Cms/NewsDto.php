@@ -17,7 +17,8 @@ class NewsDto
         public readonly ?string $image_path,
         public readonly ?string $image_url,
         public readonly bool $is_published,
-        public readonly ?Carbon $created_at
+        public readonly ?Carbon $created_at,
+        public readonly ?Carbon $published_at = null
     ) {}
 
     public static function fromArray(array $data): self
@@ -34,6 +35,14 @@ class NewsDto
             image_url: $data['image_url'] ?? null,
             is_published: (bool) ($data['is_published'] ?? false),
             created_at: isset($data['created_at']) ? Carbon::parse($data['created_at']) : null,
+            published_at: isset($data['published_at']) && is_string($data['published_at']) && trim($data['published_at']) !== ''
+                ? Carbon::parse($data['published_at'])
+                : null,
         );
+    }
+
+    public function effectivePublishedAt(): ?Carbon
+    {
+        return $this->published_at ?? $this->created_at;
     }
 }

@@ -480,7 +480,7 @@
                                 <div class="news-date d-flex justify-content-between align-items-center mb-2">
                                     <span>
                                         <i class="fa-regular fa-calendar me-1"></i>
-                                        {{ $item->created_at?->translatedFormat('d M Y') ?? now()->translatedFormat('d M Y') }}
+                                        {{ $item->effectivePublishedAt()?->translatedFormat('d M Y') ?? now()->translatedFormat('d M Y') }}
                                     </span>
                                     <span class="news-category-badge">{{ $item->tags ? Str::before($item->tags, ',') : __('Artikel Kesehatan') }}</span>
                                 </div>
@@ -537,7 +537,7 @@
                                 <div class="news-date d-flex justify-content-between align-items-center mb-2">
                                     <span>
                                         <i class="fa-regular fa-calendar me-1"></i>
-                                        {{ $item->created_at?->translatedFormat('d M Y') ?? now()->translatedFormat('d M Y') }}
+                                        {{ $item->effectivePublishedAt()?->translatedFormat('d M Y') ?? now()->translatedFormat('d M Y') }}
                                     </span>
                                     <span class="news-category-badge">{{ $item->category ?? __('Berita Umum') }}</span>
                                 </div>

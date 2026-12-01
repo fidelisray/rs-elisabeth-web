@@ -41,22 +41,36 @@
                             $promoTitle = $promo->title ?? __('Promo');
                             $promoDesc = $promo->description ?? __('Info spesial dari RS St. Elisabeth Semarang.');
                             $waText = __('Halo, saya ingin memesan promo :title', ['title' => $promoTitle]);
+                            $waUrl = 'https://wa.me/' . config('services.whatsapp.number') . '?text=' . urlencode($waText);
                         @endphp
                         <div class="col-md-4 mb-4">
                             <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden" 
                                  data-bs-toggle="modal" data-bs-target="#promoModal"
+                                 data-promo-id="{{ $promo->id }}"
+                                 data-promo-slug="{{ $promo->slug ?? '' }}"
                                  data-title="{{ $promoTitle }}"
                                  data-desc="{{ $promoDesc }}"
                                  data-img="{{ $imgSrc }}"
+                                 data-wa-url="{{ $waUrl }}"
                                  style="cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 .125rem .25rem rgba(0,0,0,.075)';">
                                 <img src="{{ $imgSrc }}" class="card-img-top" alt="{{ $promoTitle }}" style="height: 300px; object-fit: contain; background-color: #f8f9fa;">
                                 <div class="card-body d-flex flex-column">
                                     <h5 class="card-title fw-bold text-primary mb-3" style="text-transform: capitalize">{{ $promoTitle }}</h5>
                                     <p class="card-text text-muted flex-grow-1">{{ Str::limit($promo->excerpt ?? strip_tags($promoDesc), 120) }}</p>
-                                    <div class="mt-4">
-                                        <a href="https://wa.me/{{ config('services.whatsapp.number') }}?text={{ urlencode($waText) }}" target="_blank" class="btn btn-success w-100 rounded-pill fw-bold shadow-sm d-flex justify-content-center align-items-center">
+                                    <div class="mt-4 d-grid gap-2">
+                                        <a href="{{ $waUrl }}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn btn-success w-100 rounded-pill fw-bold shadow-sm d-flex justify-content-center align-items-center">
                                             <i class="fa-brands fa-whatsapp fs-5 me-2"></i> {{ __('Pesan Sekarang') }}
                                         </a>
+                                        <button
+                                            type="button"
+                                            class="btn btn-outline-primary w-100 rounded-pill fw-semibold d-flex justify-content-center align-items-center"
+                                            data-crm-lead-trigger
+                                            data-lead-source-type="promotion"
+                                            data-lead-source-id="{{ $promo->id }}"
+                                            data-lead-context-title="{{ $promoTitle }}"
+                                        >
+                                            <i class="fa-regular fa-envelope me-2" aria-hidden="true"></i> {{ __('Minta Info') }}
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -95,9 +109,20 @@
                                     <div class="mt-auto border-top pt-4">
                                         <p class="text-muted fw-semibold mb-3">{{ __('Dapatkan penawaran ini sekarang!') }}</p>
                                         <div class="d-flex flex-wrap gap-2">
-                                            <a href="https://wa.me/{{ config('services.whatsapp.number') }}" target="_blank" class="btn btn-success px-4 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center flex-grow-1 justify-content-center">
+                                            <a id="promoModalWaBtn" href="https://wa.me/{{ config('services.whatsapp.number') }}" target="_blank" rel="noopener" class="btn btn-success px-4 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center flex-grow-1 justify-content-center">
                                                 <i class="fa-brands fa-whatsapp fs-5 me-2"></i> {{ __('Hubungi Kami') }}
                                             </a>
+                                            <button
+                                                type="button"
+                                                id="promoModalLeadBtn"
+                                                class="btn btn-outline-primary px-4 py-2 rounded-pill fw-semibold d-flex align-items-center flex-grow-1 justify-content-center"
+                                                data-crm-lead-trigger
+                                                data-lead-source-type="promotion"
+                                                data-lead-source-id=""
+                                                data-lead-context-title=""
+                                            >
+                                                <i class="fa-regular fa-envelope me-2" aria-hidden="true"></i> {{ __('Minta Info') }}
+                                            </button>
                                             <button type="button" class="btn btn-light px-4 py-2 rounded-pill fw-semibold flex-grow-0" data-bs-dismiss="modal">{{ __('Tutup') }}</button>
                                         </div>
                                     </div>
@@ -110,6 +135,7 @@
         </section>
     </main>
 
+    @include('components.crm-lead-modal')
     @include('components.footer')
     @include('components.floating-buttons')
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
@@ -117,7 +143,8 @@
     @vite([
         'resources/js/navbar/navbar.js',
         'resources/js/navbar/navbar-dropdown.js',
-        'resources/js/promotions/promotions.js'
+        'resources/js/promotions/promotions.js',
+        'resources/js/components/crm-lead-modal.js'
     ])
     @include('components.json-ld')
     </body>

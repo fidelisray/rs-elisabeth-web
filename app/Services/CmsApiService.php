@@ -1053,4 +1053,127 @@ class CmsApiService
             ];
         }
     }
+
+    /**
+     * Mengambil payload pratinjau draf/terjadwal dari CMS secara langsung (tanpa cache).
+     * Token pratinjau tidak pernah dicatat ke log aplikasi.
+     *
+     * @return array{ok: bool, status: int, data: ?array<string, mixed>, meta: array<string, mixed>, message: ?string}
+     */
+    public function getContentPreview(string $module, int $id, string $token, string $locale = 'id'): array
+    {
+        $normalizedLocale = in_array($locale, ['id', 'en'], true) ? $locale : 'id';
+
+        try {
+            $response = $this->apiRequest()
+                ->withHeaders(['Accept-Language' => $normalizedLocale])
+                ->get("{$this->baseUrl}/preview/{$module}/{$id}", [
+                    'token' => $token,
+                    'lang' => $normalizedLocale,
+                ]);
+
+            $data = $response->json('data');
+            $meta = $response->json('meta');
+
+            if ($response->successful() && is_array($data)) {
+                return [
+                    'ok' => true,
+                    'status' => $response->status(),
+                    'data' => $data,
+                    'meta' => is_array($meta) ? $meta : [],
+                    'message' => null,
+                ];
+            }
+
+            $status = in_array($response->status(), [403, 404], true) ? $response->status() : 503;
+
+            Log::warning('CMS content preview request rejected', [
+                'module' => $module,
+                'id' => $id,
+                'http_code' => $response->status(),
+            ]);
+
+            return [
+                'ok' => false,
+                'status' => $status,
+                'data' => null,
+                'meta' => [],
+                'message' => match ($status) {
+                    403 => __('Tautan pratinjau tidak valid atau sudah kedaluwarsa.'),
+                    404 => __('Konten pratinjau tidak ditemukan.'),
+                    default => __('Layanan pratinjau belum tersedia saat ini. Silakan coba beberapa saat lagi.'),
+                },
+            ];
+        } catch (\Exception $e) {
+            Log::warning('CMS content preview unavailable', [
+                'module' => $module,
+                'id' => $id,
+                'exception_type' => get_class($e),
+            ]);
+
+            return [
+                'ok' => false,
+                'status' => 503,
+                'data' => null,
+                'meta' => [],
+                'message' => __('Layanan pratinjau belum tersedia saat ini. Silakan coba beberapa saat lagi.'),
+            ];
+        }
+    }
+
+    /**
+     * Mengirim permintaan informasi / prospek pasien ke CMS (POST /api/v1/cms/leads).
+     * Jangan retry POST otomatis dan jangan pernah menulis PII ke log.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    public function submitLead(array $payload): array
+    {
+        try {
+            $response = $this->postSigned("{$this->baseUrl}/leads", $payload);
+            $leadCode = $response->json('data.lead_code');
+
+            if ($response->successful() && $response->json('success') === true && is_string($leadCode) && trim($leadCode) !== '') {
+                return [
+                    'status' => 'success',
+                    'http_code' => $response->status(),
+                    'lead_code' => $leadCode,
+                    'submitted_at' => $response->json('data.submitted_at'),
+                    'message' => __('Permintaan informasi Anda berhasil dikirim. Tim kami akan segera menghubungi Anda.'),
+                ];
+            }
+
+            Log::warning('CMS CRM lead submission was not confirmed', [
+                'endpoint' => 'leads',
+                'http_code' => $response->status(),
+            ]);
+
+            $status = in_array($response->status(), [422, 429], true) ? $response->status() : 503;
+
+            return [
+                'status' => 'error',
+                'http_code' => $status,
+                'errors' => $status === 422 && is_array($response->json('errors')) ? $response->json('errors') : [],
+                'retry_after' => $status === 429 ? max(1, min(3600, (int) $response->header('Retry-After', '60'))) : null,
+                'message' => match ($status) {
+                    429 => __('Terlalu banyak pengiriman. Silakan coba lagi nanti.'),
+                    422 => __('Data belum dapat diterima. Periksa kembali isian formulir Anda.'),
+                    default => __('Layanan permintaan informasi belum tersedia. Silakan coba lagi nanti.'),
+                },
+            ];
+        } catch (\Exception $e) {
+            Log::warning('CMS CRM lead submission unavailable', [
+                'endpoint' => 'leads',
+                'exception_type' => get_class($e),
+            ]);
+
+            return [
+                'status' => 'exception',
+                'http_code' => 503,
+                'errors' => [],
+                'message' => __('Layanan permintaan informasi belum tersedia. Silakan coba lagi nanti.'),
+            ];
+        }
+    }
 }

@@ -8,6 +8,9 @@
     $alternateLocales = array_values(array_diff($ogLocales, [$ogLocale]));
 @endphp
 <meta name="description" content="{{ __('Rumah Sakit St. Elisabeth Semarang mengedepankan keselamatan, mutu, dan terpercaya serta menjadi sarana kehadiran cinta dan kuasa Allah, terakreditasi Paripurna oleh Komite Akreditasi Rumah Sakit KARS, dengan layanan IGD 24 Jam, Stroke Terpadu, dan Klinik Neurologi.') }}">
+@if(!empty($noindex))
+<meta name="robots" content="noindex, nofollow">
+@endif
 <meta property="og:locale" content="{{ $ogLocale }}">
 @foreach ($alternateLocales as $alternateLocale)
 <meta property="og:locale:alternate" content="{{ $alternateLocale }}">

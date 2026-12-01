@@ -47,7 +47,7 @@
                             <div class="news-card-body">
                                 <div class="news-date">
                                     <i class="fa-regular fa-calendar"></i>
-                                    {{ $item->created_at?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y') }}
+                                    {{ $item->effectivePublishedAt()?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y') }}
                                 </div>
                                 <a href="{{{ route('articles.show', ['slug' => $item->slug]) }}}">
                                     <h3 class="news-title">{{ $item->title }}</h3>

@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        @include('components.seo-meta', ['title' => ($news->title ?? 'ElisaNews') . ' - RS St. Elisabeth Semarang'])
+        @include('components.seo-meta', ['title' => ($news->title ?? 'ElisaNews') . ' - RS St. Elisabeth Semarang', 'noindex' => $noindex ?? false])
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
         @vite([
@@ -20,6 +20,9 @@
     </head>
     <body>
 
+    @if(!empty($previewMeta))
+        @include('components.preview-banner', ['previewMeta' => $previewMeta])
+    @endif
     @include('components.navbar')
 
         @include('components.hero-section', [
@@ -39,7 +42,7 @@
                     <div class="col-lg-10">
                         <div class="article-header text-center">
                             <div class="article-meta justify-content-center">
-                                <span><i class="fa-regular fa-calendar me-2"></i> {{ $news->created_at?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y') }}</span>
+                                <span><i class="fa-regular fa-calendar me-2"></i> {{ $news->effectivePublishedAt()?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y') }}</span>
                                 <span><i class="fa-regular fa-folder-open me-2"></i> {{ $news->category ?? __('Berita Umum') }}</span>
                             </div>
                         </div>

@@ -48,7 +48,7 @@
                                 <div class="news-date d-flex justify-content-between align-items-center mb-3">
                                     <span>
                                         <i class="fa-regular fa-calendar"></i>
-                                        {{ $item->created_at?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y') }}
+                                        {{ $item->effectivePublishedAt()?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y') }}
                                     </span>
                                     <span class="badge bg-primary rounded-pill" style="font-size: 0.75rem;">{{ $item->category ?? __('Berita Umum') }}</span>
                                 </div>
