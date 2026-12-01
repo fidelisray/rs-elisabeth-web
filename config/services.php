@@ -41,17 +41,18 @@ return [
         'token_ttl' => env('REGONLINE_TOKEN_TTL', 600),
         'poli_db_connection' => env('REGONLINE_POLI_DB_CONNECTION', 'sqlsrv'),
         'poli_cache_ttl' => (int) env('REGONLINE_POLI_CACHE_TTL', 300),
+        'poli_snapshot_path' => env('REGONLINE_POLI_SNAPSHOT_PATH', storage_path('app/json/regonline/poli_references.json')),
     ],
 
     'whatsapp' => (static function (): array {
         $raw = preg_replace('/\D+/', '', (string) env('HOSPITAL_WHATSAPP_NUMBER', '6282138907740')) ?: '6282138907740';
 
         $waNumber = str_starts_with($raw, '0')
-            ? '62' . substr($raw, 1)
+            ? '62'.substr($raw, 1)
             : $raw;
 
         $localDigits = str_starts_with($waNumber, '62')
-            ? '0' . substr($waNumber, 2)
+            ? '0'.substr($waNumber, 2)
             : $waNumber;
 
         $display = preg_replace('/^(\d{4})(\d{4})(\d+)$/', '$1-$2-$3', $localDigits) ?: $localDigits;

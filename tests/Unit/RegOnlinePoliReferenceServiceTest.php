@@ -9,19 +9,38 @@ use Tests\TestCase;
 
 class RegOnlinePoliReferenceServiceTest extends TestCase
 {
+    protected string $snapshotPath = '';
+
+    protected string $importSourcePath = '';
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->snapshotPath = sys_get_temp_dir().DIRECTORY_SEPARATOR.'regonline_poli_snapshot_'.uniqid('', true).'.json';
+        $this->importSourcePath = sys_get_temp_dir().DIRECTORY_SEPARATOR.'regonline_poli_import_'.uniqid('', true).'.json';
 
         config([
             'cache.default' => 'array',
             'services.regonline.poli_db_connection' => 'sqlsrv',
             'services.regonline.poli_cache_ttl' => 300,
+            'services.regonline.poli_snapshot_path' => $this->snapshotPath,
             'database.connections.sqlsrv.host' => '',
             'database.connections.sqlsrv.database' => '',
         ]);
 
         Cache::flush();
+    }
+
+    protected function tearDown(): void
+    {
+        foreach ([$this->snapshotPath, $this->importSourcePath] as $path) {
+            if ($path !== '' && is_file($path)) {
+                @unlink($path);
+            }
+        }
+
+        parent::tearDown();
     }
 
     public function test_get_poli_references_returns_cached_list_and_active_codes_derive_only_active(): void
@@ -34,7 +53,7 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
         Cache::put(RegOnlinePoliReferenceService::LIST_CACHE_KEY, $cachedReferences, 300);
 
-        $service = new RegOnlinePoliReferenceService();
+        $service = new RegOnlinePoliReferenceService;
 
         $this->assertSame($cachedReferences, $service->getPoliReferences());
         $this->assertSame(['PL-02', 'PL-31'], $service->getActivePoliCodes());
@@ -49,7 +68,7 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
         Cache::forever(RegOnlinePoliReferenceService::LIST_FALLBACK_CACHE_KEY, $fallbackReferences);
 
-        $service = new RegOnlinePoliReferenceService();
+        $service = new RegOnlinePoliReferenceService;
 
         $this->assertSame($fallbackReferences, $service->getPoliReferences());
         $this->assertSame(['PL-22'], $service->getActivePoliCodes());
@@ -59,18 +78,54 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
     {
         Cache::forever(RegOnlinePoliReferenceService::FALLBACK_CACHE_KEY, ['PL-01', 'PL-31']);
 
-        $service = new RegOnlinePoliReferenceService();
+        $service = new RegOnlinePoliReferenceService;
 
         $this->assertNull($service->getPoliReferences());
         $this->assertSame(['PL-01', 'PL-31'], $service->getActivePoliCodes());
     }
 
-    public function test_get_poli_references_returns_null_when_unconfigured_and_no_fallback(): void
+    public function test_get_poli_references_returns_null_and_logs_warning_once_when_unconfigured_and_no_fallback(): void
     {
-        $service = new RegOnlinePoliReferenceService();
+        Log::spy();
+
+        $service = new RegOnlinePoliReferenceService;
 
         $this->assertNull($service->getPoliReferences());
         $this->assertNull($service->getActivePoliCodes());
+        $this->assertTrue($service->lastFetchFailed());
+
+        Log::shouldHaveReceived('warning')->once();
+    }
+
+    public function test_get_poli_references_recovers_from_local_snapshot_after_cache_flush(): void
+    {
+        $service = new RegOnlinePoliReferenceService;
+        $summary = $service->importSnapshot([
+            ['kode_poli' => 'PL-31', 'nama_poli' => 'KLINIK ELISABETH BEDAH', 'isActive' => 'y'],
+            ['kode_poli' => 'PL-27', 'nama_poli' => 'KLINIK UMUM', 'isActive' => 'n'],
+            ['kode_poli' => 'PL-02', 'nama_poli' => 'KLINIK BEDAH', 'isActive' => 'y'],
+        ]);
+
+        $this->assertSame(3, $summary['total']);
+        $this->assertSame(2, $summary['active']);
+        $this->assertSame(1, $summary['inactive']);
+        $this->assertFileExists($this->snapshotPath);
+
+        // Simulasi cache:clear dan migrate:fresh --force pada database lokal.
+        Cache::flush();
+
+        $freshService = new RegOnlinePoliReferenceService;
+        $references = $freshService->getPoliReferences();
+        $activeCodes = $freshService->getActivePoliCodes();
+
+        $this->assertSame([
+            ['code' => 'PL-02', 'name' => 'KLINIK BEDAH', 'is_active' => true],
+            ['code' => 'PL-31', 'name' => 'KLINIK ELISABETH BEDAH', 'is_active' => true],
+            ['code' => 'PL-27', 'name' => 'KLINIK UMUM', 'is_active' => false],
+        ], $references);
+        $this->assertSame(['PL-02', 'PL-31'], $activeCodes);
+        $this->assertTrue(Cache::has(RegOnlinePoliReferenceService::LIST_CACHE_KEY));
+        $this->assertTrue(Cache::has(RegOnlinePoliReferenceService::CACHE_KEY));
     }
 
     public function test_get_poli_references_recovers_from_fallback_when_db_query_throws(): void
@@ -90,9 +145,8 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
         ];
         Cache::forever(RegOnlinePoliReferenceService::LIST_FALLBACK_CACHE_KEY, $fallbackReferences);
 
-        $service = new RegOnlinePoliReferenceService();
+        $service = new RegOnlinePoliReferenceService;
 
-        // Missing dbo.ref_poli_online on sqlite throws; service must recover safely from fallback
         $this->assertSame($fallbackReferences, $service->getPoliReferences(true));
         $this->assertSame(['PL-31'], $service->getActivePoliCodes());
     }
@@ -110,7 +164,7 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
         Log::spy();
 
-        $service = new RegOnlinePoliReferenceService();
+        $service = new RegOnlinePoliReferenceService;
 
         $this->assertNull($service->getPoliReferences());
         $this->assertNull($service->getActivePoliCodes());
@@ -135,8 +189,38 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
             ['code' => 'PL-27', 'name' => 'KLINIK UMUM', 'is_active' => false],
         ]);
 
-        $service = new RegOnlinePoliReferenceService();
+        $service = new RegOnlinePoliReferenceService;
 
         $this->assertSame(['PL-31'], $service->getActivePoliCodes(true));
+    }
+
+    public function test_sync_poli_ref_command_imports_snapshot_and_reports_status(): void
+    {
+        file_put_contents($this->importSourcePath, json_encode([
+            'items' => [
+                ['code' => 'PL-02', 'name' => 'KLINIK BEDAH', 'is_active' => true],
+                ['code' => 'PL-11', 'name' => 'KLINIK NYERI', 'is_active' => false],
+            ],
+        ], JSON_THROW_ON_ERROR));
+
+        $this->artisan('dokter:sync-poli-ref', ['--import' => $this->importSourcePath])
+            ->expectsOutputToContain('Impor selesai: 2 poli (1 aktif, 1 non-aktif).')
+            ->assertExitCode(0);
+
+        $this->assertFileExists($this->snapshotPath);
+        $this->assertSame(['PL-02'], Cache::get(RegOnlinePoliReferenceService::CACHE_KEY));
+
+        $this->artisan('dokter:sync-poli-ref', ['--status' => true])
+            ->expectsOutputToContain('2 poli (1 aktif)')
+            ->assertExitCode(0);
+    }
+
+    public function test_sync_poli_ref_command_fails_cleanly_for_missing_import_file(): void
+    {
+        $missingPath = sys_get_temp_dir().DIRECTORY_SEPARATOR.'missing_poli_snapshot_'.uniqid('', true).'.json';
+
+        $this->artisan('dokter:sync-poli-ref', ['--import' => $missingPath])
+            ->expectsOutputToContain('Berkas snapshot tidak ditemukan')
+            ->assertExitCode(1);
     }
 }

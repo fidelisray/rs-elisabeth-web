@@ -98,6 +98,8 @@ function resolveActivePoliSet(override) {
     return null;
 }
 
+export const REGONLINE_MAX_SESSION = 3;
+
 function getCommonClinicName(unitName = "") {
     return String(unitName).replace(/Klinik\s+(Elisabeth\s+)?/i, "").trim().toLowerCase();
 }
@@ -106,33 +108,44 @@ function isElisabethClinic(unitName = "") {
     return String(unitName).toLowerCase().includes("elisabeth");
 }
 
-// Menentukan status bookable berdasarkan referensi aktif dbo.ref_poli_online dan aturan sesi Elisabeth vs Reguler
+// Menentukan status bookable dari referensi aktif dbo.ref_poli_online, batas sesi RegOnline, dan aturan Elisabeth vs Reguler.
 function markRegOnlineBookableSlots(doc, activePoliSet = null) {
     state.days.forEach((day) => {
         const dayItems = doc.schedule[day] || [];
         if (dayItems.length === 0) return;
 
-        // Unit yang tidak aktif di ref_poli_online tidak ikut dihitung dalam rasio Elisabeth vs Reguler
+        // Fail-closed: tanpa referensi poli aktif, semua slot tampil statis agar tidak salah redirect ke RegOnline.
+        if (activePoliSet === null) {
+            dayItems.forEach((item) => {
+                item.sessions = item.sessions.map((slot) => ({ ...slot, bookable: false }));
+            });
+            return;
+        }
+
+        // Unit non-aktif dan sesi di atas batas maksimum tidak ikut dihitung dalam rasio Elisabeth vs Reguler.
         const clinicStats = new Map();
         dayItems.forEach((item) => {
             const unitCode = String(item.serviceUnitCode || "").trim();
-            if (activePoliSet !== null && !activePoliSet.has(unitCode)) return;
+            if (!activePoliSet.has(unitCode)) return;
+
+            const eligibleCount = item.sessions.filter(
+                (slot) => Number(slot.sesi) <= REGONLINE_MAX_SESSION,
+            ).length;
+            if (eligibleCount === 0) return;
 
             const key = getCommonClinicName(item.serviceUnitName);
             const stat = clinicStats.get(key) ?? { elisabeth: 0, biasa: 0 };
             if (isElisabethClinic(item.serviceUnitName)) {
-                stat.elisabeth += item.sessions.length;
+                stat.elisabeth += eligibleCount;
             } else {
-                stat.biasa += item.sessions.length;
+                stat.biasa += eligibleCount;
             }
             clinicStats.set(key, stat);
         });
 
         dayItems.forEach((item) => {
             const unitCode = String(item.serviceUnitCode || "").trim();
-            const isPoliActive = activePoliSet === null || activePoliSet.has(unitCode);
-
-            if (!isPoliActive) {
+            if (!activePoliSet.has(unitCode)) {
                 item.sessions = item.sessions.map((slot) => ({ ...slot, bookable: false }));
                 return;
             }
@@ -143,12 +156,17 @@ function markRegOnlineBookableSlots(doc, activePoliSet = null) {
             const hasMultipleRegularSessions = stat.biasa > 1;
 
             item.sessions = item.sessions.map((slot) => {
+                const sesi = Number(slot.sesi);
+                if (sesi > REGONLINE_MAX_SESSION) {
+                    return { ...slot, bookable: false };
+                }
+
                 if (!hasElisabeth || isElisabeth || !hasMultipleRegularSessions) {
                     return { ...slot, bookable: true };
                 }
 
-                // Ada Klinik Elisabeth & Klinik Reguler sesi > 1: Sesi 1 non-bookable, Sesi 2+ bookable
-                return { ...slot, bookable: Number(slot.sesi) !== 1 };
+                // Ada Klinik Elisabeth & Klinik Reguler sesi > 1: Sesi 1 non-bookable, Sesi 2-3 bookable.
+                return { ...slot, bookable: sesi !== 1 };
             });
         });
     });

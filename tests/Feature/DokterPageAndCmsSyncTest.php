@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Services\RegOnlinePoliReferenceService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -30,6 +31,8 @@ class DokterPageAndCmsSyncTest extends TestCase
             'cms_api.webhook.cons_id' => $this->webhookConsId,
             'cms_api.webhook.secret_key' => $this->webhookSecretKey,
             'cms_api.webhook.tolerance_seconds' => 300,
+            'database.connections.sqlsrv.host' => '',
+            'database.connections.sqlsrv.database' => '',
             'cache.default' => 'array',
         ]);
 
@@ -214,7 +217,7 @@ class DokterPageAndCmsSyncTest extends TestCase
             'database.connections.sqlsrv.database' => '',
         ]);
 
-        Cache::put(\App\Services\RegOnlinePoliReferenceService::LIST_CACHE_KEY, [
+        Cache::put(RegOnlinePoliReferenceService::LIST_CACHE_KEY, [
             ['code' => 'PL-31', 'name' => 'KLINIK ELISABETH BEDAH', 'is_active' => true],
             ['code' => 'PL-27', 'name' => 'KLINIK UMUM', 'is_active' => false],
         ], 300);
@@ -248,5 +251,43 @@ class DokterPageAndCmsSyncTest extends TestCase
             ->assertSee('Specialty')
             ->assertSee('Search clinic...');
     }
-}
 
+    public function test_dokter_page_embeds_null_active_poli_when_unavailable_and_recovers_from_snapshot(): void
+    {
+        $snapshotPath = sys_get_temp_dir().DIRECTORY_SEPARATOR.'dokter_page_poli_snapshot_'.uniqid('', true).'.json';
+
+        try {
+            config([
+                'database.connections.sqlsrv.host' => '',
+                'database.connections.sqlsrv.database' => '',
+                'services.regonline.poli_snapshot_path' => $snapshotPath,
+            ]);
+
+            Http::fake([
+                'https://medin.invalid/medinfrasapi/rsses/api/reference/master/lst_spc' => Http::response([
+                    'Data' => json_encode([
+                        ['Type' => 'lst_spc^SPECIALTY', 'Code' => 'KSM-04', 'Name' => 'BEDAH DIGESTIF'],
+                    ]),
+                ], 200),
+            ]);
+
+            $this->get('/dokter')
+                ->assertOk()
+                ->assertSee('id="regonline-active-poli-json" type="application/json">null</script>', false);
+
+            app(RegOnlinePoliReferenceService::class)->importSnapshot([
+                ['code' => 'PL-02', 'name' => 'KLINIK BEDAH', 'is_active' => true],
+                ['code' => 'PL-27', 'name' => 'KLINIK UMUM', 'is_active' => false],
+            ]);
+            Cache::flush();
+
+            $this->get('/dokter')
+                ->assertOk()
+                ->assertSee('id="regonline-active-poli-json" type="application/json">["PL-02"]</script>', false);
+        } finally {
+            if (is_file($snapshotPath)) {
+                @unlink($snapshotPath);
+            }
+        }
+    }
+}

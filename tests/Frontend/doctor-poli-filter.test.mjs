@@ -9,6 +9,7 @@ import {
     getSpecialtyCounts,
     matchesPoliOptionQuery,
     preprocessingApiData,
+    REGONLINE_MAX_SESSION,
     resetReferenceCaches,
     setDoctorContext,
     shouldShowSpecialtyOption,
@@ -844,5 +845,140 @@ test('shouldShowSpecialtyOption hides zero-doctor specialties dynamically while 
     assert.equal(
         shouldShowSpecialtyOption({ count: 0, isChecked: false, label: 'Penyakit Dalam', query: '' }),
         false,
+    );
+});
+
+test('preprocessingApiData fails closed when activePoliCodes is null and renders static divs everywhere', () => {
+    resetReferenceCaches();
+    const doctors = preprocessingApiData(SAMPLE_RAW_SCHEDULES, null, null);
+
+    assert.ok(doctors.length > 0);
+    for (const doc of doctors) {
+        for (const day of state.days) {
+            for (const item of doc.schedule[day] || []) {
+                for (const slot of item.sessions) {
+                    assert.equal(slot.bookable, false);
+                }
+            }
+        }
+    }
+
+    const modalCardsEl = { innerHTML: '' };
+    const fotoEl = { innerHTML: '' };
+    const namaEl = { textContent: '' };
+    const specBadgeEl = { textContent: '' };
+    globalThis.document = {
+        documentElement: { lang: 'id' },
+        getElementById: (id) => ({
+            'modal-schedule-cards': modalCardsEl,
+            'foto-dokter': fotoEl,
+            namaDokter: namaEl,
+        }[id] ?? null),
+        querySelector: (selector) => (selector === '#detailDokter .speciality-title' ? specBadgeEl : null),
+        querySelectorAll: () => [],
+    };
+
+    try {
+        const prabani = doctors.find((d) => d.paramedicCode === '0033011295');
+        const { html: cardHtml } = createScheduleGrid(prabani);
+        assert.doesNotMatch(cardHtml, /jadwal-slot-interactive/);
+        assert.match(cardHtml, /<div class="jadwal-slot">/);
+
+        renderModal(prabani);
+        assert.doesNotMatch(modalCardsEl.innerHTML, /jadwal-slot-interactive/);
+        assert.match(modalCardsEl.innerHTML, /<div class="modal-time-slot">/);
+    } finally {
+        delete globalThis.document;
+    }
+});
+
+test('REGONLINE_MAX_SESSION disables sessions above 3 without inflating regular session count', () => {
+    assert.equal(REGONLINE_MAX_SESSION, 3);
+    resetReferenceCaches();
+
+    const doctors = preprocessingApiData([
+        // Day 1: active PL-02 with sessions 1..4 only (no Elisabeth) -> 1..3 bookable, 4 non-bookable.
+        {
+            ParamedicCode: 'DOC-MAX-1',
+            ParamedicName: 'dr. Max Sesi',
+            SpecialityCode: 'KSM-04',
+            SpecialtyName: 'BEDAH DIGESTIF',
+            ServiceUnitCode: 'PL-02',
+            ServiceUnitName: 'KLINIK BEDAH',
+            DayNumber: 1,
+            ListTimeSchedule: [
+                { StartTime: '08:00', EndTime: '09:00', Session: 1 },
+                { StartTime: '10:00', EndTime: '11:00', Session: 2 },
+                { StartTime: '13:00', EndTime: '14:00', Session: 3 },
+                { StartTime: '16:00', EndTime: '17:00', Session: 4 },
+            ],
+        },
+        // Day 2: active PL-02 (sessions 1 & 4) + active PL-31 Elisabeth (session 1) -> eligible regular count is 1, so session 1 stays bookable.
+        {
+            ParamedicCode: 'DOC-MAX-1',
+            ParamedicName: 'dr. Max Sesi',
+            SpecialityCode: 'KSM-04',
+            SpecialtyName: 'BEDAH DIGESTIF',
+            ServiceUnitCode: 'PL-02',
+            ServiceUnitName: 'KLINIK BEDAH',
+            DayNumber: 2,
+            ListTimeSchedule: [
+                { StartTime: '08:00', EndTime: '10:00', Session: 1 },
+                { StartTime: '16:00', EndTime: '18:00', Session: 4 },
+            ],
+        },
+        {
+            ParamedicCode: 'DOC-MAX-1',
+            ParamedicName: 'dr. Max Sesi',
+            SpecialityCode: 'KSM-04',
+            SpecialtyName: 'BEDAH DIGESTIF',
+            ServiceUnitCode: 'PL-31',
+            ServiceUnitName: 'KLINIK ELISABETH BEDAH',
+            DayNumber: 2,
+            ListTimeSchedule: [{ StartTime: '10:00', EndTime: '12:00', Session: 1 }],
+        },
+        // Day 3: active PL-02 (sessions 1, 2, 4) + active PL-31 Elisabeth (session 1) -> eligible regular count is 2, so session 1 & 4 are non-bookable and session 2 is bookable.
+        {
+            ParamedicCode: 'DOC-MAX-1',
+            ParamedicName: 'dr. Max Sesi',
+            SpecialityCode: 'KSM-04',
+            SpecialtyName: 'BEDAH DIGESTIF',
+            ServiceUnitCode: 'PL-02',
+            ServiceUnitName: 'KLINIK BEDAH',
+            DayNumber: 3,
+            ListTimeSchedule: [
+                { StartTime: '08:00', EndTime: '10:00', Session: 1 },
+                { StartTime: '10:00', EndTime: '12:00', Session: 2 },
+                { StartTime: '16:00', EndTime: '18:00', Session: 4 },
+            ],
+        },
+        {
+            ParamedicCode: 'DOC-MAX-1',
+            ParamedicName: 'dr. Max Sesi',
+            SpecialityCode: 'KSM-04',
+            SpecialtyName: 'BEDAH DIGESTIF',
+            ServiceUnitCode: 'PL-31',
+            ServiceUnitName: 'KLINIK ELISABETH BEDAH',
+            DayNumber: 3,
+            ListTimeSchedule: [{ StartTime: '09:00', EndTime: '11:00', Session: 1 }],
+        },
+    ], null, ['PL-02', 'PL-31']);
+
+    const doc = doctors[0];
+    assert.deepEqual(
+        doc.schedule[1][0].sessions.map((s) => [s.sesi, s.bookable]),
+        [[1, true], [2, true], [3, true], [4, false]],
+    );
+    assert.deepEqual(
+        doc.schedule[2][0].sessions.map((s) => [s.sesi, s.bookable]),
+        [[1, true], [4, false]],
+    );
+    assert.deepEqual(
+        doc.schedule[2][1].sessions.map((s) => [s.sesi, s.bookable]),
+        [[1, true]],
+    );
+    assert.deepEqual(
+        doc.schedule[3][0].sessions.map((s) => [s.sesi, s.bookable]),
+        [[1, false], [2, true], [4, false]],
     );
 });

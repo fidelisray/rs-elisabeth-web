@@ -75,6 +75,7 @@ Jadwal Dokter Styles - Card Grid (Doctor Card on the main list)
     position: relative;
     overflow: hidden;
     min-height: 54px;
+    cursor: default;
 }
 
 /* Interactive slot button styling - Anti-glitch Smooth Hover */
@@ -101,13 +102,13 @@ Jadwal Dokter Styles - Card Grid (Doctor Card on the main list)
     outline-offset: 2px;
 }
 
-/* Floating bottom overlay action banner - Smooth Slide-up (Zero Layout Shift) */
+/* Floating bottom overlay action banner (WCAG AA contrast >= 4.5:1 across full gradient) */
 .jadwal-slot-interactive .slot-action-badge {
     position: absolute;
     inset-inline: 0;
     bottom: 0;
     height: 24px;
-    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    background: linear-gradient(135deg, #0275b8 0%, var(--secondary-color) 100%);
     color: #ffffff;
     font-size: 0.67rem;
     font-weight: 700;
@@ -206,6 +207,11 @@ Jadwal Dokter Styles - Card Grid (Doctor Card on the main list)
     position: relative;
     overflow: hidden;
     min-height: 54px;
+    cursor: default;
+}
+
+.modal-time-slot.jadwal-slot-interactive {
+    cursor: pointer;
 }
 
 /* ==================================================
@@ -333,5 +339,17 @@ Jadwal Dokter Styles - Card Grid (Doctor Card on the main list)
     .jadwal-day-col {
         flex: 1 1 100%;
         max-width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jadwal-slot-interactive,
+    .jadwal-slot-interactive .slot-action-badge,
+    #bookingConfirmModal #bookingModalConfirmBtn {
+        transition: none;
+    }
+
+    #bookingConfirmModal #bookingModalConfirmBtn:hover {
+        transform: none;
     }
 }
