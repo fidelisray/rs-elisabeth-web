@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Services\DoctorApiService;
-use App\Services\CmsApiService;
 use App\DTOs\Cms\ArticleDto;
-use App\DTOs\Cms\NewsDto;
-use App\DTOs\Cms\PromotionDto;
 use App\DTOs\Cms\BannerPromotionDto;
 use App\DTOs\Cms\FacilityServiceDto;
+use App\DTOs\Cms\NewsDto;
+use App\DTOs\Cms\PromotionDto;
+use App\Services\CmsApiService;
+use App\Services\DoctorApiService;
 
 class HomeController extends Controller
 {
@@ -19,10 +18,20 @@ class HomeController extends Controller
     ) {}
 
     public const HOME_NEWS_LIMIT = 3;
+
     public const HOME_ARTICLES_LIMIT = 3;
+
     public const HOME_PROMOTIONS_LIMIT = 3;
 
     public function index()
+    {
+        return view('home.index', $this->buildHomeViewData());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function buildHomeViewData(): array
     {
         // 1. Ambil data spesialisasi dokter (dari Medinfras API)
         $spesialisasi = $this->doctorApiService->getDaftarSpesialisasi();
@@ -30,48 +39,48 @@ class HomeController extends Controller
         // 2. Ambil data Artikel Kesehatan (dari Headless CMS)
         $rawArticles = $this->cmsApiService->getArticles();
         $latestArticles = collect($rawArticles)
-                            ->map(fn($item) => ArticleDto::fromArray($item))
-                            ->take(self::HOME_ARTICLES_LIMIT)
-                            ->values()
-                            ->all();
+            ->map(fn ($item) => ArticleDto::fromArray($item))
+            ->take(self::HOME_ARTICLES_LIMIT)
+            ->values()
+            ->all();
 
         // 3. Ambil data Berita / ElisaNews (dari Headless CMS)
         $rawNews = $this->cmsApiService->getNews();
         $latestNews = collect($rawNews)
-                        ->map(fn($item) => NewsDto::fromArray($item))
-                        ->take(self::HOME_NEWS_LIMIT)
-                        ->values()
-                        ->all();
-        
+            ->map(fn ($item) => NewsDto::fromArray($item))
+            ->take(self::HOME_NEWS_LIMIT)
+            ->values()
+            ->all();
+
         // 4. Ambil data Promo (dari Headless CMS)
         $rawPromotions = $this->cmsApiService->getPromotions();
         $promotions = collect($rawPromotions)
-                        ->map(fn($item) => PromotionDto::fromArray($item))
-                        ->where('is_active', true)
-                        ->take(self::HOME_PROMOTIONS_LIMIT)
-                        ->values()
-                        ->all();
+            ->map(fn ($item) => PromotionDto::fromArray($item))
+            ->where('is_active', true)
+            ->take(self::HOME_PROMOTIONS_LIMIT)
+            ->values()
+            ->all();
 
         // 5. Ambil data Banner Promotions (dari Headless CMS)
         $rawBanners = $this->cmsApiService->getBannerPromotions();
         $banners = collect($rawBanners)
-                        ->map(fn($item) => BannerPromotionDto::fromArray($item))
-                        ->toArray();
-        
+            ->map(fn ($item) => BannerPromotionDto::fromArray($item))
+            ->toArray();
+
         // 6. Ambil data Facility Services (dari Headless CMS)
         $rawFacilities = $this->cmsApiService->getFacilities();
         $facilities = collect($rawFacilities)
-                        ->map(fn($item) => FacilityServiceDto::fromArray($item))
-                        ->take(6)
-                        ->toArray();
+            ->map(fn ($item) => FacilityServiceDto::fromArray($item))
+            ->take(6)
+            ->toArray();
 
-        return view('home.index', compact(
-            'spesialisasi', 
-            'latestArticles', 
-            'latestNews', 
-            'promotions', 
-            'banners', 
+        return compact(
+            'spesialisasi',
+            'latestArticles',
+            'latestNews',
+            'promotions',
+            'banners',
             'facilities'
-        ));
+        );
     }
 }

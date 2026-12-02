@@ -21,6 +21,7 @@
         'promotions' => __('Promo & Penawaran'),
         'facility_services' => __('Fasilitas & Layanan'),
         'room_facilities' => __('Ruang Perawatan'),
+        'site_themes' => __('Tema Situs'),
         default => __('Konten'),
     };
 @endphp

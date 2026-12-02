@@ -9,9 +9,12 @@ use App\DTOs\Cms\FacilityServiceDto;
 use App\DTOs\Cms\NewsDto;
 use App\DTOs\Cms\PromotionDto;
 use App\DTOs\Cms\RoomFacilityDto;
+use App\DTOs\Cms\SiteThemeDto;
 use App\Services\CmsApiService;
+use App\Services\SiteThemeService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\View;
 
 class ContentPreviewController extends Controller
 {
@@ -24,10 +27,13 @@ class ContentPreviewController extends Controller
         'promotions',
         'facility_services',
         'room_facilities',
+        'site_themes',
     ];
 
     public function __construct(
-        protected CmsApiService $cmsApiService
+        protected CmsApiService $cmsApiService,
+        protected SiteThemeService $siteThemeService,
+        protected HomeController $homeController
     ) {}
 
     public function show(Request $request): Response
@@ -95,9 +101,30 @@ class ContentPreviewController extends Controller
                 'previewMeta' => $previewMeta,
                 'noindex' => true,
             ]),
+            'site_themes' => $this->renderSiteThemePreview($data, $previewMeta),
         };
 
         return $this->withNoStoreHeaders($response);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $previewMeta
+     */
+    private function renderSiteThemePreview(array $data, array $previewMeta): Response
+    {
+        $previewTheme = SiteThemeDto::fromCmsArray($data, isPreview: true);
+        $this->siteThemeService->overrideForPreview($previewTheme);
+        View::share('activeSiteTheme', $previewTheme);
+
+        return response()->view('home.index', array_merge(
+            $this->homeController->buildHomeViewData(),
+            [
+                'activeSiteTheme' => $previewTheme,
+                'previewMeta' => $previewMeta,
+                'noindex' => true,
+            ]
+        ));
     }
 
     private function errorResponse(int $status, string $message): Response

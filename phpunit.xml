@@ -27,6 +27,7 @@
         <env name="DB_URL" value=""/>
         <env name="DB_SQLSRV_HOST" value=""/>
         <env name="DB_SQLSRV_DATABASE" value=""/>
+        <env name="THEMATIC_UI_CMS_ENABLED" value="false"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

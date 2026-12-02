@@ -214,10 +214,15 @@ class CmsApiService
             'doctors',
             'online_libraries',
             'dynamic_forms',
+            'site_themes',
         ];
 
         if ($module !== 'all' && ! in_array($module, $supportedModules, true)) {
             return ['flushed' => null, 'tags' => [], 'status' => 'unknown_module'];
+        }
+
+        if ($module === 'all' || $module === 'site_themes') {
+            Cache::forget($this->siteThemeFallbackCacheKey());
         }
 
         if (Cache::supportsTags()) {
@@ -1175,5 +1180,74 @@ class CmsApiService
                 'message' => __('Layanan permintaan informasi belum tersedia. Silakan coba lagi nanti.'),
             ];
         }
+    }
+
+    /**
+     * Mengambil konfigurasi tema UI aktif dari Headless CMS (GET /api/v1/cms/site-theme).
+     * Memakai cache bertag + invalidasi webhook serta fallback cache terakhir saat CMS gangguan.
+     *
+     * @return ?array<string, mixed>
+     */
+    public function getSiteTheme(): ?array
+    {
+        if (trim($this->baseUrl) === '') {
+            return null;
+        }
+
+        $ttl = $this->cacheTtl('site_themes');
+        $cacheKey = 'cms_site_theme_active';
+
+        $cached = $this->getTaggedCache('site_themes', $cacheKey);
+        if (is_array($cached)) {
+            return ($cached['__empty'] ?? false) === true ? null : $cached;
+        }
+
+        $fallbackKey = $this->siteThemeFallbackCacheKey();
+
+        try {
+            $response = $this->apiRequest()
+                ->timeout(min($this->timeout, 5))
+                ->get("{$this->baseUrl}/site-theme");
+
+            if ($response->successful()) {
+                $data = $response->json('data');
+
+                if (is_array($data) && $data !== []) {
+                    $this->putTaggedCache('site_themes', $cacheKey, $data, $ttl);
+                    Cache::put($fallbackKey, $data, now()->addDays(7));
+
+                    return $data;
+                }
+
+                // CMS secara eksplisit mengembalikan data kosong/null: nonaktifkan tema.
+                $this->putTaggedCache('site_themes', $cacheKey, ['__empty' => true], $ttl);
+                Cache::forget($fallbackKey);
+
+                return null;
+            }
+
+            if ($response->status() === 404) {
+                $this->putTaggedCache('site_themes', $cacheKey, ['__empty' => true], min($ttl, 120));
+
+                return null;
+            }
+
+            Log::warning('CMS API - Gagal mengambil konfigurasi Site Theme', [
+                'http_code' => $response->status(),
+            ]);
+        } catch (\Exception $e) {
+            Log::warning('CMS API - Site Theme sementara tidak tersedia', [
+                'exception_type' => get_class($e),
+            ]);
+        }
+
+        $lastGood = Cache::get($fallbackKey);
+
+        return is_array($lastGood) && $lastGood !== [] ? $lastGood : null;
+    }
+
+    protected function siteThemeFallbackCacheKey(): string
+    {
+        return "cms_site_theme_last_good:{$this->scopeKey()}";
     }
 }

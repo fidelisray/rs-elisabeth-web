@@ -2,13 +2,15 @@
 
 namespace App\Providers;
 
+use App\Services\CmsApiService;
+use App\Services\DoctorApiService;
+use App\Services\FeedbackService;
+use App\Services\HospitalApiService;
+use App\Services\SiteThemeService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use App\Services\DoctorApiService;
-use App\Services\FeedbackService;
-use App\Services\HospitalApiService;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,13 +21,16 @@ class AppServiceProvider extends ServiceProvider
     {
         //
         $this->app->singleton(DoctorApiService::class, function ($app) {
-            return new DoctorApiService();
+            return new DoctorApiService;
         });
         $this->app->singleton(FeedbackService::class, function ($app) {
-            return new FeedbackService();
+            return new FeedbackService;
         });
         $this->app->singleton(HospitalApiService::class, function ($app) {
-            return new HospitalApiService();
+            return new HospitalApiService;
+        });
+        $this->app->scoped(SiteThemeService::class, function ($app) {
+            return new SiteThemeService($app->make(CmsApiService::class));
         });
     }
 

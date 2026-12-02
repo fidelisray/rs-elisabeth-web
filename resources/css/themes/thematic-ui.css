@@ -1,0 +1,586 @@
+/* ==========================================================================
+   DYNAMIC THEMATIC UI ENGINE
+   Selective Surface Shift + Hospital Medical Safety Guard
+   ========================================================================== */
+
+/* Shared structural layers across all thematic presets */
+.thematic-topbar-ribbon {
+    width: 100%;
+    height: 3px;
+    pointer-events: none;
+}
+
+.thematic-hero-ornaments {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.thematic-ornament-svg {
+    position: absolute;
+    top: 0;
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+}
+
+.thematic-ornament-svg--left {
+    left: 0;
+    width: clamp(130px, 18vw, 230px);
+}
+
+.thematic-ornament-svg--right {
+    right: 0;
+    width: clamp(140px, 19vw, 240px);
+}
+
+section#hero-section .hero-inner-container {
+    position: relative;
+    z-index: 3;
+}
+
+.thematic-snow-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.thematic-snow-toggle {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42rem;
+    min-height: 38px;
+    padding: 0.35rem 0.78rem;
+    border-radius: 999px;
+    font-family: var(--font-secondary);
+    font-size: 0.76rem;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.15s ease,
+        opacity 0.2s ease;
+}
+
+.thematic-snow-toggle:active {
+    transform: scale(0.96);
+}
+
+.thematic-snow-toggle-icon {
+    font-size: 0.85rem;
+}
+
+.thematic-footer-accent {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    width: min(560px, calc(100% - 2rem));
+    margin: -1.75rem auto 2.25rem;
+    pointer-events: none;
+}
+
+.thematic-footer-line {
+    flex: 1 1 auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(247, 217, 131, 0.55), transparent);
+}
+
+.thematic-footer-star {
+    width: 56px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+/* ==========================================================================
+   PRESET 1: CLASSIC FESTIVE CHRISTMAS (data-theme="christmas")
+   Core Palette: Deep Maroon (#881337 / #5c0b24) + Warm Champagne Gold (#f6d98e / #f7d983)
+   Neutral Base: Warm Snow Cream (#fdf8f5) & Crisp White (#ffffff)
+   Selective Accent: Deep Pine (#14532d) on ornaments & period badge only
+   Medical Safety Guard: IGD 24 Jam pill uses high-contrast white surface + red #b91c1c
+   ========================================================================== */
+
+html[data-theme="christmas"] {
+    --theme-surface-deep: #5c0b24;
+    --theme-surface-mid: #70102d;
+    --theme-surface-base: #881337;
+    --theme-surface-bright: #9f1239;
+    --theme-gold-light: #f7d983;
+    --theme-gold-champagne: #f6d98e;
+    --theme-gold-mid: #e8c36a;
+    --theme-gold-border: #d4a843;
+    --theme-cream-bg: #fdf8f5;
+    --theme-espresso: #2c1810;
+    --theme-pine: #14532d;
+}
+
+/* 1. Top Festive Ribbon & Top-Bar */
+html[data-theme="christmas"] .thematic-topbar-ribbon {
+    background: linear-gradient(
+        90deg,
+        #5c0b24 0%,
+        #d4a843 22%,
+        #881337 50%,
+        #f7d983 78%,
+        #5c0b24 100%
+    );
+}
+
+html[data-theme="christmas"] .top-bar {
+    background: linear-gradient(90deg, #5c0b24 0%, #6b0f2a 55%, #5c0b24 100%);
+    border-bottom-color: rgba(247, 217, 131, 0.28) !important;
+    --accent-color: #f7d983;
+}
+
+html[data-theme="christmas"] .top-bar-item:hover {
+    color: #f7d983;
+}
+
+html[data-theme="christmas"] .top-bar-group.item-support .item-icon,
+html[data-theme="christmas"] .top-bar-item.item-support .item-icon {
+    color: #f7d983;
+}
+
+/* Medical Safety Guard: Keep IGD 24 Jam unmistakably distinct on maroon top-bar */
+html[data-theme="christmas"] .top-bar-emergency-pill {
+    background: #ffffff;
+    color: #b91c1c !important;
+    border: 1.5px solid #ef4444;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme="christmas"] .top-bar-emergency-pill:hover,
+html[data-theme="christmas"] .top-bar-emergency-pill:focus-visible {
+    background: #fef2f2;
+    color: #991b1b !important;
+    border-color: #f7d983;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="christmas"] .top-bar-emergency-pill .pill-divider {
+    color: #dc2626;
+    opacity: 0.65;
+}
+
+/* 2. Main Navbar Accents (Hospital & 100 Tahun Logos remain 100% unmodified) */
+html[data-theme="christmas"] #main-navbar {
+    border-bottom: 1.5px solid rgba(136, 19, 55, 0.16);
+}
+
+html[data-theme="christmas"] #main-navbar .nav-link-animated:hover,
+html[data-theme="christmas"] #main-navbar .nav-link-animated.active {
+    color: #881337 !important;
+}
+
+html[data-theme="christmas"] #main-navbar .nav-link-animated::before {
+    background: linear-gradient(90deg, #881337, #d4a843) !important;
+}
+
+html[data-theme="christmas"] .btn-accent {
+    background: linear-gradient(135deg, #f6d98e 0%, #e8c36a 100%);
+    color: #2c1810;
+    border: 1px solid rgba(136, 19, 55, 0.16);
+}
+
+html[data-theme="christmas"] .btn-accent:hover,
+html[data-theme="christmas"] .btn-accent:focus-visible {
+    background: linear-gradient(135deg, #f7d983 0%, #d4a843 100%);
+    color: #2c1810;
+    box-shadow: 0 5px 15px rgba(136, 19, 55, 0.22);
+}
+
+html[data-theme="christmas"] .offcanvas-menu-header {
+    background: linear-gradient(135deg, #5c0b24 0%, #881337 100%);
+    border-bottom: 2px solid rgba(247, 217, 131, 0.45);
+}
+
+html[data-theme="christmas"] .offcanvas-nav-link.active,
+html[data-theme="christmas"] .offcanvas-nav-link:hover {
+    color: #881337;
+    background-color: rgba(136, 19, 55, 0.07);
+}
+
+/* 3. Home Canvas, Fallback Banner, Quick Access & Dividers */
+html[data-theme="christmas"] .home-canvas {
+    background-color: #fdf8f5;
+}
+
+html[data-theme="christmas"] #promo-banner-section .home-fallback-banner {
+    background: linear-gradient(135deg, #881337 0%, #70102d 55%, #5c0b24 100%) !important;
+}
+
+html[data-theme="christmas"] .quick-access-option-1 .card,
+html[data-theme="christmas"] .quick-access-option-3 .card {
+    background: linear-gradient(135deg, #881337 0%, #6b0f2a 100%);
+    border-bottom: 3px solid rgba(247, 217, 131, 0.4) !important;
+}
+
+html[data-theme="christmas"] .quick-access-option-2 .card,
+html[data-theme="christmas"] .quick-access-option-4 .card {
+    background: linear-gradient(135deg, #f6d98e 0%, #e8c36a 100%);
+    border-bottom: 3px solid rgba(136, 19, 55, 0.25) !important;
+}
+
+html[data-theme="christmas"] .quick-access-option-2 .card .card-body,
+html[data-theme="christmas"] .quick-access-option-2 .card h5,
+html[data-theme="christmas"] .quick-access-option-2 .card i,
+html[data-theme="christmas"] .quick-access-option-2 .card svg,
+html[data-theme="christmas"] .quick-access-option-4 .card .card-body,
+html[data-theme="christmas"] .quick-access-option-4 .card h5,
+html[data-theme="christmas"] .quick-access-option-4 .card p,
+html[data-theme="christmas"] .quick-access-option-4 .card i,
+html[data-theme="christmas"] .quick-access-option-4 .card svg {
+    color: #2c1810 !important;
+}
+
+html[data-theme="christmas"] .section-title .divider {
+    background: linear-gradient(90deg, #881337 0%, #d4a843 50%, #881337 100%);
+}
+
+/* 4. Sub-Page Hero Sections (All sub-pages including /dokter, /glosarium, /fasilitas, etc.) */
+html[data-theme="christmas"] section#hero-section {
+    background: linear-gradient(145deg, #9f1239 0%, #881337 48%, #5c0b24 100%);
+}
+
+html[data-theme="christmas"] section#hero-section .hero-breadcrumb .breadcrumb-item a:hover,
+html[data-theme="christmas"] section#hero-section .hero-breadcrumb .breadcrumb-item a:focus-visible {
+    color: #f7d983;
+}
+
+html[data-theme="christmas"] section#hero-section .hero-badge {
+    background-color: rgba(247, 217, 131, 0.16);
+    border-color: rgba(247, 217, 131, 0.42);
+}
+
+html[data-theme="christmas"] section#hero-section .letter-btn:focus-visible {
+    outline: 2.5px solid #f7d983;
+    outline-offset: 2px;
+}
+
+html[data-theme="christmas"] section#hero-section .letter-btn.active {
+    background: #ffffff;
+    border-color: #f7d983;
+    color: #5c0b24;
+    box-shadow: 0 4px 12px rgba(92, 11, 36, 0.35);
+}
+
+/* 5. Snow Toggle Control (WCAG 2.2 Pause Control for Ambient Motion) */
+html[data-theme="christmas"] .thematic-snow-toggle {
+    background: rgba(92, 11, 36, 0.84);
+    border: 1px solid rgba(247, 217, 131, 0.55);
+    color: #ffffff;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 4px 12px rgba(44, 6, 18, 0.25);
+}
+
+html[data-theme="christmas"] .thematic-snow-toggle:hover {
+    background: #5c0b24;
+    border-color: #f7d983;
+    color: #f7d983;
+}
+
+html[data-theme="christmas"] .thematic-snow-toggle:focus-visible {
+    outline: 2.5px solid #f7d983;
+    outline-offset: 2px;
+}
+
+html[data-theme="christmas"] .thematic-snow-toggle[aria-pressed="true"] {
+    background: rgba(44, 24, 16, 0.82);
+    border-color: rgba(255, 255, 255, 0.42);
+    color: rgba(255, 255, 255, 0.92);
+}
+
+/* 6. Footer Festive Maroon & Warm Gold */
+html[data-theme="christmas"] #footer {
+    background: linear-gradient(180deg, #6b0f2a 0%, #5c0b24 100%);
+    --accent-color: #f7d983;
+    position: relative;
+}
+
+html[data-theme="christmas"] #footer .elisameds-card {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(247, 217, 131, 0.24);
+}
+
+/* 7. Home Greeting / Promo Modal (Editorial Warm Cream & Maroon) */
+.thematic-greeting-dialog {
+    max-width: 560px;
+    padding: 0.75rem;
+}
+
+.thematic-greeting-content {
+    position: relative;
+    background: #fdf8f5;
+    border-radius: 22px;
+    border: 1px solid rgba(212, 168, 67, 0.5) !important;
+    box-shadow: 0 24px 60px rgba(44, 6, 18, 0.36);
+}
+
+.thematic-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 5;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(247, 217, 131, 0.55);
+    background: rgba(92, 11, 36, 0.84);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        transform 0.15s ease,
+        border-color 0.2s ease;
+}
+
+.thematic-modal-close:hover {
+    background: #5c0b24;
+    border-color: #f7d983;
+    color: #f7d983;
+}
+
+.thematic-modal-close:focus-visible {
+    outline: 2.5px solid #f7d983;
+    outline-offset: 2px;
+}
+
+.thematic-modal-close:active {
+    transform: scale(0.95);
+}
+
+.thematic-modal-artwork {
+    width: 100%;
+    aspect-ratio: 640 / 240;
+    background: #5c0b24;
+    overflow: hidden;
+}
+
+.thematic-modal-artwork-img,
+.thematic-modal-svg-stage,
+.thematic-modal-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.thematic-modal-body {
+    padding: 1.65rem 1.85rem 1.85rem;
+    background: #fdf8f5;
+}
+
+.thematic-modal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.32rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(20, 83, 45, 0.1);
+    border: 1px solid rgba(20, 83, 45, 0.25);
+    color: #14532d;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.9rem;
+}
+
+.thematic-modal-title {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(1.65rem, 4vw, 2.05rem);
+    font-weight: 700;
+    line-height: 1.2;
+    color: #5c0b24;
+    margin: 0 0 0.75rem;
+}
+
+.thematic-modal-message {
+    font-family: var(--font-secondary);
+    font-size: 0.95rem;
+    line-height: 1.68;
+    color: #475569;
+    margin: 0 auto 1.4rem;
+    max-width: 46ch;
+}
+
+.thematic-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.thematic-modal-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 46px;
+    padding: 0.7rem 1.4rem;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #881337 0%, #6b0f2a 100%);
+    color: #ffffff;
+    font-family: var(--font-primary);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(136, 19, 55, 0.24);
+    transition:
+        background 0.2s ease,
+        transform 0.15s ease,
+        box-shadow 0.2s ease;
+}
+
+.thematic-modal-cta:hover {
+    background: linear-gradient(135deg, #70102d 0%, #5c0b24 100%);
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px rgba(92, 11, 36, 0.32);
+}
+
+.thematic-modal-cta:focus-visible {
+    outline: 2.5px solid #881337;
+    outline-offset: 2px;
+}
+
+.thematic-modal-dismiss {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0.7rem 1.25rem;
+    border-radius: 999px;
+    background: transparent;
+    border: 1.5px solid rgba(136, 19, 55, 0.32);
+    color: #881337;
+    font-family: var(--font-primary);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.thematic-modal-dismiss:hover {
+    background-color: rgba(136, 19, 55, 0.08);
+    border-color: #881337;
+    color: #5c0b24;
+}
+
+.thematic-modal-dismiss:focus-visible {
+    outline: 2.5px solid #881337;
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   RESPONSIVE MOBILE & TABLET TUNING (< 992px)
+   Zero overflow, unobstructed IGD & breadcrumbs, >= 44px touch targets
+   ========================================================================== */
+
+@media (max-width: 991.98px) {
+    .thematic-snow-toggle {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    html[data-theme="christmas"] section#hero-section .hero-breadcrumb {
+        padding-right: 54px;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .thematic-ornament-svg--left {
+        width: 112px;
+        opacity: 0.55;
+    }
+
+    .thematic-ornament-svg--right {
+        width: 118px;
+        opacity: 0.6;
+    }
+
+    .thematic-snow-toggle {
+        top: 10px;
+        right: 12px;
+        padding: 0 0.72rem;
+    }
+
+    .thematic-greeting-dialog {
+        padding: 0.5rem;
+    }
+
+    .thematic-modal-body {
+        padding: 1.3rem 1.15rem 1.45rem;
+    }
+
+    .thematic-modal-message {
+        font-size: 0.9rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .thematic-modal-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .thematic-modal-cta,
+    .thematic-modal-dismiss {
+        width: 100%;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .thematic-ornament-svg--left {
+        display: none;
+    }
+
+    .thematic-snow-toggle {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+    }
+
+    .thematic-snow-toggle-text {
+        display: none;
+    }
+}
+
+/* ==========================================================================
+   ACCESSIBILITY: RESPECT PREFERS-REDUCED-MOTION (WCAG 2.2 / Antislop R-39)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .thematic-snow-canvas,
+    .thematic-snow-toggle {
+        display: none !important;
+    }
+
+    .thematic-modal-cta,
+    .thematic-modal-dismiss,
+    .thematic-modal-close {
+        transition: none !important;
+        transform: none !important;
+    }
+}

@@ -1,4 +1,5 @@
 <footer id="footer" class="pt-5 pb-3">
+    <x-thematic-ornaments zone="footer-accent" />
     <div class="container">
         <div class="row g-4 g-lg-5 mb-5">
             <!-- Bagian 1: Identitas & Kontak -->

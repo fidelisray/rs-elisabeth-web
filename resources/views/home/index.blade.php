@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
   <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,6 +22,9 @@
       ])
   </head>
   <body>
+    @if (!empty($previewMeta['is_preview']))
+        @include('components.preview-banner', ['previewMeta' => $previewMeta])
+    @endif
 
     @include('components.navbar')
 
@@ -29,7 +32,9 @@
         <h1 class="visually-hidden">Rumah Sakit Santa Elisabeth Semarang</h1>
 
         <!-- Modern Promo Banner Section (Hero Baru) -->
-        <section id="promo-banner-section">
+        <section id="promo-banner-section" class="position-relative">
+            <x-thematic-ornaments zone="hero-corners" />
+            <x-thematic-snow-layer placement="home-hero" />
             <div id="promo-banner-carousel" class="carousel slide" data-bs-ride="carousel">
 
                 {{-- ===== INDIKATOR SLIDE (Dinamis dari CMS) ===== --}}
@@ -58,7 +63,7 @@
                     @empty
                     {{-- Fallback: Tampilkan Default Hero Banner jika data CMS sedang kosong --}}
                     <div class="carousel-item active">
-                        <div class="d-flex flex-column align-items-center justify-content-center text-center px-4" style="min-height: 420px; background: linear-gradient(135deg, var(--primary-color, #008fd7) 0%, var(--secondary-darker-color, #1a2740) 100%); position: relative; overflow: hidden;">
+                        <div class="home-fallback-banner d-flex flex-column align-items-center justify-content-center text-center px-4" style="min-height: 420px; background: linear-gradient(135deg, var(--primary-color, #008fd7) 0%, var(--secondary-darker-color, #1a2740) 100%); position: relative; overflow: hidden;">
                             <!-- Watermark Ikon -->
                             <div class="position-absolute top-50 start-50 translate-middle" style="opacity: 0.03; pointer-events: none;">
                                 <i class="fa-solid fa-house-medical" style="font-size: 30rem; color: #ffffff;"></i>
@@ -1170,6 +1175,7 @@
     @include('components.footer')
 
     @include('components.floating-buttons')
+    <x-thematic-greeting-modal />
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <script src="https://kit.fontawesome.com/726e331ad1.js" crossorigin="anonymous"></script>
     

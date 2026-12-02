@@ -20,7 +20,9 @@
 @endphp
 
 <section id="hero-section" class="{{ $customClass }}">
-    <div class="container">
+    <x-thematic-ornaments zone="hero-corners" />
+    <x-thematic-snow-layer placement="sub-hero" />
+    <div class="container hero-inner-container">
         @if(!empty($breadcrumbs))
             <nav class="hero-breadcrumb" aria-label="breadcrumb">
                 <ol class="breadcrumb flex-wrap mb-0">

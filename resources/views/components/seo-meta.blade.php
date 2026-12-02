@@ -17,3 +17,10 @@
 @endforeach
 <link rel="icon" type="image/png" href="{{ Vite::asset('resources/images/web-icon.webp') }}">
 <title>{{ $title ?? 'RS St. Elisabeth Semarang' }}</title>
+@if (($activeSiteTheme ?? null)?->isThematic())
+<meta name="site-theme" content="{{ $activeSiteTheme->themeKey }}">
+@vite([
+    'resources/css/themes/thematic-ui.css',
+    'resources/js/components/thematic-ui.js',
+])
+@endif

@@ -1,0 +1,307 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\DTOs\Cms\SiteThemeDto;
+use App\Services\DoctorApiService;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class ThematicUiTest extends TestCase
+{
+    protected string $webhookConsId = 'CMS-WEBHOOK-TEST';
+
+    protected string $webhookSecret = 'webhook-secret-key-test';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Cache::flush();
+
+        config([
+            'cache.default' => 'array',
+            'cms_api.base_url' => 'http://cms.local.test/api/v1/cms',
+            'cms_api.cons_id' => 'WEB-TEST',
+            'cms_api.secret_key' => 'SECRET-TEST-KEY',
+            'cms_api.webhook.enabled' => true,
+            'cms_api.webhook.cons_id' => $this->webhookConsId,
+            'cms_api.webhook.secret_key' => $this->webhookSecret,
+            'cms_api.webhook.tolerance_seconds' => 300,
+            'thematic_ui.cms_enabled' => true,
+            'thematic_ui.force_theme' => null,
+            'thematic_ui.allow_query_preview' => true,
+        ]);
+
+        $this->mock(DoctorApiService::class, function ($mock): void {
+            $mock->shouldReceive('getDaftarSpesialisasi')->andReturn([]);
+        });
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function christmasCmsPayload(array $overrides = []): array
+    {
+        $now = Carbon::now('Asia/Jakarta');
+
+        return array_replace_recursive([
+            'id' => 1,
+            'theme_key' => 'christmas',
+            'campaign_version' => 'christmas-2026-v1',
+            'is_active' => true,
+            'starts_at' => $now->copy()->subDay()->toIso8601String(),
+            'ends_at' => $now->copy()->addDays(10)->toIso8601String(),
+            'features' => [
+                'snow_enabled' => true,
+                'ornaments_enabled' => true,
+                'greeting_modal_enabled' => true,
+            ],
+            'greeting_modal' => [
+                'badge' => [
+                    'id' => 'Natal 2026 RS St. Elisabeth',
+                    'en' => 'Christmas 2026 St. Elisabeth',
+                ],
+                'title' => [
+                    'id' => 'Selamat Natal Penuh Damai',
+                    'en' => 'A Peaceful Christmas Greeting',
+                ],
+                'message' => [
+                    'id' => 'Kami tetap melayani Anda selama liburan Natal.',
+                    'en' => 'We remain ready to serve you during Christmas.',
+                ],
+                'cta_label' => [
+                    'id' => 'Cek Promo Natal',
+                    'en' => 'View Christmas Offers',
+                ],
+                'cta_url' => '/promotions',
+                'artwork_url' => null,
+                'artwork_alt' => [
+                    'id' => 'Ucapan Natal',
+                    'en' => 'Christmas Card',
+                ],
+                'frequency_hours' => 24,
+            ],
+        ], $overrides);
+    }
+
+    /**
+     * @param  array<string, mixed>  $body
+     * @return array<string, string>
+     */
+    private function webhookHeaders(array $body): array
+    {
+        $timestamp = (string) time();
+        $signature = base64_encode(hash_hmac(
+            'sha256',
+            $timestamp.$this->webhookConsId.json_encode($body),
+            $this->webhookSecret,
+            true
+        ));
+
+        return [
+            'X-Cons-ID' => $this->webhookConsId,
+            'X-Timestamp' => $timestamp,
+            'X-Signature' => $signature,
+            'Accept' => 'application/json',
+            'Content-Type' => 'application/json',
+        ];
+    }
+
+    public function test_active_christmas_theme_renders_full_home_experience_and_keeps_modal_home_only(): void
+    {
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/site-theme*' => Http::response([
+                'success' => true,
+                'data' => $this->christmasCmsPayload(),
+            ], 200),
+            'http://cms.local.test/api/v1/cms/*' => Http::response(['data' => []], 200),
+        ]);
+
+        $home = $this->get('/');
+        $home->assertOk()
+            ->assertSee('data-theme="christmas"', false)
+            ->assertSee('<meta name="site-theme" content="christmas">', false)
+            ->assertSee('id="thematicGreetingModal"', false)
+            ->assertSee('Selamat Natal Penuh Damai')
+            ->assertSee('Cek Promo Natal')
+            ->assertSee('data-thematic-snow-canvas', false)
+            ->assertSee('thematic-topbar-ribbon', false);
+
+        $promotions = $this->get('/promotions');
+        $promotions->assertOk()
+            ->assertSee('data-theme="christmas"', false)
+            ->assertSee('thematic-topbar-ribbon', false)
+            ->assertDontSee('id="thematicGreetingModal"', false);
+    }
+
+    public function test_theme_outside_schedule_window_or_inactive_falls_back_to_default(): void
+    {
+        $now = Carbon::now('Asia/Jakarta');
+
+        $futurePayload = $this->christmasCmsPayload([
+            'starts_at' => $now->copy()->addDays(2)->toIso8601String(),
+            'ends_at' => $now->copy()->addDays(15)->toIso8601String(),
+        ]);
+
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/site-theme*' => Http::response([
+                'success' => true,
+                'data' => $futurePayload,
+            ], 200),
+            'http://cms.local.test/api/v1/cms/*' => Http::response(['data' => []], 200),
+        ]);
+
+        $response = $this->get('/');
+        $response->assertOk()
+            ->assertSee('data-theme="default"', false)
+            ->assertDontSee('<meta name="site-theme"', false)
+            ->assertDontSee('id="thematicGreetingModal"', false);
+
+        $expiredDto = SiteThemeDto::fromCmsArray($this->christmasCmsPayload([
+            'starts_at' => $now->copy()->subDays(15)->toIso8601String(),
+            'ends_at' => $now->copy()->subHour()->toIso8601String(),
+        ]));
+        $this->assertFalse($expiredDto->isWithinSchedule($now));
+
+        $inactiveDto = SiteThemeDto::fromCmsArray($this->christmasCmsPayload(['is_active' => false]));
+        $this->assertFalse($inactiveDto->isWithinSchedule($now));
+    }
+
+    public function test_unknown_theme_key_and_cms_failure_fail_safely_to_default(): void
+    {
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/site-theme*' => Http::response([
+                'success' => true,
+                'data' => $this->christmasCmsPayload(['theme_key' => 'nonexistent_holiday']),
+            ], 200),
+            'http://cms.local.test/api/v1/cms/*' => Http::response(['data' => []], 200),
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('data-theme="default"', false);
+
+        Cache::flush();
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/site-theme*' => Http::response(['message' => 'Error'], 500),
+            'http://cms.local.test/api/v1/cms/*' => Http::response(['data' => []], 200),
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('data-theme="default"', false);
+    }
+
+    public function test_cms_payload_sanitizes_unsafe_urls_and_applies_bilingual_fallback_chain(): void
+    {
+        $dto = SiteThemeDto::fromCmsArray($this->christmasCmsPayload([
+            'greeting_modal' => [
+                'badge' => ['id' => 'Hanya Bahasa Indonesia', 'en' => ''],
+                'title' => ['id' => '', 'en' => ''],
+                'cta_url' => 'javascript:alert(1)',
+                'artwork_url' => 'javascript:alert(2)',
+            ],
+        ]));
+
+        $enModal = $dto->localizedModal('en');
+
+        $this->assertNull($enModal['cta_url']);
+        $this->assertNull($enModal['artwork_url']);
+        $this->assertSame('Hanya Bahasa Indonesia', $enModal['badge']);
+        $this->assertSame('May the Peace of Christmas Be With You', $enModal['title']);
+    }
+
+    public function test_webhook_invalidates_site_themes_cache_immediately(): void
+    {
+        $call = 0;
+
+        Http::fake(function ($request) use (&$call) {
+            if (str_contains($request->url(), '/site-theme')) {
+                $call++;
+
+                return $call === 1
+                    ? Http::response(['success' => true, 'data' => null], 200)
+                    : Http::response(['success' => true, 'data' => $this->christmasCmsPayload()], 200);
+            }
+
+            return Http::response(['data' => []], 200);
+        });
+
+        $this->get('/')->assertOk()->assertSee('data-theme="default"', false);
+
+        $body = [
+            'module' => 'site_themes',
+            'event' => 'theme.updated',
+            'slug' => 'christmas',
+            'timestamp' => time(),
+        ];
+
+        $this->postJson('/api/internal/webhook/cache-invalidate', $body, $this->webhookHeaders($body))
+            ->assertOk()
+            ->assertJson([
+                'success' => true,
+                'data' => [
+                    'module' => 'site_themes',
+                ],
+            ]);
+
+        $this->get('/')->assertOk()->assertSee('data-theme="christmas"', false);
+    }
+
+    public function test_signed_preview_renders_site_theme_with_banner_noindex_and_no_store_headers(): void
+    {
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/preview/site_themes/7*' => Http::response([
+                'success' => true,
+                'data' => $this->christmasCmsPayload([
+                    'id' => 7,
+                    'is_active' => false,
+                ]),
+                'meta' => [
+                    'publication_state' => 'draft',
+                ],
+            ], 200),
+            'http://cms.local.test/api/v1/cms/*' => Http::response(['data' => []], 200),
+        ]);
+
+        $response = $this->get('/preview?module=site_themes&id=7&token=signed-demo-token&lang=en');
+
+        $response->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+            ->assertSee('data-theme="christmas"', false)
+            ->assertSee('data-preview-mode="true"', false)
+            ->assertSee('A Peaceful Christmas Greeting')
+            ->assertSee('Site Theme (EN)');
+
+        $cacheControl = strtolower((string) $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', $cacheControl);
+    }
+
+    public function test_query_preview_override_works_in_non_production_and_is_blocked_in_production(): void
+    {
+        config(['thematic_ui.cms_enabled' => false]);
+
+        $this->get('/?theme_preview=christmas')
+            ->assertOk()
+            ->assertSee('data-theme="christmas"', false)
+            ->assertSee('id="thematicGreetingModal"', false);
+
+        $originalEnv = $this->app['env'];
+        $this->app['env'] = 'production';
+
+        try {
+            $this->get('/?theme_preview=christmas')
+                ->assertOk()
+                ->assertSee('data-theme="default"', false)
+                ->assertDontSee('id="thematicGreetingModal"', false);
+        } finally {
+            $this->app['env'] = $originalEnv;
+        }
+    }
+}

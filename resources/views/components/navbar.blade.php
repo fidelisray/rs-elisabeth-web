@@ -1,3 +1,4 @@
+    <x-thematic-ornaments zone="topbar-ribbon" />
     <!-- 1. Top Bar -->
     <div class="top-bar d-none d-xl-block border-bottom">
         <div class="container d-flex justify-content-between align-items-center">
