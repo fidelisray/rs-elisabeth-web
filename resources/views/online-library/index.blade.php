@@ -139,31 +139,31 @@
                                 </article>
                             </div>
                         @empty
-                            <div class="col-12 reveal-on-scroll">
-                                <div class="empty-state-card p-5 text-center rounded-4" style="background-color: rgba(2, 97, 153, 0.03); border: 2px dashed rgba(2, 97, 153, 0.2);">
-                                    <div class="mb-3">
-                                        <i class="fa-solid fa-book-open-reader" style="font-size: 3rem; color: rgba(2, 97, 153, 0.4);"></i>
-                                    </div>
-                                    <h5 class="fw-bold mb-2" style="color: var(--secondary-darker-color, #1a2740);">{{ __('Dokumen Perpustakaan Belum Tersedia') }}</h5>
-                                    <p class="text-muted mb-0 mx-auto" style="max-width: 500px;">{{ __('Kami sedang menyiapkan koleksi dokumen dan panduan kesehatan terbaru untuk Anda. Silakan kunjungi kembali halaman ini nanti.') }}</p>
-                                </div>
+                            <div class="col-12">
+                                <x-empty-state
+                                    icon="fa-solid fa-book-open-reader"
+                                    :title="__('Dokumen Perpustakaan Belum Tersedia')"
+                                    :description="__('Kami sedang menyiapkan koleksi dokumen dan panduan kesehatan terbaru untuk Anda. Silakan kunjungi kembali halaman ini nanti.')"
+                                    heading-tag="h2"
+                                />
                             </div>
                         @endforelse
                     </div>
 
                     @if(count($documentsList) > 0)
-                        <!-- Empty State saat Pencarian/Filter Tidak Menemukan Hasil -->
                         <div id="libraryFilterEmptyState" class="d-none mt-2">
-                            <div class="empty-state-card p-5 text-center rounded-4" style="background-color: rgba(2, 97, 153, 0.03); border: 2px dashed rgba(2, 97, 153, 0.2);">
-                                <div class="mb-3">
-                                    <i class="fa-solid fa-file-circle-question" style="font-size: 3rem; color: rgba(2, 97, 153, 0.4);"></i>
-                                </div>
-                                <h5 class="fw-bold mb-2" style="color: var(--secondary-darker-color, #1a2740);">{{ __('Dokumen Tidak Ditemukan') }}</h5>
-                                <p class="text-muted mb-3 mx-auto" style="max-width: 500px;">{{ __('Tidak ada dokumen yang sesuai dengan kata kunci atau kategori yang Anda pilih.') }}</p>
-                                <button type="button" id="libraryResetFilterBtn" class="btn btn-outline-primary rounded-pill px-4 fw-semibold">
-                                    <i class="fa-solid fa-rotate-left me-1"></i> {{ __('Tampilkan Semua Dokumen') }}
+                            <x-empty-state
+                                role="status"
+                                icon="fa-solid fa-file-circle-question"
+                                :title="__('Dokumen Tidak Ditemukan')"
+                                :description="__('Tidak ada dokumen yang sesuai dengan kata kunci atau kategori yang Anda pilih.')"
+                                heading-tag="h2"
+                            >
+                                <button type="button" id="libraryResetFilterBtn" class="empty-state-btn empty-state-btn--outline">
+                                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                                    <span>{{ __('Tampilkan Semua Dokumen') }}</span>
                                 </button>
-                            </div>
+                            </x-empty-state>
                         </div>
                     @endif
                 </div>

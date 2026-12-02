@@ -122,6 +122,41 @@
     }
 }
 
+/* Prevent horizontal overflow and CTA wrapping on 1400px-1499px laptops */
+@media (min-width: 1400px) and (max-width: 1499.98px) {
+    #main-navbar .container-fluid {
+        padding-left: 1.5rem !important;
+        padding-right: 1.5rem !important;
+    }
+
+    .navbar-logo {
+        height: 40px !important;
+    }
+
+    .nav-link-animated {
+        font-size: 0.84rem;
+        padding: 0.35rem 0.45rem;
+    }
+
+    .nav-link-animated:hover::before,
+    .nav-link-animated.active::before {
+        left: 0.45rem;
+        right: 0.45rem;
+    }
+
+    #mainNavbar .d-flex.align-items-center.gap-3 {
+        gap: 0.65rem !important;
+        flex-shrink: 0;
+    }
+
+    .btn-janji {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 0.85rem !important;
+        padding: 0.45rem 1.05rem !important;
+    }
+}
+
 /* ============================================================
  * 3. DROPDOWN TENTANG KAMI — Hover Fade + Slide
  * ============================================================ */
@@ -373,17 +408,29 @@
     box-shadow:
         0 25px 60px rgba(0, 0, 0, 0.2),
         0 0 0 1px rgba(255, 255, 255, 0.15);
-    animation: modalSlideIn 0.35s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
-@keyframes modalSlideIn {
-    from {
-        opacity: 0;
-        transform: translateY(-20px) scale(0.97);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
+.search-modal.fade .search-modal-content {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.97);
+    transition:
+        opacity 0.22s ease-in,
+        transform 0.22s ease-in;
+}
+
+.search-modal.show .search-modal-content {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition:
+        opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .search-modal.fade .search-modal-content,
+    .search-modal.show .search-modal-content {
+        transform: none;
+        transition: opacity 0.15s ease;
     }
 }
 

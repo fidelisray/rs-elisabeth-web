@@ -205,41 +205,41 @@
                     @endforeach
                 </div>
 
-                {{-- ===== EMPTY FILTER STATE ===== --}}
-                <div class="empty-state-card" id="room-filter-empty" hidden>
-                    <div class="empty-icon-wrapper">
-                        <i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i>
-                    </div>
-                    <h3 class="empty-title">{{ __('Tidak Ada Ruang Perawatan yang Cocok') }}</h3>
-                    <p class="empty-desc">
-                        {{ __('Tidak ditemukan ruang perawatan yang sesuai dengan kata kunci pencarian Anda. Silakan coba kata kunci lain atau tampilkan kembali seluruh kamar.') }}
-                    </p>
-                    <button type="button" class="btn-reset-room" id="btn-reset-room-search">
+                {{-- Empty filter state --}}
+                <x-empty-state
+                    id="room-filter-empty"
+                    role="status"
+                    hidden
+                    icon="fa-solid fa-magnifying-glass-minus"
+                    :title="__('Tidak Ada Ruang Perawatan yang Cocok')"
+                    :description="__('Tidak ditemukan ruang perawatan yang sesuai dengan kata kunci pencarian Anda. Silakan coba kata kunci lain atau tampilkan kembali seluruh kamar.')"
+                    heading-tag="h2"
+                >
+                    <button type="button" class="empty-state-btn empty-state-btn--outline" id="btn-reset-room-search">
                         <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
                         <span>{{ __('Tampilkan Semua Kamar') }}</span>
                     </button>
-                </div>
+                </x-empty-state>
 
                 @else
-                {{-- ===== EMPTY CMS STATE ===== --}}
-                <div class="empty-state-card">
-                    <div class="empty-icon-wrapper">
-                        <i class="fa-solid fa-bed-pulse" aria-hidden="true"></i>
-                    </div>
-                    <h3 class="empty-title">{{ __('Data Ruangan Sedang Diperbarui') }}</h3>
-                    <p class="empty-desc">
-                        {{ __('Informasi pilihan ruang perawatan saat ini sedang disinkronisasi. Silakan hubungi layanan pelanggan kami untuk informasi ketersediaan kamar secara langsung.') }}
-                    </p>
+                {{-- Empty CMS state --}}
+                <x-empty-state
+                    role="status"
+                    icon="fa-solid fa-bed-pulse"
+                    :title="__('Data Ruangan Sedang Diperbarui')"
+                    :description="__('Informasi pilihan ruang perawatan saat ini sedang disinkronisasi. Silakan hubungi layanan pelanggan kami untuk informasi ketersediaan kamar secara langsung.')"
+                    heading-tag="h2"
+                >
                     <a
                         href="https://wa.me/{{ config('services.whatsapp.number') }}?text={{ urlencode(__('Halo, saya ingin menanyakan ketersediaan Ruang Perawatan RS St. Elisabeth')) }}"
                         target="_blank"
-                        rel="noopener"
-                        class="btn-reset-room"
+                        rel="noopener noreferrer"
+                        class="empty-state-btn empty-state-btn--whatsapp"
                     >
                         <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
                         <span>{{ __('Hubungi via WhatsApp') }}</span>
                     </a>
-                </div>
+                </x-empty-state>
                 @endif
 
             </div>

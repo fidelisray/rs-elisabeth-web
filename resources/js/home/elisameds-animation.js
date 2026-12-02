@@ -17,9 +17,11 @@ function initElisamedsMockups() {
 
     let activeIndex = 0; // Default kartu pembuka pada Index 0: Layanan Digital Terpadu (elisameds-2)
     let isAnimating = false;
+    let infoTransitionSeq = 0;
     let autoPlayTimer = null;
     let isPaused = false;
     const autoPlayInterval = 4500;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // Menghitung posisi siklis (-1 = kiri, 0 = tengah, 1 = kanan, 2/-2 = belakang)
     function getCyclicOffset(cardIndex, active, total) {
@@ -79,7 +81,7 @@ function initElisamedsMockups() {
                     card.classList.remove("is-active");
                 }
 
-                if (instant) {
+                if (instant || prefersReducedMotion) {
                     gsap.set(card, {
                         xPercent: -50,
                         yPercent: -50,
@@ -88,6 +90,7 @@ function initElisamedsMockups() {
                         opacity,
                         zIndex
                     });
+                    isAnimating = false;
                 } else {
                     gsap.to(card, {
                         xPercent: -50,
@@ -96,8 +99,9 @@ function initElisamedsMockups() {
                         scale,
                         opacity,
                         zIndex,
-                        duration: 0.5,
+                        duration: 0.45,
                         ease: "power2.out",
+                        overwrite: "auto",
                         onComplete: () => {
                             isAnimating = false;
                         }
@@ -111,7 +115,11 @@ function initElisamedsMockups() {
             const desc = activeCard ? activeCard.getAttribute("data-feature-desc") : "";
 
             if (infoContainer && titleEl && descEl) {
-                if (instant) {
+                infoTransitionSeq += 1;
+                const seq = infoTransitionSeq;
+                gsap.killTweensOf(infoContainer);
+
+                if (instant || prefersReducedMotion) {
                     titleEl.textContent = title || "";
                     descEl.textContent = desc || "";
                     gsap.set(infoContainer, { opacity: 1, y: 0 });
@@ -120,16 +128,23 @@ function initElisamedsMockups() {
                         opacity: 0,
                         y: -5,
                         duration: 0.16,
-                        ease: "power1.in",
+                        ease: "power2.in",
+                        overwrite: "auto",
                         onComplete: () => {
+                            if (seq !== infoTransitionSeq) return;
                             titleEl.textContent = title || "";
                             descEl.textContent = desc || "";
-                            gsap.to(infoContainer, {
-                                opacity: 1,
-                                y: 0,
-                                duration: 0.26,
-                                ease: "power1.out"
-                            });
+                            gsap.fromTo(
+                                infoContainer,
+                                { opacity: 0, y: 6 },
+                                {
+                                    opacity: 1,
+                                    y: 0,
+                                    duration: 0.24,
+                                    ease: "power2.out",
+                                    overwrite: "auto",
+                                }
+                            );
                         }
                     });
                 }

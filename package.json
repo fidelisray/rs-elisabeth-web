@@ -5,9 +5,12 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "test:doctor-ui": "node --test tests/Frontend/doctor-profile.test.mjs tests/Frontend/doctor-poli-filter.test.mjs"
+        "test:doctor-ui": "node --test tests/Frontend/doctor-profile.test.mjs tests/Frontend/doctor-poli-filter.test.mjs",
+        "test:e2e": "playwright test",
+        "test:e2e:headed": "playwright test --headed"
     },
     "devDependencies": {
+        "@playwright/test": "^1.65.2",
         "@tailwindcss/vite": "^4.0.0",
         "axios": "^1.11.0",
         "concurrently": "^9.0.1",

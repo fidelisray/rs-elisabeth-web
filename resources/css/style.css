@@ -801,9 +801,7 @@ span.carousel-control-next-icon {
     transform: scale(1.1);
 }
 
-/* =========================================
-   Back to Top Button (Dynamic & Premium)
-   ========================================= */
+/* Back to top floating button */
 .back-to-top-btn {
     position: fixed;
     bottom: 30px;
@@ -823,32 +821,45 @@ span.carousel-control-next-icon {
     font-size: 1.5rem;
     box-shadow: 0 4px 15px rgba(0, 143, 215, 0.4);
     z-index: 999;
+    cursor: pointer;
 
-    /* Animation & Hide by default */
     opacity: 0;
     visibility: hidden;
-    transform: translateY(20px);
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    pointer-events: none;
+    transform: translateY(16px) scale(0.92);
+    transition:
+        opacity 0.25s ease-in,
+        transform 0.25s ease-in,
+        visibility 0s linear 0.25s,
+        box-shadow 0.25s ease;
     text-decoration: none;
 }
 
-@keyframes bounce-btn {
+@keyframes back-to-top-icon-float {
     0%,
     100% {
         transform: translateY(0);
     }
     50% {
-        transform: translateY(-10px);
+        transform: translateY(-4px);
     }
 }
 
 .back-to-top-btn.show {
     opacity: 1;
     visibility: visible;
-    /* Tambahkan animasi pantulan langsung ke tombol dengan delay kecil agar transisi awal bisa selesai */
-    animation: bounce-btn 2s infinite ease-in-out 0.4s;
-    /* Set nilai akhirnya pada 0% keyframe supaya posisinya tetap saat delay */
-    transform: translateY(0);
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+    transition:
+        opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+        visibility 0s linear 0s,
+        box-shadow 0.25s ease;
+}
+
+.back-to-top-btn.show i,
+.back-to-top-btn.show svg {
+    animation: back-to-top-icon-float 2.2s infinite ease-in-out 0.35s;
 }
 
 .back-to-top-btn:hover {
@@ -858,13 +869,21 @@ span.carousel-control-next-icon {
         var(--secondary-color),
         var(--primary-color)
     );
-    transform: translateY(-5px) scale(1.1);
-    box-shadow: 0 8px 25px rgba(0, 143, 215, 0.6);
-    /* Matikan animasi saat dihover agar efek scale hover bekerja */
+    transform: translateY(-4px) scale(1.06);
+    box-shadow: 0 8px 25px rgba(0, 143, 215, 0.55);
+}
+
+.back-to-top-btn:hover i,
+.back-to-top-btn:hover svg {
     animation: none;
 }
 
-/* Mobile Placement (Tengah Bawah & Kiri) */
+.back-to-top-btn:focus-visible {
+    outline: 2.5px solid var(--secondary-darker-color, #124f8c);
+    outline-offset: 3px;
+}
+
+/* Tablet placement (768px) */
 @media (max-width: 768px) {
     .floating-whatsapp {
         left: 20px;
@@ -886,30 +905,18 @@ span.carousel-control-next-icon {
         right: auto;
         left: 50%;
         bottom: 20px;
-        transform: translate(-50%, 20px);
+        transform: translate(-50%, 16px) scale(0.92);
         width: 50px;
         height: 50px;
         font-size: 1.25rem;
     }
 
-    @keyframes bounce-btn-mobile {
-        0%,
-        100% {
-            transform: translate(-50%, 0);
-        }
-        50% {
-            transform: translate(-50%, -10px);
-        }
-    }
-
     .back-to-top-btn.show {
-        transform: translate(-50%, 0);
-        animation: bounce-btn-mobile 2s infinite ease-in-out 0.4s;
+        transform: translate(-50%, 0) scale(1);
     }
 
     .back-to-top-btn:hover {
-        transform: translate(-50%, -5px) scale(1.1);
-        animation: none;
+        transform: translate(-50%, -4px) scale(1.06);
     }
 }
 
@@ -992,17 +999,20 @@ span.carousel-control-next-icon {
         width: 44px;
         height: 44px;
         font-size: 1.1rem;
-        transform: translateY(16px);
+        transform: translateY(14px) scale(0.92);
     }
 
     .back-to-top-btn.show {
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
+    }
+
+    .back-to-top-btn.show i,
+    .back-to-top-btn.show svg {
         animation: none !important;
     }
 
     .back-to-top-btn:hover {
         transform: translateY(-2px);
-        animation: none !important;
     }
 
     /* Home Page Sections Spacing & Proportions */
@@ -1227,5 +1237,171 @@ span.carousel-control-next-icon {
         width: 100%;
         padding: 0.65rem 1rem !important;
         font-size: 0.9rem !important;
+    }
+}
+
+/* Unified global empty state component */
+.empty-state-card {
+    background-color: rgba(2, 97, 153, 0.03);
+    border: 2px dashed rgba(2, 97, 153, 0.2);
+    border-radius: 1rem;
+    padding: 3rem 1.5rem;
+    text-align: center;
+}
+
+.empty-state-card[hidden] {
+    display: none !important;
+}
+
+.empty-state-icon {
+    margin-bottom: 1rem;
+    font-size: 3rem;
+    line-height: 1;
+    color: rgba(2, 97, 153, 0.4);
+}
+
+.empty-state-title {
+    font-family: var(--font-primary, "Montserrat", sans-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--secondary-darker-color, #124f8c);
+    margin: 0 0 0.5rem;
+    line-height: 1.35;
+}
+
+.empty-state-desc {
+    color: #475569;
+    font-size: 0.96rem;
+    line-height: 1.65;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.empty-state-desc.has-actions {
+    margin-bottom: 1.25rem;
+}
+
+.empty-state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.empty-state-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.6rem 1.5rem;
+    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.empty-state-btn--outline {
+    background-color: transparent;
+    color: #026199;
+    border: 2px solid #026199;
+}
+
+.empty-state-btn--outline:hover {
+    background-color: #026199;
+    border-color: #026199;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(2, 97, 153, 0.2);
+}
+
+.empty-state-btn--primary {
+    background-color: #026199;
+    color: #ffffff;
+    border: 2px solid #026199;
+}
+
+.empty-state-btn--primary:hover {
+    background-color: #124f8c;
+    border-color: #124f8c;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(18, 79, 140, 0.24);
+}
+
+.empty-state-btn--whatsapp {
+    background-color: #15803d;
+    color: #ffffff;
+    border: 2px solid #15803d;
+}
+
+.empty-state-btn--whatsapp:hover {
+    background-color: #166534;
+    border-color: #166534;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(21, 128, 61, 0.28);
+}
+
+.empty-state-btn:focus-visible {
+    outline: 2.5px solid #124f8c;
+    outline-offset: 2px;
+}
+
+@media (max-width: 575.98px) {
+    .empty-state-card {
+        padding: 2.25rem 1.25rem;
+    }
+
+    .empty-state-icon {
+        font-size: 2.5rem;
+    }
+
+    .empty-state-title {
+        font-size: 1.12rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .back-to-top-btn,
+    .back-to-top-btn.show,
+    .empty-state-btn {
+        transition: opacity 0.15s ease, visibility 0s linear;
+    }
+
+    .back-to-top-btn,
+    .back-to-top-btn.show,
+    .back-to-top-btn:hover,
+    .empty-state-btn:hover {
+        transform: none;
+    }
+
+    .back-to-top-btn.show i,
+    .back-to-top-btn.show svg {
+        animation: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 768px) {
+    .back-to-top-btn,
+    .back-to-top-btn.show,
+    .back-to-top-btn:hover {
+        transform: translateX(-50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 767.98px) {
+    .back-to-top-btn,
+    .back-to-top-btn.show,
+    .back-to-top-btn:hover {
+        transform: none;
     }
 }

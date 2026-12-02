@@ -283,7 +283,7 @@ export function openBookingModal(bookingData) {
 
     const photoImg = document.querySelector("#bookingModalDoctorPhoto img");
     if (photoImg) {
-        photoImg.src = `https://mobile.rs-elisabeth.com/paramedic/${encodeURIComponent(bookingData.paramedicCode)}.png`;
+        photoImg.src = `https://mobile.rs-elisabeth.com/paramedic/webp/${encodeURIComponent(bookingData.paramedicCode)}.webp`;
         photoImg.alt = bookingData.paramedicName || t("doctorPhoto");
         photoImg.onerror = function () {
             this.onerror = null;
@@ -466,7 +466,7 @@ export function createDoctorCard(dokter) {
                     <div class="col-12 col-md-4 col-xl-2 border-end text-center mb-3 mb-md-0 doctor-card-photo">
                         <div class="p-2 text-center">
                             <img
-                                src="https://mobile.rs-elisabeth.com/paramedic/${encodeURIComponent(dokter.paramedicCode)}.webp"
+                                src="https://mobile.rs-elisabeth.com/paramedic/webp/${encodeURIComponent(dokter.paramedicCode)}.webp"
                                 class="img-fluid mb-3 rounded-3"
                                 style="width:165px;height:200px;object-fit:cover;object-position:top center;"
                                 alt="${t("doctorPhoto")}"
@@ -731,7 +731,7 @@ export function renderModal(doctorData) {
 
     if (fotoDokter) {
         fotoDokter.innerHTML = `
-            <img src="https://mobile.rs-elisabeth.com/paramedic/${encodeURIComponent(doctorData.paramedicCode)}.png"
+            <img src="https://mobile.rs-elisabeth.com/paramedic/webp/${encodeURIComponent(doctorData.paramedicCode)}.webp"
             alt="${t("doctorPhoto")}"
             onerror="this.onerror=null; this.src='${DEFAULT_DOCTOR_PHOTO}';">
         `;

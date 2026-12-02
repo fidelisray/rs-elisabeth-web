@@ -229,40 +229,45 @@
                             </article>
                             @endforeach
 
-                            {{-- Empty Filter State (ketika pencarian/kategori tidak menemukan hasil) --}}
-                            <div class="facility-empty-state" id="facility-filter-empty" hidden>
-                                <div class="facility-empty-icon">
-                                    <i class="fa-solid fa-magnifying-glass-minus" aria-hidden="true"></i>
-                                </div>
-                                <h3 class="facility-empty-title">{{ __('Tidak Ada Fasilitas yang Cocok') }}</h3>
-                                <p class="facility-empty-desc">
-                                    {{ __('Tidak ada fasilitas atau layanan yang sesuai dengan kata kunci atau kategori yang Anda pilih.') }}
-                                </p>
-                                <button type="button" class="btn-reset-facility" id="btn-reset-facility-filter">
+                            {{-- Empty filter state --}}
+                            <x-empty-state
+                                id="facility-filter-empty"
+                                role="status"
+                                hidden
+                                icon="fa-solid fa-magnifying-glass-minus"
+                                :title="__('Tidak Ada Fasilitas yang Cocok')"
+                                :description="__('Tidak ada fasilitas atau layanan yang sesuai dengan kata kunci atau kategori yang Anda pilih.')"
+                                heading-tag="h2"
+                            >
+                                <button type="button" class="empty-state-btn empty-state-btn--outline" id="btn-reset-facility-filter">
                                     <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
                                     <span>{{ __('Tampilkan Semua Fasilitas') }}</span>
                                 </button>
-                            </div>
+                            </x-empty-state>
 
                         </div>{{-- END .facility-detail-panel --}}
                     </div>{{-- END kolom kanan --}}
 
                 </div>{{-- END .row --}}
                 @else
-                {{-- Empty Data State ketika CMS belum mengembalikan fasilitas --}}
-                <div class="facility-empty-state facility-empty-cms">
-                    <div class="facility-empty-icon">
-                        <i class="fa-solid fa-hospital" aria-hidden="true"></i>
-                    </div>
-                    <h3 class="facility-empty-title">{{ __('Belum ada fasilitas yang ditambahkan.') }}</h3>
-                    <p class="facility-empty-desc">
-                        {{ __('Informasi fasilitas dan layanan saat ini sedang diperbarui. Silakan hubungi tim layanan pelanggan kami untuk informasi lebih lanjut.') }}
-                    </p>
-                    <a href="https://wa.me/{{ config('services.whatsapp.number') }}?text={{ urlencode(__('Halo, saya ingin melakukan konsultasi')) }}" target="_blank" rel="noopener" class="btn-reset-facility">
+                {{-- Empty CMS state --}}
+                <x-empty-state
+                    role="status"
+                    icon="fa-solid fa-hospital"
+                    :title="__('Belum ada fasilitas yang ditambahkan.')"
+                    :description="__('Informasi fasilitas dan layanan saat ini sedang diperbarui. Silakan hubungi tim layanan pelanggan kami untuk informasi lebih lanjut.')"
+                    heading-tag="h2"
+                >
+                    <a
+                        href="https://wa.me/{{ config('services.whatsapp.number') }}?text={{ urlencode(__('Halo, saya ingin melakukan konsultasi')) }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="empty-state-btn empty-state-btn--whatsapp"
+                    >
                         <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
                         <span>{{ __('Hubungi via WhatsApp') }}</span>
                     </a>
-                </div>
+                </x-empty-state>
                 @endif
 
             </div>{{-- END .container --}}

@@ -1403,26 +1403,34 @@ div#detailDokter .day-badge p.day-name::after {
     text-align: center;
 }
 
-/* ===================================
-   TAB TRANSITION
-=================================== */
-
+/* Tab transition aligned with Bootstrap 5 .fade timing (150ms) */
 .tab-content {
     position: relative;
 }
 
 .tab-pane {
     transition:
-        opacity 0.35s ease,
-        transform 0.35s ease;
+        opacity 0.15s ease,
+        transform 0.18s ease;
 }
 
 .tab-pane.fade {
-    transform: translateY(10px);
+    transform: translateY(6px);
 }
 
 .tab-pane.fade.show {
     transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tab-pane {
+        transition: opacity 0.15s ease;
+    }
+
+    .tab-pane.fade,
+    .tab-pane.fade.show {
+        transform: none;
+    }
 }
 
 @keyframes fadeSlide {

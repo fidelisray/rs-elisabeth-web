@@ -167,43 +167,56 @@ import { gsap } from "gsap";
             animatedElements.push(ctaWrapper);
         }
 
-        // Set kondisi awal saat offcanvas tertutup
-        gsap.set(animatedElements, {
-            opacity: 0,
-            x: 25
-        });
+        const isReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        gsap.set(animatedElements, isReducedMotion() ? { opacity: 1, x: 0 } : { opacity: 0, x: 24 });
 
         offcanvas.addEventListener("show.bs.offcanvas", () => {
-            // Cek preferensi aksesibilitas pengguna
-            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            gsap.killTweensOf(animatedElements);
+
+            if (isReducedMotion()) {
                 gsap.set(animatedElements, { opacity: 1, x: 0 });
                 return;
             }
 
-            gsap.killTweensOf(animatedElements);
-            gsap.fromTo(animatedElements, 
-                {
-                    opacity: 0,
-                    x: 25
-                },
+            gsap.fromTo(
+                animatedElements,
+                { opacity: 0, x: 24 },
                 {
                     opacity: 1,
                     x: 0,
-                    duration: 0.45,
-                    stagger: 0.045,
-                    delay: 0.15,
-                    ease: "back.out(1.1)",
-                    clearProps: "transform,opacity"
+                    duration: 0.36,
+                    stagger: 0.035,
+                    delay: 0.08,
+                    ease: "power2.out",
+                    overwrite: "auto",
                 }
             );
         });
 
         offcanvas.addEventListener("hide.bs.offcanvas", () => {
             gsap.killTweensOf(animatedElements);
-            gsap.set(animatedElements, {
+
+            if (isReducedMotion()) {
+                return;
+            }
+
+            gsap.to(animatedElements, {
                 opacity: 0,
-                x: 25
+                x: 16,
+                duration: 0.2,
+                stagger: { each: 0.015, from: "end" },
+                ease: "power2.in",
+                overwrite: "auto",
             });
+        });
+
+        offcanvas.addEventListener("hidden.bs.offcanvas", () => {
+            gsap.killTweensOf(animatedElements);
+            gsap.set(
+                animatedElements,
+                isReducedMotion() ? { opacity: 1, x: 0 } : { opacity: 0, x: 24 }
+            );
         });
     }
 

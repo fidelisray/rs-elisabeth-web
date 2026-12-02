@@ -76,14 +76,13 @@
                             </div>
                         </div>
                     @empty
-                    <div class="col-12 reveal-on-scroll">
-                        <div class="empty-state-card p-5 text-center rounded-4" style="background-color: rgba(2, 97, 153, 0.03); border: 2px dashed rgba(2, 97, 153, 0.2);">
-                            <div class="mb-3">
-                                <i class="fa-solid fa-tags" style="font-size: 3rem; color: rgba(2, 97, 153, 0.4);"></i>
-                            </div>
-                            <h5 class="fw-bold mb-2" style="color: var(--secondary-darker-color, #1a2740);">{{ __('Belum Ada Paket & Promo') }}</h5>
-                            <p class="text-muted mb-0 mx-auto" style="max-width: 500px;">{{ __('Saat ini belum ada penawaran spesial terbaru. Silakan periksa kembali nanti untuk promo menarik dari kami.') }}</p>
-                        </div>
+                    <div class="col-12">
+                        <x-empty-state
+                            icon="fa-solid fa-tags"
+                            :title="__('Belum Ada Paket & Promo')"
+                            :description="__('Saat ini belum ada penawaran spesial terbaru. Silakan periksa kembali nanti untuk promo menarik dari kami.')"
+                            heading-tag="h2"
+                        />
                     </div>
                     @endforelse
                 </div>

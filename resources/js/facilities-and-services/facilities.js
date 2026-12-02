@@ -4,9 +4,9 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Facilities & Services Page Interactive Controller
- * Mengelola navigasi tab fasilitas, pencarian langsung, filter kategori,
- * aksesibilitas keyboard, dan koreografi animasi GSAP.
+ * Facilities & Services interactive controller.
+ * Handles tab navigation, real-time search, category filtering,
+ * keyboard accessibility, and smooth GSAP fade transitions.
  */
 function initFacilitiesShowcase() {
     const facilityButtons = Array.from(document.querySelectorAll(".btn-facility"));
@@ -30,6 +30,7 @@ function initFacilitiesShowcase() {
     let activeCategory = "all";
     let searchQuery = "";
     let detailTimeline = null;
+    let transitionSeq = 0;
 
     function centerActiveCardInStrip(activeBtn, smooth = true) {
         if (!activeBtn || !facilityListContainer) return;
@@ -46,14 +47,22 @@ function initFacilitiesShowcase() {
 
             facilityListContainer.scrollTo({
                 left: Math.max(0, targetScroll),
-                behavior: smooth && !prefersReducedMotion ? "smooth" : "auto"
+                behavior: smooth && !prefersReducedMotion ? "smooth" : "auto",
             });
         } else {
             activeBtn.scrollIntoView({
                 block: "nearest",
-                behavior: smooth && !prefersReducedMotion ? "smooth" : "auto"
+                behavior: smooth && !prefersReducedMotion ? "smooth" : "auto",
             });
         }
+    }
+
+    function hideDetailImmediately(detailEl) {
+        if (!detailEl) return;
+        gsap.killTweensOf(detailEl);
+        detailEl.classList.remove("active");
+        detailEl.setAttribute("hidden", "hidden");
+        gsap.set(detailEl, { clearProps: "opacity,transform" });
     }
 
     function animateDetailPanel(detailEl) {
@@ -69,19 +78,21 @@ function initFacilitiesShowcase() {
         const divider = detailEl.querySelector(".facility-divider");
         const desc = detailEl.querySelector(".facility-desc");
         const highlights = Array.from(detailEl.querySelectorAll(".facility-highlight-badge"));
-        const ctaButtons = Array.from(detailEl.querySelectorAll(".facility-cta a"));
+        const ctaControls = Array.from(detailEl.querySelectorAll(".facility-cta a, .facility-cta button"));
 
         const contentTargets = [tag, title, divider, desc].filter(Boolean);
 
+        gsap.set(detailEl, { opacity: 1, y: 0 });
+
         detailTimeline = gsap.timeline({
-            defaults: { ease: "power2.out" }
+            defaults: { ease: "power2.out" },
         });
 
         if (img) {
             detailTimeline.fromTo(
                 img,
-                { scale: 1.05, opacity: 0.35 },
-                { scale: 1, opacity: 1, duration: 0.5 },
+                { scale: 1.04, opacity: 0.35 },
+                { scale: 1, opacity: 1, duration: 0.44, clearProps: "transform,opacity" },
                 0
             );
         }
@@ -89,33 +100,67 @@ function initFacilitiesShowcase() {
         if (contentTargets.length > 0) {
             detailTimeline.fromTo(
                 contentTargets,
-                { y: 14, opacity: 0 },
-                { y: 0, opacity: 1, duration: 0.38, stagger: 0.05 },
-                0.06
+                { y: 12, opacity: 0 },
+                { y: 0, opacity: 1, duration: 0.34, stagger: 0.045, clearProps: "transform,opacity" },
+                0.05
             );
         }
 
         if (highlights.length > 0) {
             detailTimeline.fromTo(
                 highlights,
-                { y: 10, opacity: 0, scale: 0.96 },
-                { y: 0, opacity: 1, scale: 1, duration: 0.3, stagger: 0.03 },
-                0.18
+                { y: 10, opacity: 0, scale: 0.97 },
+                { y: 0, opacity: 1, scale: 1, duration: 0.28, stagger: 0.025, clearProps: "transform,opacity" },
+                0.15
             );
         }
 
-        if (ctaButtons.length > 0) {
+        if (ctaControls.length > 0) {
             detailTimeline.fromTo(
-                ctaButtons,
+                ctaControls,
                 { y: 10, opacity: 0 },
-                { y: 0, opacity: 1, duration: 0.32, stagger: 0.06 },
-                0.24
+                { y: 0, opacity: 1, duration: 0.3, stagger: 0.05, clearProps: "transform,opacity" },
+                0.2
             );
+        }
+    }
+
+    function revealDetailPanel(targetEl, animate) {
+        if (!targetEl) return;
+
+        if (detailStage) {
+            detailStage.classList.remove("is-filter-empty");
+        }
+
+        if (emptyFilterState) {
+            gsap.killTweensOf(emptyFilterState);
+            emptyFilterState.setAttribute("hidden", "hidden");
+            gsap.set(emptyFilterState, { clearProps: "opacity,transform" });
+        }
+
+        facilityDetails.forEach((detail) => {
+            if (detail !== targetEl) {
+                hideDetailImmediately(detail);
+            }
+        });
+
+        targetEl.classList.add("active");
+        targetEl.removeAttribute("hidden");
+        gsap.set(targetEl, { clearProps: "opacity,transform" });
+
+        if (animate && !prefersReducedMotion) {
+            animateDetailPanel(targetEl);
         }
     }
 
     function activateFacility(targetId, options = {}) {
         const { animate = true, updateHash = false, centerStrip = true } = options;
+
+        const previousDetail = facilityDetails.find(
+            (detail) => detail.classList.contains("active") && !detail.hasAttribute("hidden")
+        );
+        const activeDetail = document.getElementById(targetId);
+        const isEmptyVisible = Boolean(emptyFilterState && !emptyFilterState.hasAttribute("hidden"));
 
         facilityButtons.forEach((btn) => {
             const isMatch = btn.getAttribute("data-target") === targetId;
@@ -124,34 +169,117 @@ function initFacilitiesShowcase() {
             btn.setAttribute("tabindex", isMatch ? "0" : "-1");
         });
 
-        facilityDetails.forEach((detail) => {
-            const isMatch = detail.id === targetId;
-            detail.classList.toggle("active", isMatch);
-            if (isMatch) {
-                detail.removeAttribute("hidden");
-            } else {
-                detail.setAttribute("hidden", "hidden");
-            }
-        });
-
         activeTargetId = targetId;
 
         const activeBtn = facilityButtons.find(
             (btn) => btn.getAttribute("data-target") === targetId
         );
-        const activeDetail = document.getElementById(targetId);
 
         if (centerStrip && activeBtn) {
             centerActiveCardInStrip(activeBtn, animate);
         }
 
-        if (animate && activeDetail) {
-            animateDetailPanel(activeDetail);
-        }
-
         if (updateHash && history.replaceState) {
             history.replaceState(null, "", `#${targetId}`);
         }
+
+        if (!activeDetail) return;
+
+        transitionSeq += 1;
+        const seq = transitionSeq;
+
+        if (detailTimeline) {
+            detailTimeline.kill();
+        }
+        gsap.killTweensOf(facilityDetails);
+        if (emptyFilterState) {
+            gsap.killTweensOf(emptyFilterState);
+        }
+
+        const outgoingEl = isEmptyVisible
+            ? emptyFilterState
+            : (previousDetail && previousDetail !== activeDetail ? previousDetail : null);
+
+        if (animate && !prefersReducedMotion && outgoingEl) {
+            gsap.to(outgoingEl, {
+                opacity: 0,
+                y: -6,
+                duration: 0.16,
+                ease: "power2.in",
+                overwrite: "auto",
+                onComplete: () => {
+                    if (seq !== transitionSeq) return;
+                    revealDetailPanel(activeDetail, true);
+                },
+            });
+            return;
+        }
+
+        revealDetailPanel(activeDetail, animate);
+    }
+
+    function showEmptyFilterPanel() {
+        if (!emptyFilterState) return;
+
+        transitionSeq += 1;
+        const seq = transitionSeq;
+
+        if (detailTimeline) {
+            detailTimeline.kill();
+        }
+        gsap.killTweensOf(facilityDetails);
+        gsap.killTweensOf(emptyFilterState);
+
+        const visibleDetail = facilityDetails.find(
+            (detail) => detail.classList.contains("active") && !detail.hasAttribute("hidden")
+        );
+
+        const revealEmpty = () => {
+            if (seq !== transitionSeq) return;
+            facilityDetails.forEach((detail) => hideDetailImmediately(detail));
+
+            if (detailStage) {
+                detailStage.classList.add("is-filter-empty");
+            }
+
+            const wasHidden = emptyFilterState.hasAttribute("hidden");
+            emptyFilterState.removeAttribute("hidden");
+
+            if (prefersReducedMotion) {
+                gsap.set(emptyFilterState, { opacity: 1, y: 0 });
+                return;
+            }
+
+            if (wasHidden) {
+                gsap.fromTo(
+                    emptyFilterState,
+                    { opacity: 0, y: 10 },
+                    { opacity: 1, y: 0, duration: 0.28, ease: "power2.out", overwrite: "auto" }
+                );
+            } else {
+                gsap.to(emptyFilterState, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.2,
+                    ease: "power2.out",
+                    overwrite: "auto",
+                });
+            }
+        };
+
+        if (!prefersReducedMotion && visibleDetail) {
+            gsap.to(visibleDetail, {
+                opacity: 0,
+                y: -6,
+                duration: 0.16,
+                ease: "power2.in",
+                overwrite: "auto",
+                onComplete: revealEmpty,
+            });
+            return;
+        }
+
+        revealEmpty();
     }
 
     function getVisibleButtons() {
@@ -201,37 +329,25 @@ function initFacilitiesShowcase() {
         }
 
         if (matchCount === 0) {
-            facilityDetails.forEach((detail) => {
-                detail.classList.remove("active");
-                detail.setAttribute("hidden", "hidden");
-            });
-            if (emptyFilterState) {
-                emptyFilterState.removeAttribute("hidden");
-                if (!prefersReducedMotion) {
-                    gsap.fromTo(
-                        emptyFilterState,
-                        { opacity: 0, y: 12 },
-                        { opacity: 1, y: 0, duration: 0.32, ease: "power2.out" }
-                    );
-                }
-            }
+            showEmptyFilterPanel();
             return;
-        }
-
-        if (emptyFilterState) {
-            emptyFilterState.setAttribute("hidden", "hidden");
         }
 
         const isCurrentActiveStillVisible = newlyVisibleButtons.some(
             (btn) => btn.getAttribute("data-target") === activeTargetId
         );
+        const isEmptyCurrentlyVisible = Boolean(
+            emptyFilterState && !emptyFilterState.hasAttribute("hidden")
+        );
 
-        if (!isCurrentActiveStillVisible && newlyVisibleButtons.length > 0) {
-            const firstTarget = newlyVisibleButtons[0].getAttribute("data-target");
-            activateFacility(firstTarget, {
+        if ((!isCurrentActiveStillVisible || isEmptyCurrentlyVisible) && newlyVisibleButtons.length > 0) {
+            const nextTarget = isCurrentActiveStillVisible
+                ? activeTargetId
+                : newlyVisibleButtons[0].getAttribute("data-target");
+            activateFacility(nextTarget, {
                 animate: true,
                 updateHash: false,
-                centerStrip: true
+                centerStrip: true,
             });
         }
     }
@@ -253,7 +369,6 @@ function initFacilitiesShowcase() {
         applyFilterAndSearch();
     }
 
-    // Event listeners untuk klik tab fasilitas
     facilityButtons.forEach((btn) => {
         btn.addEventListener("click", () => {
             const targetId = btn.getAttribute("data-target");
@@ -262,11 +377,10 @@ function initFacilitiesShowcase() {
             activateFacility(targetId, {
                 animate: true,
                 updateHash: true,
-                centerStrip: true
+                centerStrip: true,
             });
         });
 
-        // Keyboard navigation (ArrowUp, ArrowDown, ArrowLeft, ArrowRight, Home, End)
         btn.addEventListener("keydown", (e) => {
             const visibleBtns = getVisibleButtons();
             const currentIndex = visibleBtns.indexOf(btn);
@@ -295,13 +409,12 @@ function initFacilitiesShowcase() {
                 activateFacility(targetId, {
                     animate: true,
                     updateHash: true,
-                    centerStrip: true
+                    centerStrip: true,
                 });
             }
         });
     });
 
-    // Event listener untuk pencarian langsung
     if (searchInput) {
         searchInput.addEventListener("input", (e) => {
             searchQuery = e.target.value || "";
@@ -329,7 +442,6 @@ function initFacilitiesShowcase() {
         });
     }
 
-    // Event listener untuk pill kategori
     categoryPills.forEach((pill) => {
         pill.addEventListener("click", () => {
             const selectedCat = pill.getAttribute("data-category") || "all";
@@ -355,7 +467,6 @@ function initFacilitiesShowcase() {
         });
     }
 
-    // Penanganan deep-link query ?facility={slug} atau hash URL (#facility-icu dari halaman Beranda / Pratinjau CMS)
     const queryParams = new URLSearchParams(window.location.search);
     const queryFacility = (queryParams.get("facility") || "").trim();
     const hash = window.location.hash;
@@ -387,7 +498,7 @@ function initFacilitiesShowcase() {
         activateFacility(initialTarget, {
             animate: false,
             updateHash: false,
-            centerStrip: true
+            centerStrip: true,
         });
 
         setTimeout(() => {
@@ -396,7 +507,7 @@ function initFacilitiesShowcase() {
                 const y = detailStage.getBoundingClientRect().top + window.scrollY - offset;
                 window.scrollTo({
                     top: y,
-                    behavior: prefersReducedMotion ? "auto" : "smooth"
+                    behavior: prefersReducedMotion ? "auto" : "smooth",
                 });
             }
         }, 120);
@@ -405,19 +516,18 @@ function initFacilitiesShowcase() {
         activateFacility(firstTargetId, {
             animate: false,
             updateHash: false,
-            centerStrip: false
+            centerStrip: false,
         });
     }
 
-    // Koreografi GSAP ScrollTrigger saat halaman dimuat
     if (!prefersReducedMotion) {
         if (discoveryBar) {
             gsap.from(discoveryBar, {
-                y: 22,
+                y: 20,
                 opacity: 0,
-                duration: 0.55,
+                duration: 0.5,
                 ease: "power2.out",
-                clearProps: "all"
+                clearProps: "all",
             });
         }
 
@@ -433,18 +543,18 @@ function initFacilitiesShowcase() {
                         duration: 0.42,
                         stagger: 0.045,
                         ease: "power2.out",
-                        clearProps: "transform,opacity"
+                        clearProps: "transform,opacity",
                     });
 
                     gsap.from(detailStage, {
-                        y: 24,
+                        y: 22,
                         opacity: 0,
-                        duration: 0.58,
+                        duration: 0.52,
                         delay: 0.08,
                         ease: "power2.out",
-                        clearProps: "transform,opacity"
+                        clearProps: "transform,opacity",
                     });
-                }
+                },
             });
         }
     }

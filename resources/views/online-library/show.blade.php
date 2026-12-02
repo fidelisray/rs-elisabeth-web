@@ -150,13 +150,12 @@
                                     ></iframe>
                                 </div>
                             @else
-                                <div class="empty-state-card p-5 text-center rounded-4" style="background-color: rgba(2, 97, 153, 0.03); border: 2px dashed rgba(2, 97, 153, 0.2);">
-                                    <div class="mb-3">
-                                        <i class="fa-solid fa-file-circle-exclamation" style="font-size: 3rem; color: rgba(2, 97, 153, 0.4);"></i>
-                                    </div>
-                                    <h5 class="fw-bold mb-2" style="color: var(--secondary-darker-color, #1a2740);">{{ __('Berkas PDF Belum Tersedia') }}</h5>
-                                    <p class="text-muted mb-0 mx-auto" style="max-width: 500px;">{{ __('Berkas dokumen untuk halaman ini sedang diperbarui. Silakan coba kembali beberapa saat lagi.') }}</p>
-                                </div>
+                                <x-empty-state
+                                    icon="fa-solid fa-file-circle-exclamation"
+                                    :title="__('Berkas PDF Belum Tersedia')"
+                                    :description="__('Berkas dokumen untuk halaman ini sedang diperbarui. Silakan coba kembali beberapa saat lagi.')"
+                                    heading-tag="h2"
+                                />
                             @endif
 
                             <!-- Tombol Kembali -->

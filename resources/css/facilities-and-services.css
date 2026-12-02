@@ -573,81 +573,13 @@
     outline-offset: 2px;
 }
 
-/* ---------- Empty Filter & Empty Data States ---------- */
-.facility-empty-state {
-    padding: 3.5rem 2rem;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 380px;
-}
-
-.facility-empty-cms {
-    background: #ffffff;
-    border-radius: 20px;
-    border: 1px solid rgba(2, 97, 153, 0.14);
-    box-shadow: 0 12px 32px rgba(18, 79, 140, 0.06);
-}
-
-.facility-empty-icon {
-    width: 72px;
-    height: 72px;
-    border-radius: 18px;
-    background-color: #e6f4fb;
-    color: #026199;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.85rem;
-    margin-bottom: 1.25rem;
-}
-
-.facility-empty-title {
-    font-family: var(--font-primary, "Montserrat", sans-serif);
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: #124f8c;
-    margin-bottom: 0.6rem;
-}
-
-.facility-empty-desc {
-    font-size: 0.96rem;
-    color: #334155;
-    max-width: 480px;
-    margin: 0 auto 1.5rem;
-    line-height: 1.7;
-}
-
-.btn-reset-facility {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.55rem;
-    min-height: 46px;
-    padding: 0.65rem 1.5rem;
-    border-radius: 999px;
-    border: 2px solid #026199;
-    background-color: #026199;
-    color: #ffffff;
-    font-size: 0.92rem;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-}
-
-.btn-reset-facility:hover {
-    background-color: #124f8c;
-    border-color: #124f8c;
-    color: #ffffff;
-    transform: translateY(-2px);
-}
-
-.btn-reset-facility:focus-visible {
-    outline: 2.5px solid #124f8c;
-    outline-offset: 2px;
+/* Collapse outer showcase card frame when displaying the dashed filter empty state */
+.facility-detail-panel.is-filter-empty {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    min-height: 0;
+    overflow: visible;
 }
 
 /* =====================================================

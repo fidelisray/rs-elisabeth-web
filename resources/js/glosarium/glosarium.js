@@ -25,6 +25,74 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    function attachSmoothScrollReveal(triggerEl, targets, options = {}) {
+        const targetList = Array.isArray(targets) ? targets : [targets];
+        if (!triggerEl || targetList.length === 0) return;
+
+        const {
+            start = "top 88%",
+            enterY = 22,
+            exitY = 16,
+            enterDuration = 0.48,
+            exitDuration = 0.28,
+            delay = 0,
+            stagger = 0,
+            exitStagger = 0,
+            filterVisible = (items) => items.filter((item) => item.style.display !== "none"),
+        } = options;
+
+        gsap.set(targetList, { opacity: 0, y: enterY });
+
+        const st = ScrollTrigger.create({
+            trigger: triggerEl,
+            start,
+            onEnter: () => {
+                const visible = filterVisible(targetList);
+                if (visible.length === 0) return;
+                gsap.to(visible, {
+                    opacity: 1,
+                    y: 0,
+                    duration: enterDuration,
+                    delay,
+                    stagger,
+                    ease: "power2.out",
+                    overwrite: "auto",
+                });
+            },
+            onEnterBack: () => {
+                const visible = filterVisible(targetList);
+                if (visible.length === 0) return;
+                gsap.to(visible, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.36,
+                    stagger: Math.min(stagger, 0.015),
+                    ease: "power2.out",
+                    overwrite: "auto",
+                });
+            },
+            onLeaveBack: () => {
+                const visible = filterVisible(targetList);
+                if (visible.length === 0) return;
+                gsap.to(visible, {
+                    opacity: 0,
+                    y: exitY,
+                    duration: exitDuration,
+                    stagger: exitStagger,
+                    ease: "power2.inOut",
+                    overwrite: "auto",
+                });
+            },
+        });
+
+        if (st.progress === 1) {
+            const visible = filterVisible(targetList);
+            if (visible.length > 0) {
+                gsap.set(visible, { opacity: 1, y: 0 });
+            }
+        }
+    }
+
     if (detailShell && !prefersReducedMotion) {
         const revealBlocks = Array.from(detailShell.querySelectorAll(".gsap-detail-reveal"));
         const paragraphs = Array.from(detailShell.querySelectorAll(".gsap-detail-paragraph"));
@@ -32,59 +100,36 @@ document.addEventListener("DOMContentLoaded", () => {
         const relatedItems = Array.from(detailShell.querySelectorAll(".gsap-related-item"));
 
         revealBlocks.forEach((block) => {
-            gsap.fromTo(
-                block,
-                { opacity: 0, y: 28 },
-                {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.55,
-                    ease: "power3.out",
-                    scrollTrigger: {
-                        trigger: block,
-                        start: "top 88%",
-                        toggleActions: "play none none reset",
-                    },
-                }
-            );
+            attachSmoothScrollReveal(block, block, {
+                start: "top 90%",
+                enterY: 24,
+                exitY: 16,
+                enterDuration: 0.5,
+                exitDuration: 0.28,
+            });
         });
 
         paragraphs.forEach((para, idx) => {
-            gsap.fromTo(
-                para,
-                { opacity: 0, y: 18 },
-                {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.45,
-                    delay: Math.min(idx * 0.05, 0.25),
-                    ease: "power2.out",
-                    scrollTrigger: {
-                        trigger: para,
-                        start: "top 90%",
-                        toggleActions: "play none none reset",
-                    },
-                }
-            );
+            attachSmoothScrollReveal(para, para, {
+                start: "top 92%",
+                enterY: 16,
+                exitY: 12,
+                enterDuration: 0.42,
+                exitDuration: 0.24,
+                delay: Math.min(idx * 0.04, 0.2),
+            });
         });
 
         if (relatedCard && relatedItems.length > 0) {
-            gsap.fromTo(
-                relatedItems,
-                { opacity: 0, y: 14 },
-                {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.36,
-                    stagger: 0.03,
-                    ease: "power2.out",
-                    scrollTrigger: {
-                        trigger: relatedCard,
-                        start: "top 85%",
-                        toggleActions: "play none none reset",
-                    },
-                }
-            );
+            attachSmoothScrollReveal(relatedCard, relatedItems, {
+                start: "top 88%",
+                enterY: 14,
+                exitY: 10,
+                enterDuration: 0.36,
+                exitDuration: 0.24,
+                stagger: 0.025,
+                exitStagger: 0.01,
+            });
         }
     }
 
@@ -200,6 +245,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let highlightTimeout = null;
     let isProgrammaticScroll = false;
+    let emptyFilterSeq = 0;
 
     if (stickySidebar && mainNavbar) {
         const syncStickyOffset = () => {
@@ -265,41 +311,26 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         groupCards.forEach((card) => {
-            const termItems = card.querySelectorAll(".glossary-term-card");
+            const termItems = Array.from(card.querySelectorAll(".glossary-term-card"));
 
-            gsap.fromTo(
-                card,
-                { opacity: 0, y: 28 },
-                {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.5,
-                    ease: "power3.out",
-                    scrollTrigger: {
-                        trigger: card,
-                        start: "top 88%",
-                        toggleActions: "play none none reset",
-                    },
-                }
-            );
+            attachSmoothScrollReveal(card, card, {
+                start: "top 90%",
+                enterY: 24,
+                exitY: 16,
+                enterDuration: 0.48,
+                exitDuration: 0.28,
+            });
 
             if (termItems.length > 0) {
-                gsap.fromTo(
-                    termItems,
-                    { opacity: 0, y: 14 },
-                    {
-                        opacity: 1,
-                        y: 0,
-                        duration: 0.36,
-                        stagger: 0.018,
-                        ease: "power2.out",
-                        scrollTrigger: {
-                            trigger: card,
-                            start: "top 86%",
-                            toggleActions: "play none none reset",
-                        },
-                    }
-                );
+                attachSmoothScrollReveal(card, termItems, {
+                    start: "top 88%",
+                    enterY: 14,
+                    exitY: 10,
+                    enterDuration: 0.34,
+                    exitDuration: 0.24,
+                    stagger: 0.016,
+                    exitStagger: 0.008,
+                });
             }
         });
     }
@@ -394,12 +425,15 @@ document.addEventListener("DOMContentLoaded", () => {
             termCards.forEach((termCard) => {
                 const termText = termCard.dataset.term || "";
                 const isMatch = query === "" || termText.includes(query);
+                const wasHidden = termCard.style.display === "none";
 
                 if (isMatch) {
                     termCard.style.display = "";
                     visibleInGroup++;
                     totalVisibleTerms++;
-                    newlyVisibleCards.push(termCard);
+                    if (wasHidden) {
+                        newlyVisibleCards.push(termCard);
+                    }
                 } else {
                     termCard.style.display = "none";
                 }
@@ -444,9 +478,54 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (filterEmptyCard) {
             const isEmpty = totalVisibleTerms === 0 && query.length > 0;
-            filterEmptyCard.style.display = isEmpty ? "block" : "none";
-            if (isEmpty && filterKeywordEl) {
-                filterKeywordEl.textContent = rawQuery.trim();
+            if (isEmpty) {
+                if (filterKeywordEl) {
+                    filterKeywordEl.textContent = rawQuery.trim();
+                }
+                const wasHidden = filterEmptyCard.style.display === "none";
+                emptyFilterSeq += 1;
+                gsap.killTweensOf(filterEmptyCard);
+                filterEmptyCard.style.display = "block";
+
+                if (prefersReducedMotion) {
+                    gsap.set(filterEmptyCard, { opacity: 1, y: 0 });
+                } else if (wasHidden) {
+                    gsap.fromTo(
+                        filterEmptyCard,
+                        { opacity: 0, y: 10 },
+                        { opacity: 1, y: 0, duration: 0.26, ease: "power2.out", overwrite: "auto" }
+                    );
+                } else {
+                    gsap.to(filterEmptyCard, {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.2,
+                        ease: "power2.out",
+                        overwrite: "auto",
+                    });
+                }
+            } else if (filterEmptyCard.style.display !== "none") {
+                emptyFilterSeq += 1;
+                const seq = emptyFilterSeq;
+                gsap.killTweensOf(filterEmptyCard);
+
+                if (prefersReducedMotion) {
+                    filterEmptyCard.style.display = "none";
+                    gsap.set(filterEmptyCard, { clearProps: "opacity,transform" });
+                } else {
+                    gsap.to(filterEmptyCard, {
+                        opacity: 0,
+                        y: -8,
+                        duration: 0.18,
+                        ease: "power2.in",
+                        overwrite: "auto",
+                        onComplete: () => {
+                            if (seq !== emptyFilterSeq) return;
+                            filterEmptyCard.style.display = "none";
+                            gsap.set(filterEmptyCard, { clearProps: "opacity,transform" });
+                        },
+                    });
+                }
             }
         }
 
@@ -455,19 +534,46 @@ document.addEventListener("DOMContentLoaded", () => {
             setActivePrefix(firstVisibleGroup.id);
         }
 
-        if (!prefersReducedMotion && newlyVisibleCards.length > 0 && newlyVisibleCards.length <= 80) {
-            gsap.fromTo(
-                newlyVisibleCards,
-                { opacity: 0.35, y: 6 },
-                {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.24,
-                    stagger: 0.008,
-                    ease: "power2.out",
-                    overwrite: "auto",
+        if (!prefersReducedMotion) {
+            if (newlyVisibleCards.length > 0 && newlyVisibleCards.length <= 80) {
+                gsap.fromTo(
+                    newlyVisibleCards,
+                    { opacity: 0, y: 8 },
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.24,
+                        stagger: 0.008,
+                        ease: "power2.out",
+                        overwrite: "auto",
+                    }
+                );
+            }
+
+            const viewportCutoff = window.innerHeight * 0.92;
+            groupCards.forEach((card) => {
+                if (card.style.display === "none") return;
+                if (card.getBoundingClientRect().top < viewportCutoff) {
+                    gsap.to(card, {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.24,
+                        ease: "power2.out",
+                        overwrite: "auto",
+                    });
+                    const visibleTerms = Array.from(card.querySelectorAll(".glossary-term-card"))
+                        .filter((item) => item.style.display !== "none" && !newlyVisibleCards.includes(item));
+                    if (visibleTerms.length > 0) {
+                        gsap.to(visibleTerms, {
+                            opacity: 1,
+                            y: 0,
+                            duration: 0.22,
+                            ease: "power2.out",
+                            overwrite: "auto",
+                        });
+                    }
                 }
-            );
+            });
         }
 
         ScrollTrigger.refresh();
