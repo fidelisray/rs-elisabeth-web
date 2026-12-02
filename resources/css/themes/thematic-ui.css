@@ -113,6 +113,7 @@ section#hero-section .hero-inner-container {
    ========================================================================== */
 
 html[data-theme="christmas"] {
+    /* Christmas semantic palette */
     --theme-surface-deep: #5c0b24;
     --theme-surface-mid: #70102d;
     --theme-surface-base: #881337;
@@ -122,8 +123,87 @@ html[data-theme="christmas"] {
     --theme-gold-mid: #e8c36a;
     --theme-gold-border: #d4a843;
     --theme-cream-bg: #fdf8f5;
+    --theme-blush-soft: #fdf3f5;
+    --theme-blush-active: #faeef1;
     --theme-espresso: #2c1810;
     --theme-pine: #14532d;
+
+    /* Layer 1: Global CSS custom property remapping (higher specificity than :root) */
+    --primary-color: #881337;
+    --secondary-color: #70102d;
+    --secondary-darker-color: #5c0b24;
+    --primary-darker-color: #2c1810;
+    --accent-color: #f6d98e;
+    --primary-lighter-color: #f7d983;
+    --background-color: #f5e6dc;
+    --bg-soft-beige: #fdf8f5;
+    --bg-warm-beige: #f8ede3;
+
+    /* Module-scoped custom property bridges */
+    --brand-blue-dark: #5c0b24;
+    --brand-blue: #881337;
+    --brand-blue-light: #9f1239;
+    --rp-blue-dark: #5c0b24;
+    --rp-blue: #881337;
+    --rp-blue-light: #9f1239;
+    --mayo-primary-blue: #881337;
+    --mayo-hover-blue: #5c0b24;
+
+    /* Bootstrap 5 semantic token bridge */
+    --bs-primary: #881337;
+    --bs-primary-rgb: 136, 19, 55;
+    --bs-link-color: #881337;
+    --bs-link-color-rgb: 136, 19, 55;
+    --bs-link-hover-color: #5c0b24;
+    --bs-link-hover-color-rgb: 92, 11, 36;
+}
+
+/* Bootstrap 5 button & utility bridges */
+html[data-theme="christmas"] .btn-primary {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: #881337;
+    --bs-btn-border-color: #881337;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #5c0b24;
+    --bs-btn-hover-border-color: #5c0b24;
+    --bs-btn-focus-shadow-rgb: 136, 19, 55;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #5c0b24;
+    --bs-btn-active-border-color: #5c0b24;
+    --bs-btn-disabled-bg: #881337;
+    --bs-btn-disabled-border-color: #881337;
+}
+
+html[data-theme="christmas"] .btn-outline-primary {
+    --bs-btn-color: #881337;
+    --bs-btn-border-color: #881337;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #881337;
+    --bs-btn-hover-border-color: #881337;
+    --bs-btn-focus-shadow-rgb: 136, 19, 55;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #5c0b24;
+    --bs-btn-active-border-color: #5c0b24;
+}
+
+html[data-theme="christmas"] .btn-primary-custom:hover,
+html[data-theme="christmas"] .btn-primary-custom-sm:hover {
+    background-color: #5c0b24;
+    box-shadow: 0 6px 16px rgba(136, 19, 55, 0.34);
+}
+
+html[data-theme="christmas"] .btn-bouncing {
+    background: linear-gradient(135deg, #881337 0%, #6b0f2a 100%);
+    border: 1.5px solid rgba(247, 217, 131, 0.58);
+    color: #ffffff;
+    box-shadow: 0 10px 26px rgba(92, 11, 36, 0.26) !important;
+}
+
+html[data-theme="christmas"] .btn-bouncing:hover,
+html[data-theme="christmas"] .btn-bouncing:focus-visible {
+    background: linear-gradient(135deg, #70102d 0%, #5c0b24 100%);
+    border-color: #f7d983;
+    color: #f7d983;
 }
 
 /* 1. Top Festive Ribbon & Top-Bar */
@@ -212,13 +292,84 @@ html[data-theme="christmas"] .offcanvas-nav-link:hover {
     background-color: rgba(136, 19, 55, 0.07);
 }
 
-/* 3. Home Canvas, Fallback Banner, Quick Access & Dividers */
+html[data-theme="christmas"] .nav-search-trigger:hover {
+    color: #881337;
+    border-color: #881337;
+    background-color: #fdf3f5;
+    box-shadow: 0 0 0 4px rgba(136, 19, 55, 0.14);
+}
+
+html[data-theme="christmas"] .nav-lang-dropdown .dropdown-toggle:hover,
+html[data-theme="christmas"] .nav-lang-dropdown .dropdown-toggle:focus {
+    background-color: rgba(136, 19, 55, 0.08);
+    border-color: #881337;
+    color: #881337;
+    box-shadow: 0 4px 12px rgba(136, 19, 55, 0.16);
+}
+
+html[data-theme="christmas"] .nav-lang-dropdown .dropdown-item:hover {
+    background-color: #fdf3f5;
+    color: #881337;
+}
+
+html[data-theme="christmas"] .nav-lang-dropdown .dropdown-item.active {
+    background-color: #881337;
+    color: #ffffff;
+}
+
+html[data-theme="christmas"] .btn-janji:hover {
+    box-shadow: 0 6px 20px rgba(212, 168, 67, 0.45) !important;
+}
+
+html[data-theme="christmas"] .btn-janji:active {
+    box-shadow: 0 2px 8px rgba(212, 168, 67, 0.35) !important;
+}
+
+html[data-theme="christmas"] #main-navbar .navbar-toggler:hover {
+    background-color: rgba(136, 19, 55, 0.08);
+    color: #881337;
+}
+
+html[data-theme="christmas"] .search-modal .search-input:focus {
+    border-color: #881337 !important;
+    box-shadow: 0 0 0 4px rgba(136, 19, 55, 0.14) !important;
+}
+
+html[data-theme="christmas"] .search-tag:hover {
+    background-color: #faeef1;
+    color: #5c0b24;
+}
+
+/* 3. Home Canvas, Festive Divider, Hero, Quick Access & Main Sections */
 html[data-theme="christmas"] .home-canvas {
-    background-color: #fdf8f5;
+    background:
+        radial-gradient(
+            circle 620px at 92% 6%,
+            rgba(247, 217, 131, 0.2),
+            rgba(247, 217, 131, 0) 70%
+        ),
+        radial-gradient(
+            circle 680px at 6% 24%,
+            rgba(136, 19, 55, 0.055),
+            rgba(136, 19, 55, 0) 70%
+        ),
+        linear-gradient(
+            180deg,
+            #ffffff 0%,
+            #fdf8f5 18%,
+            #f9efe8 42%,
+            #fdf6f1 70%,
+            #fdf8f5 100%
+        );
 }
 
 html[data-theme="christmas"] #promo-banner-section .home-fallback-banner {
     background: linear-gradient(135deg, #881337 0%, #70102d 55%, #5c0b24 100%) !important;
+}
+
+html[data-theme="christmas"] #promo-banner-carousel span.carousel-control-prev-icon,
+html[data-theme="christmas"] #promo-banner-carousel span.carousel-control-next-icon {
+    filter: drop-shadow(0 2px 6px rgba(92, 11, 36, 0.55));
 }
 
 html[data-theme="christmas"] .quick-access-option-1 .card,
@@ -245,8 +396,441 @@ html[data-theme="christmas"] .quick-access-option-4 .card svg {
     color: #2c1810 !important;
 }
 
+/* Festive Rich Accent: Tapered Maroon-Gold Divider with Centered 4-Point Star */
 html[data-theme="christmas"] .section-title .divider {
-    background: linear-gradient(90deg, #881337 0%, #d4a843 50%, #881337 100%);
+    position: relative;
+    width: 96px;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        #881337 22%,
+        #d4a843 50%,
+        #881337 78%,
+        transparent 100%
+    );
+    overflow: visible;
+}
+
+html[data-theme="christmas"] .section-title .divider::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    transform: translate(-50%, -50%);
+    background-color: #d4a843;
+    clip-path: polygon(
+        50% 0%,
+        63% 37%,
+        100% 50%,
+        63% 63%,
+        50% 100%,
+        37% 63%,
+        0% 50%,
+        37% 37%
+    );
+    filter: drop-shadow(0 0 4px rgba(212, 168, 67, 0.48));
+    pointer-events: none;
+}
+
+/* 3.1 About Us Section (#about-us) */
+html[data-theme="christmas"] .about-eyebrow-badge {
+    color: #881337;
+    background-color: rgba(136, 19, 55, 0.08);
+    border-color: rgba(136, 19, 55, 0.2);
+}
+
+html[data-theme="christmas"] .about-feature-card {
+    border-color: rgba(136, 19, 55, 0.12);
+    box-shadow: 0 4px 18px rgba(92, 11, 36, 0.05);
+}
+
+html[data-theme="christmas"] .about-feature-card::before {
+    background: linear-gradient(180deg, #881337 0%, #d4a843 100%);
+}
+
+html[data-theme="christmas"] .about-feature-card:hover {
+    border-color: rgba(136, 19, 55, 0.32);
+    box-shadow: 0 12px 30px rgba(136, 19, 55, 0.12);
+}
+
+html[data-theme="christmas"] .about-icon-box {
+    background: linear-gradient(135deg, rgba(136, 19, 55, 0.11), rgba(212, 168, 67, 0.12));
+    color: #881337;
+}
+
+html[data-theme="christmas"] .about-feature-card:hover .about-icon-box {
+    background: linear-gradient(135deg, #881337 0%, #5c0b24 100%);
+    color: #f7d983;
+}
+
+html[data-theme="christmas"] .btn-about-explore {
+    color: #881337;
+    background: rgba(136, 19, 55, 0.08);
+    border-color: rgba(136, 19, 55, 0.24);
+}
+
+html[data-theme="christmas"] .btn-about-explore:hover {
+    background: linear-gradient(135deg, #881337 0%, #5c0b24 100%);
+    border-color: #5c0b24;
+    color: #ffffff;
+    box-shadow: 0 6px 18px rgba(136, 19, 55, 0.28);
+}
+
+html[data-theme="christmas"] .about-glow-aura {
+    background: radial-gradient(
+        circle,
+        rgba(247, 217, 131, 0.28) 0%,
+        rgba(136, 19, 55, 0.08) 52%,
+        transparent 75%
+    );
+}
+
+html[data-theme="christmas"] .badge-akreditasi .about-badge-icon {
+    background: linear-gradient(135deg, #881337 0%, #9f1239 100%);
+    color: #f7d983;
+}
+
+html[data-theme="christmas"] .badge-sejarah .about-badge-icon {
+    background: linear-gradient(135deg, #5c0b24 0%, #881337 100%);
+    color: #ffffff;
+}
+
+/* 3.2 Facilities & Services Carousel (#facilities-and-services) */
+html[data-theme="christmas"] #facilities-and-services #carouselExampleCaptions {
+    border: 1px solid rgba(136, 19, 55, 0.12);
+    border-top: 3px solid #d4a843;
+    box-shadow: 0 12px 32px rgba(92, 11, 36, 0.08) !important;
+}
+
+html[data-theme="christmas"] #facilities-and-services .badge.bg-warning {
+    background-color: #f6d98e !important;
+    color: #2c1810 !important;
+    border: 1px solid rgba(136, 19, 55, 0.14);
+}
+
+html[data-theme="christmas"] #facilities-and-services .carousel-indicators button.bg-dark {
+    background-color: #881337 !important;
+}
+
+html[data-theme="christmas"] #facilities-and-services span.carousel-control-prev-icon,
+html[data-theme="christmas"] #facilities-and-services span.carousel-control-next-icon {
+    filter: none !important;
+    background-color: #5c0b24 !important;
+    border: 1.5px solid rgba(247, 217, 131, 0.65);
+    box-shadow: 0 4px 14px rgba(92, 11, 36, 0.35);
+}
+
+/* 3.3 Home Secondary Hero & Search Widget (#home-hero, #search-and-quick-access) */
+html[data-theme="christmas"] #home-hero .hero-overlay {
+    background: linear-gradient(rgba(92, 11, 36, 0.78), rgba(136, 19, 55, 0.52));
+}
+
+html[data-theme="christmas"] #home-hero span.carousel-control-prev-icon,
+html[data-theme="christmas"] #home-hero span.carousel-control-next-icon {
+    filter: drop-shadow(0 2px 6px rgba(92, 11, 36, 0.55));
+}
+
+html[data-theme="christmas"] .search-widget {
+    border: 1px solid rgba(136, 19, 55, 0.1);
+    border-top: 3px solid #d4a843;
+    box-shadow: 0 14px 36px rgba(92, 11, 36, 0.1);
+}
+
+html[data-theme="christmas"] .search-widget .form-control:focus,
+html[data-theme="christmas"] .search-widget .form-select:focus {
+    border-color: #881337;
+    box-shadow: 0 0 0 0.2rem rgba(136, 19, 55, 0.2);
+}
+
+/* 3.4 Promotions, Articles & News (#promotions, #latest-articles, #latest-news, news.css) */
+html[data-theme="christmas"] #promotions .card {
+    border-color: rgba(136, 19, 55, 0.1);
+    box-shadow: 0 4px 16px rgba(92, 11, 36, 0.06);
+}
+
+html[data-theme="christmas"] #promotions .card:hover {
+    border-color: rgba(212, 168, 67, 0.55);
+    box-shadow: 0 16px 32px rgba(92, 11, 36, 0.13);
+}
+
+html[data-theme="christmas"] .news-section {
+    background:
+        radial-gradient(
+            circle 360px at 85% 12%,
+            rgba(247, 217, 131, 0.22),
+            rgba(247, 217, 131, 0) 70%
+        ),
+        linear-gradient(180deg, #ffffff 0%, #fdf8f5 100%);
+}
+
+html[data-theme="christmas"] .home-canvas #latest-articles.news-section,
+html[data-theme="christmas"] .home-canvas #latest-news.news-section {
+    background: transparent;
+}
+
+html[data-theme="christmas"] .news-card {
+    border-color: rgba(136, 19, 55, 0.1);
+    box-shadow: 0 4px 16px rgba(92, 11, 36, 0.06);
+}
+
+html[data-theme="christmas"] .news-card:hover {
+    border-color: rgba(212, 168, 67, 0.55);
+    box-shadow: 0 14px 28px rgba(92, 11, 36, 0.13);
+}
+
+html[data-theme="christmas"] .news-category-badge {
+    background-color: rgba(136, 19, 55, 0.08);
+    color: #881337;
+    border-color: rgba(136, 19, 55, 0.18);
+}
+
+html[data-theme="christmas"] .news-card:hover .news-category-badge {
+    background-color: #881337;
+    color: #ffffff;
+    border-color: #881337;
+}
+
+html[data-theme="christmas"] .news-title,
+html[data-theme="christmas"] .article-title {
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .news-card a:hover .news-title {
+    color: #9f1239;
+}
+
+html[data-theme="christmas"] .news-read-more {
+    color: #881337;
+}
+
+html[data-theme="christmas"] .news-read-more:hover {
+    color: #5c0b24;
+}
+
+/* 3.5 FAQ Section (#frequently-ask-question) */
+html[data-theme="christmas"] #frequently-ask-question {
+    background:
+        radial-gradient(circle 380px at 90% 15%, rgba(136, 19, 55, 0.055), transparent 70%),
+        radial-gradient(circle 380px at 10% 85%, rgba(247, 217, 131, 0.22), transparent 70%),
+        linear-gradient(180deg, #fdf8f5 0%, #ffffff 50%, #f9efe8 100%);
+}
+
+html[data-theme="christmas"] .faq-eyebrow {
+    background: rgba(136, 19, 55, 0.08);
+    color: #881337;
+    border-color: rgba(136, 19, 55, 0.18);
+}
+
+html[data-theme="christmas"] .faq-title {
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .faq-help-card {
+    background: linear-gradient(145deg, #881337 0%, #5c0b24 100%);
+    border-top: 2px solid rgba(247, 217, 131, 0.55);
+    box-shadow: 0 14px 32px rgba(92, 11, 36, 0.24);
+}
+
+html[data-theme="christmas"] .faq-help-card::after {
+    background: radial-gradient(circle, rgba(247, 217, 131, 0.22), transparent 70%);
+}
+
+html[data-theme="christmas"] .faq-accordion .accordion-item {
+    border-color: rgba(136, 19, 55, 0.12);
+}
+
+html[data-theme="christmas"] .faq-accordion .accordion-item:hover {
+    border-color: rgba(136, 19, 55, 0.28);
+    box-shadow: 0 8px 24px rgba(136, 19, 55, 0.09);
+}
+
+html[data-theme="christmas"] .faq-accordion .accordion-button {
+    color: #2c1810;
+}
+
+html[data-theme="christmas"] .faq-accordion .accordion-button:not(.collapsed) {
+    color: #881337;
+    background: #fdf8f5;
+    border-bottom-color: rgba(136, 19, 55, 0.1);
+}
+
+html[data-theme="christmas"] .faq-accordion .accordion-button .faq-icon-bullet {
+    background: rgba(136, 19, 55, 0.09);
+    color: #881337;
+}
+
+html[data-theme="christmas"] .faq-accordion .accordion-button:not(.collapsed) .faq-icon-bullet {
+    background: #881337;
+    color: #ffffff;
+}
+
+html[data-theme="christmas"] .faq-time-card {
+    background-color: #fdf8f5;
+    border-color: rgba(136, 19, 55, 0.1);
+}
+
+html[data-theme="christmas"] .faq-time-title,
+html[data-theme="christmas"] .faq-guide-title {
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .faq-guide-card {
+    border-color: rgba(136, 19, 55, 0.14);
+}
+
+html[data-theme="christmas"] .faq-guide-card:hover {
+    border-color: rgba(136, 19, 55, 0.3);
+    box-shadow: 0 6px 18px rgba(136, 19, 55, 0.08);
+}
+
+html[data-theme="christmas"] .faq-guide-header {
+    border-bottom-color: rgba(136, 19, 55, 0.1);
+}
+
+html[data-theme="christmas"] .faq-guide-badge {
+    background: rgba(136, 19, 55, 0.08);
+    color: #881337;
+    border-color: rgba(136, 19, 55, 0.18);
+}
+
+html[data-theme="christmas"] .faq-guide-portal-link {
+    color: #881337;
+}
+
+html[data-theme="christmas"] .faq-guide-portal-link:hover {
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .faq-step-num {
+    background: rgba(136, 19, 55, 0.1);
+    color: #881337;
+}
+
+html[data-theme="christmas"] .faq-badge-alert--info {
+    background-color: #fdf3f5;
+    color: #5c0b24;
+    border-color: rgba(136, 19, 55, 0.24);
+}
+
+html[data-theme="christmas"] .faq-badge-alert--info i {
+    color: #881337 !important;
+}
+
+/* 3.6 Elisameds Mobile App Showcase (#app-section) */
+html[data-theme="christmas"] #app-section {
+    background: linear-gradient(135deg, #f7e6de 0%, #fdf8f5 52%, #ffffff 100%);
+}
+
+html[data-theme="christmas"] #app-section .app-bg-shape-1 {
+    background: #f7d983;
+    opacity: 0.42;
+}
+
+html[data-theme="christmas"] #app-section .app-bg-shape-2 {
+    background: #881337;
+    opacity: 0.14;
+}
+
+html[data-theme="christmas"] #app-section .floating-badge {
+    border-color: rgba(212, 168, 67, 0.35);
+    box-shadow: 0 15px 35px rgba(92, 11, 36, 0.12);
+}
+
+html[data-theme="christmas"] #app-section .floating-badge .icon-box {
+    background: linear-gradient(135deg, #881337 0%, #5c0b24 100%);
+    box-shadow: 0 8px 16px rgba(136, 19, 55, 0.3);
+}
+
+html[data-theme="christmas"] #app-section .elisameds-dot.active {
+    background: linear-gradient(135deg, #881337 0%, #5c0b24 100%);
+    box-shadow: 0 2px 8px rgba(136, 19, 55, 0.4);
+}
+
+html[data-theme="christmas"] #app-section .mockup-glow {
+    background: radial-gradient(circle, #f6d98e 0%, rgba(255, 255, 255, 0) 65%);
+}
+
+html[data-theme="christmas"] .elisameds-stage-card.is-active .static-mobile-frame {
+    box-shadow: 0 20px 45px rgba(136, 19, 55, 0.28), 0 10px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* 3.7 Global Floating Back-to-Top, Unified Empty State & Global Modals */
+html[data-theme="christmas"] .back-to-top-btn {
+    background: linear-gradient(135deg, #881337 0%, #5c0b24 100%);
+    border: 1.5px solid rgba(247, 217, 131, 0.48);
+    box-shadow: 0 4px 16px rgba(92, 11, 36, 0.36);
+}
+
+html[data-theme="christmas"] .back-to-top-btn:hover {
+    background: linear-gradient(135deg, #70102d 0%, #5c0b24 100%);
+    border-color: #f7d983;
+    color: #f7d983;
+    box-shadow: 0 8px 25px rgba(92, 11, 36, 0.48);
+}
+
+html[data-theme="christmas"] .empty-state-card {
+    background-color: rgba(136, 19, 55, 0.035);
+    border-color: rgba(136, 19, 55, 0.24);
+}
+
+html[data-theme="christmas"] .empty-state-icon {
+    color: rgba(136, 19, 55, 0.48);
+}
+
+html[data-theme="christmas"] .empty-state-title {
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .empty-state-btn--outline {
+    color: #881337;
+    border-color: #881337;
+}
+
+html[data-theme="christmas"] .empty-state-btn--outline:hover {
+    background-color: #881337;
+    border-color: #881337;
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(136, 19, 55, 0.24);
+}
+
+html[data-theme="christmas"] .empty-state-btn--primary {
+    background-color: #881337;
+    border-color: #881337;
+}
+
+html[data-theme="christmas"] .empty-state-btn--primary:hover {
+    background-color: #5c0b24;
+    border-color: #5c0b24;
+    box-shadow: 0 6px 16px rgba(92, 11, 36, 0.28);
+}
+
+html[data-theme="christmas"] .empty-state-btn:focus-visible {
+    outline-color: #5c0b24;
+}
+
+html[data-theme="christmas"] #crmLeadModal .modal-header {
+    background-color: #fdf8f5 !important;
+    border-bottom: 1px solid rgba(136, 19, 55, 0.1) !important;
+}
+
+html[data-theme="christmas"] #crmLeadModalLabel,
+html[data-theme="christmas"] #crmLeadContextTitle,
+html[data-theme="christmas"] #crmLeadModal .form-label,
+html[data-theme="christmas"] #crmLeadSuccessBox h3 {
+    color: #5c0b24 !important;
+}
+
+html[data-theme="christmas"] #crmLeadSuccessCode {
+    color: #881337 !important;
+}
+
+html[data-theme="christmas"] #crmLeadModal .form-control:focus {
+    border-color: #881337;
+    box-shadow: 0 0 0 0.2rem rgba(136, 19, 55, 0.18);
 }
 
 /* 4. Sub-Page Hero Sections (All sub-pages including /dokter, /glosarium, /fasilitas, etc.) */
@@ -495,6 +1079,1123 @@ html[data-theme="christmas"] #footer .elisameds-card {
 }
 
 /* ==========================================================================
+   8. DOKTER & JADWAL PRAKTEK (/dokter)
+   ========================================================================== */
+
+html[data-theme="christmas"] .doctor-page-canvas {
+    background:
+        radial-gradient(circle 480px at 90% 8%, rgba(247, 217, 131, 0.24), rgba(247, 217, 131, 0) 70%),
+        radial-gradient(circle 520px at 8% 28%, rgba(136, 19, 55, 0.055), rgba(136, 19, 55, 0) 70%),
+        linear-gradient(180deg, #ffffff 0%, #fdf8f5 25%, #f9efe8 62%, #f7ebe3 100%);
+    --doc-border: rgba(136, 19, 55, 0.16);
+    --doc-selected-bg: #faeef1;
+    --doc-text: #2c1810;
+}
+
+html[data-theme="christmas"] .doctor-filter-card {
+    box-shadow: 0 4px 18px rgba(92, 11, 36, 0.06);
+}
+
+html[data-theme="christmas"] .btn-reset-all {
+    border-color: rgba(136, 19, 55, 0.3);
+    color: #881337;
+}
+
+html[data-theme="christmas"] .doctor-search-input {
+    border-color: rgba(136, 19, 55, 0.22);
+    background: #fdf9f7;
+}
+
+html[data-theme="christmas"] .doctor-search-input:focus {
+    background: #ffffff;
+    border-color: #881337;
+    box-shadow: 0 0 0 3px rgba(136, 19, 55, 0.2);
+}
+
+html[data-theme="christmas"] .doctor-filter-card .doctor-chips {
+    scrollbar-color: rgba(136, 19, 55, 0.32) transparent;
+}
+
+html[data-theme="christmas"] .doctor-filter-card .doctor-chips::-webkit-scrollbar-thumb {
+    background: rgba(136, 19, 55, 0.32);
+}
+
+html[data-theme="christmas"] .doctor-filter-card .doctor-chips::-webkit-scrollbar-thumb:hover {
+    background: rgba(136, 19, 55, 0.52);
+}
+
+html[data-theme="christmas"] .doctor-chip {
+    border-color: rgba(136, 19, 55, 0.24);
+}
+
+html[data-theme="christmas"] .doctor-chip button:hover {
+    background: rgba(136, 19, 55, 0.14);
+}
+
+html[data-theme="christmas"] .doctor-chip--poli {
+    background: #eef6f0;
+    color: #14532d;
+    border-color: rgba(20, 83, 45, 0.24);
+}
+
+html[data-theme="christmas"] .doctor-chip--poli button:hover {
+    background: rgba(20, 83, 45, 0.14);
+}
+
+html[data-theme="christmas"] .doctor-filter-tabs {
+    background: #f8eff1;
+    border-color: rgba(136, 19, 55, 0.16);
+}
+
+html[data-theme="christmas"] .doctor-filter-tab.is-active,
+html[data-theme="christmas"] .doctor-filter-tab[aria-selected="true"] {
+    border-color: rgba(136, 19, 55, 0.28);
+    color: #5c0b24;
+    box-shadow: 0 1px 3px rgba(92, 11, 36, 0.14);
+}
+
+html[data-theme="christmas"] .doctor-specialty-list {
+    background: #fdf9f7;
+    border-color: rgba(136, 19, 55, 0.14);
+}
+
+html[data-theme="christmas"] .specialty-option:hover {
+    background: #fdf3f5;
+}
+
+html[data-theme="christmas"] .specialty-count {
+    border-color: rgba(136, 19, 55, 0.16);
+}
+
+html[data-theme="christmas"] .doctor-toolbar-btn {
+    box-shadow: 0 2px 8px rgba(92, 11, 36, 0.06);
+}
+
+html[data-theme="christmas"] .doctor-summary {
+    border-left-color: #881337;
+}
+
+/* Harmonize transparent generic doctor silhouette fallback (leaves real photos untouched) */
+html[data-theme="christmas"] .doctor-card img[src*="/default-"],
+html[data-theme="christmas"] .doctor-card img[src$="/default.png"],
+html[data-theme="christmas"] .doctor-card-photo img[src*="/default-"],
+html[data-theme="christmas"] .doctor-card-photo img[src$="/default.png"],
+html[data-theme="christmas"] #detailDokter img[src*="/default-"],
+html[data-theme="christmas"] #detailDokter img[src$="/default.png"],
+html[data-theme="christmas"] #bookingConfirmModal img[src*="/default-"],
+html[data-theme="christmas"] #bookingConfirmModal img[src$="/default.png"] {
+    filter: hue-rotate(142deg) saturate(0.88) brightness(0.62) contrast(1.1);
+}
+
+html[data-theme="christmas"] .speciality-badge .speciality-title {
+    background: #f6d98e;
+    color: #2c1810;
+    border: 1px solid rgba(136, 19, 55, 0.14);
+}
+
+html[data-theme="christmas"] a.btn-cek-profil {
+    background-color: #f6d98e;
+    color: #2c1810;
+    border: 1px solid rgba(136, 19, 55, 0.16);
+}
+
+html[data-theme="christmas"] a.btn-cek-profil:hover,
+html[data-theme="christmas"] a.btn-cek-profil:focus-visible {
+    background-color: #5c0b24;
+    border-color: #5c0b24;
+    color: #f7d983;
+}
+
+html[data-theme="christmas"] a.btn-buat-janji {
+    background-color: #881337;
+    color: #ffffff;
+}
+
+html[data-theme="christmas"] a.btn-buat-janji:hover,
+html[data-theme="christmas"] a.btn-buat-janji:focus-visible {
+    background-color: #5c0b24;
+    color: #f7d983;
+}
+
+html[data-theme="christmas"] .jadwal-day-name,
+html[data-theme="christmas"] .modal-day-header {
+    background-color: #881337;
+    color: #ffffff;
+}
+
+html[data-theme="christmas"] .jadwal-slot {
+    border-color: rgba(136, 19, 55, 0.22);
+    background-color: #fdf7f8;
+}
+
+html[data-theme="christmas"] .jadwal-slot-interactive:hover {
+    background-color: #faeef1;
+    border-color: #881337;
+    box-shadow: 0 4px 12px rgba(136, 19, 55, 0.16);
+}
+
+html[data-theme="christmas"] .jadwal-slot-interactive:active {
+    background-color: #f6dde3;
+    box-shadow: 0 1px 3px rgba(136, 19, 55, 0.14);
+}
+
+html[data-theme="christmas"] .jadwal-slot-interactive .slot-action-badge {
+    background: linear-gradient(135deg, #881337 0%, #5c0b24 100%);
+    color: #ffffff;
+}
+
+html[data-theme="christmas"] .jadwal-day-col.today .jadwal-day-name {
+    background-color: #f6d98e;
+    color: #2c1810;
+}
+
+html[data-theme="christmas"] .jadwal-day-col.today .jadwal-slot {
+    border-color: #d4a843;
+    background-color: #fef9ea;
+}
+
+html[data-theme="christmas"] .modal-schedule-card {
+    border-color: rgba(136, 19, 55, 0.18);
+    background-color: #fdf8f5;
+}
+
+html[data-theme="christmas"] .modal-time-slot {
+    border-color: rgba(136, 19, 55, 0.2);
+}
+
+html[data-theme="christmas"] #bookingConfirmModal .booking-summary-card {
+    background: linear-gradient(180deg, #fdf8f5 0%, #f8ede6 100%);
+    border-color: rgba(136, 19, 55, 0.14);
+}
+
+html[data-theme="christmas"] #bookingConfirmModal .booking-icon-wrapper {
+    background-color: #faeef1;
+    color: #881337;
+}
+
+html[data-theme="christmas"] #bookingConfirmModal #bookingModalConfirmBtn {
+    background: linear-gradient(135deg, #881337 0%, #5c0b24 100%);
+    box-shadow: 0 4px 12px rgba(136, 19, 55, 0.28);
+}
+
+html[data-theme="christmas"] #bookingConfirmModal #bookingModalConfirmBtn:hover {
+    box-shadow: 0 6px 16px rgba(92, 11, 36, 0.36);
+}
+
+/* ==========================================================================
+   9. GLOSARIUM MEDIS (/glosarium & /glosarium/*)
+   ========================================================================== */
+
+html[data-theme="christmas"] #defaultGlossaryContent {
+    background:
+        radial-gradient(circle 360px at 10% 40%, rgba(136, 19, 55, 0.06), rgba(136, 19, 55, 0) 70%),
+        linear-gradient(180deg, #fdf8f5 0%, #f8ede6 100%) !important;
+}
+
+html[data-theme="christmas"] section#explore-services {
+    background:
+        radial-gradient(circle 340px at 88% 12%, rgba(247, 217, 131, 0.24), rgba(247, 217, 131, 0) 70%),
+        linear-gradient(180deg, #fdf8f5 0%, #f7ece4 100%);
+}
+
+html[data-theme="christmas"] section.glosarium-detail {
+    background:
+        radial-gradient(circle 380px at 12% 18%, rgba(136, 19, 55, 0.06), rgba(136, 19, 55, 0) 70%),
+        radial-gradient(circle 340px at 88% 75%, rgba(247, 217, 131, 0.24), rgba(247, 217, 131, 0) 70%),
+        linear-gradient(180deg, #fdf8f5 0%, #f7ece4 100%);
+}
+
+html[data-theme="christmas"] .glossary-search-shell {
+    border-color: rgba(92, 11, 36, 0.22);
+    box-shadow: 0 10px 26px rgba(44, 6, 18, 0.2), 0 2px 6px rgba(44, 6, 18, 0.1);
+}
+
+html[data-theme="christmas"] .glossary-search-shell:focus-within {
+    border-color: #f7d983;
+    box-shadow: 0 0 0 3px rgba(247, 217, 131, 0.72), 0 14px 32px rgba(44, 6, 18, 0.24);
+}
+
+html[data-theme="christmas"] .glossary-suggest-link:hover,
+html[data-theme="christmas"] .glossary-suggest-option.is-active .glossary-suggest-link,
+html[data-theme="christmas"] .glossary-suggest-link:focus-visible {
+    background-color: #fdf3f5;
+}
+
+html[data-theme="christmas"] .glossary-suggest-item-icon,
+html[data-theme="christmas"] .glossary-suggest-item-icon.is-popular,
+html[data-theme="christmas"] .glossary-suggest-mark,
+html[data-theme="christmas"] .glossary-suggest-trending {
+    background-color: #faeef1;
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .glossary-suggest-footer-link:hover,
+html[data-theme="christmas"] .glossary-suggest-footer-link:focus-visible {
+    background-color: #faeef1;
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .empty-title-hint {
+    color: #5c0b24;
+    background: #fdf3f5;
+    border-color: rgba(136, 19, 55, 0.26);
+}
+
+html[data-theme="christmas"] .explore-bento-card:hover {
+    box-shadow: 0 20px 40px rgba(136, 19, 55, 0.12);
+    border-color: rgba(212, 168, 67, 0.45);
+}
+
+html[data-theme="christmas"] .explore-bento-card .icon-wrapper,
+html[data-theme="christmas"] .stat-card .stat-icon,
+html[data-theme="christmas"] .side-card-icon,
+html[data-theme="christmas"] .side-card-badge,
+html[data-theme="christmas"] .glossary-eyebrow,
+html[data-theme="christmas"] .glossary-empty-card .empty-icon,
+html[data-theme="christmas"] .cta-outline .cta-icon,
+html[data-theme="christmas"] .article-category-pill,
+html[data-theme="christmas"] .glossary-source-box .source-icon {
+    background: rgba(136, 19, 55, 0.09);
+    color: #881337;
+}
+
+html[data-theme="christmas"] .bento-premium {
+    background: linear-gradient(135deg, #5c0b24 0%, #881337 100%);
+    border-top: 2px solid rgba(247, 217, 131, 0.55);
+    box-shadow: 0 15px 35px rgba(92, 11, 36, 0.26);
+}
+
+html[data-theme="christmas"] .bento-premium:hover {
+    box-shadow: 0 25px 45px rgba(92, 11, 36, 0.36);
+}
+
+html[data-theme="christmas"] .decor-1 {
+    background: rgba(247, 217, 131, 0.26);
+}
+
+html[data-theme="christmas"] .stat-card {
+    border-color: rgba(136, 19, 55, 0.12);
+}
+
+html[data-theme="christmas"] .stat-card:hover {
+    box-shadow: 0 12px 28px rgba(136, 19, 55, 0.12);
+    border-color: rgba(212, 168, 67, 0.5);
+}
+
+html[data-theme="christmas"] .popular-preview-hint,
+html[data-theme="christmas"] .popular-preview-strip,
+html[data-theme="christmas"] .empty-popular-suggestions {
+    background: #fdf8f5;
+    border-color: rgba(136, 19, 55, 0.16);
+}
+
+html[data-theme="christmas"] .term-pill {
+    background: #fdf3f5;
+    border-color: rgba(136, 19, 55, 0.24);
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .term-pill--top {
+    background: #faeef1;
+    border-color: rgba(136, 19, 55, 0.34);
+}
+
+html[data-theme="christmas"] .term-pill:hover,
+html[data-theme="christmas"] .term-pill:focus-visible {
+    background: #881337;
+    border-color: #881337;
+    color: #ffffff;
+}
+
+html[data-theme="christmas"] .term-pill:focus-visible {
+    outline-color: #881337;
+}
+
+html[data-theme="christmas"] .term-pill.is-preview-active:not(:hover):not(:focus-visible) {
+    border-color: #881337;
+    box-shadow: 0 0 0 2px rgba(136, 19, 55, 0.16);
+}
+
+html[data-theme="christmas"] .term-pill-rank {
+    background: #ffffff;
+    color: #881337;
+}
+
+html[data-theme="christmas"] .popular-preview-badge,
+html[data-theme="christmas"] .relevant-matches-badge {
+    background: #faeef1;
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .popular-preview-link {
+    color: #881337;
+}
+
+html[data-theme="christmas"] .cta-primary {
+    background: linear-gradient(135deg, #881337 0%, #5c0b24 100%);
+    border: 1px solid rgba(247, 217, 131, 0.45);
+    box-shadow: 0 10px 24px rgba(92, 11, 36, 0.24);
+}
+
+html[data-theme="christmas"] .cta-outline {
+    border-color: rgba(136, 19, 55, 0.2);
+}
+
+html[data-theme="christmas"] .cta-card:hover {
+    box-shadow: 0 16px 32px rgba(92, 11, 36, 0.18);
+}
+
+html[data-theme="christmas"] .glossary-directory-header,
+html[data-theme="christmas"] .glossary-group-card,
+html[data-theme="christmas"] .glossary-side-card,
+html[data-theme="christmas"] .relevant-matches-card,
+html[data-theme="christmas"] .glossary-article-card,
+html[data-theme="christmas"] .glossary-related-card,
+html[data-theme="christmas"] .glossary-seq-card {
+    border-color: rgba(136, 19, 55, 0.14);
+    box-shadow: 0 8px 28px rgba(92, 11, 36, 0.05);
+}
+
+html[data-theme="christmas"] .glossary-group-header,
+html[data-theme="christmas"] .relevant-matches-header,
+html[data-theme="christmas"] .glossary-article-topbar,
+html[data-theme="christmas"] .glossary-article-footer {
+    border-color: rgba(136, 19, 55, 0.1);
+}
+
+html[data-theme="christmas"] .glossary-directory-title .letter-badge-inline,
+html[data-theme="christmas"] .glossary-group-badge,
+html[data-theme="christmas"] .article-letter-avatar,
+html[data-theme="christmas"] .glossary-prefix-pill.active,
+html[data-theme="christmas"] .btn-reset-filter {
+    box-shadow: 0 4px 12px rgba(136, 19, 55, 0.26);
+}
+
+html[data-theme="christmas"] .glossary-live-filter {
+    background: #fdf9f7;
+    border-color: rgba(136, 19, 55, 0.22);
+}
+
+html[data-theme="christmas"] .glossary-live-filter:focus-within {
+    background: #ffffff;
+    border-color: #881337;
+    box-shadow: 0 0 0 4px rgba(136, 19, 55, 0.12);
+}
+
+html[data-theme="christmas"] .glossary-filter-clear,
+html[data-theme="christmas"] .glossary-back-explore,
+html[data-theme="christmas"] .article-home-link {
+    background: rgba(136, 19, 55, 0.07);
+    border-color: rgba(136, 19, 55, 0.16);
+}
+
+html[data-theme="christmas"] .glossary-mobile-prefix-bar {
+    border-color: rgba(136, 19, 55, 0.16);
+    box-shadow: 0 8px 20px rgba(92, 11, 36, 0.08);
+}
+
+html[data-theme="christmas"] .glossary-group-card.is-highlighted {
+    border-color: #881337;
+    box-shadow: 0 0 0 4px rgba(136, 19, 55, 0.14), 0 14px 32px rgba(136, 19, 55, 0.12);
+}
+
+html[data-theme="christmas"] .glossary-group-count,
+html[data-theme="christmas"] .glossary-prefix-pill,
+html[data-theme="christmas"] .article-back-link,
+html[data-theme="christmas"] .glossary-view-all-link,
+html[data-theme="christmas"] .glossary-seq-card .seq-arrow {
+    background: #fdf3f5;
+    border-color: rgba(136, 19, 55, 0.18);
+}
+
+html[data-theme="christmas"] .glossary-term-card,
+html[data-theme="christmas"] .relevant-match-item,
+html[data-theme="christmas"] .glossary-source-box {
+    background: #fdf9f7;
+    border-color: rgba(136, 19, 55, 0.14);
+}
+
+html[data-theme="christmas"] .glossary-term-card:hover,
+html[data-theme="christmas"] .glossary-term-card:focus-visible,
+html[data-theme="christmas"] .relevant-match-item:hover,
+html[data-theme="christmas"] .relevant-match-item:focus-visible,
+html[data-theme="christmas"] .glossary-seq-card:not(.seq-disabled):hover {
+    background: #ffffff;
+    border-color: #881337;
+    box-shadow: 0 8px 20px rgba(136, 19, 55, 0.12);
+}
+
+html[data-theme="christmas"] .relevant-match-item:focus-visible {
+    outline-color: #881337;
+}
+
+html[data-theme="christmas"] .term-card-dot {
+    background: rgba(136, 19, 55, 0.45);
+}
+
+html[data-theme="christmas"] .term-card-arrow {
+    background: rgba(136, 19, 55, 0.08);
+    color: #881337;
+}
+
+html[data-theme="christmas"] .glossary-prefix-pill:hover {
+    background: rgba(136, 19, 55, 0.12);
+    border-color: #881337;
+}
+
+html[data-theme="christmas"] .glossary-empty-card {
+    border-color: rgba(136, 19, 55, 0.3);
+}
+
+html[data-theme="christmas"] .glossary-lead-box {
+    background: linear-gradient(135deg, #fdf4f6 0%, #faeef1 100%);
+    border-color: rgba(136, 19, 55, 0.22);
+    border-left-color: #881337;
+}
+
+html[data-theme="christmas"] .lead-box-text {
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .glossary-disclaimer-box {
+    background: rgba(136, 19, 55, 0.045);
+}
+
+/* ==========================================================================
+   10. RUANG PERAWATAN (/ruang-perawatan & /ruang-perawatan/*)
+   ========================================================================== */
+
+html[data-theme="christmas"] .ruang-perawatan-canvas,
+html[data-theme="christmas"] main.ruang-perawatan-canvas {
+    background:
+        radial-gradient(circle 480px at 88% 12%, rgba(247, 217, 131, 0.24), rgba(247, 217, 131, 0) 70%),
+        radial-gradient(circle 520px at 10% 52%, rgba(136, 19, 55, 0.055), rgba(136, 19, 55, 0) 70%),
+        linear-gradient(180deg, #ffffff 0%, #fdf8f5 28%, #f9efe8 68%, #f7ebe3 100%);
+}
+
+html[data-theme="christmas"] #room-detail {
+    background:
+        radial-gradient(circle 340px at 88% 10%, rgba(247, 217, 131, 0.24), rgba(247, 217, 131, 0) 70%),
+        linear-gradient(180deg, #ffffff 0%, #fdf8f5 100%) !important;
+}
+
+html[data-theme="christmas"] .room-discovery-bar {
+    border-color: rgba(136, 19, 55, 0.14);
+    box-shadow: 0 8px 24px rgba(92, 11, 36, 0.06);
+}
+
+html[data-theme="christmas"] .room-search-icon {
+    color: #881337;
+}
+
+html[data-theme="christmas"] .room-search-input {
+    border-color: rgba(136, 19, 55, 0.26);
+    background-color: #fdf9f7;
+}
+
+html[data-theme="christmas"] .room-search-input:hover {
+    border-color: #881337;
+    background-color: #ffffff;
+}
+
+html[data-theme="christmas"] .room-search-input:focus,
+html[data-theme="christmas"] .room-search-input:focus-visible {
+    outline-color: #881337;
+    border-color: #881337;
+    box-shadow: 0 4px 14px rgba(136, 19, 55, 0.12);
+}
+
+html[data-theme="christmas"] .room-search-clear:hover {
+    background-color: #faeef1;
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .room-search-clear:focus-visible {
+    outline-color: #881337;
+}
+
+html[data-theme="christmas"] .room-counter-pill {
+    background-color: #fdf3f5;
+    color: #5c0b24;
+    border-color: rgba(136, 19, 55, 0.2);
+}
+
+html[data-theme="christmas"] .room-counter-pill i,
+html[data-theme="christmas"] .room-counter-pill strong {
+    color: #881337;
+}
+
+html[data-theme="christmas"] .inpatient-room-card {
+    border-color: rgba(136, 19, 55, 0.13);
+    box-shadow: 0 10px 30px rgba(92, 11, 36, 0.06);
+}
+
+html[data-theme="christmas"] .inpatient-room-card:hover {
+    border-color: rgba(136, 19, 55, 0.32);
+    box-shadow: 0 18px 40px rgba(92, 11, 36, 0.14);
+}
+
+html[data-theme="christmas"] .inpatient-room-card .card-accent-bar {
+    background: linear-gradient(90deg, #881337, #d4a843);
+}
+
+html[data-theme="christmas"] .inpatient-room-card .room-thumb-wrapper {
+    background: #faeef1;
+    border-bottom-color: rgba(136, 19, 55, 0.1);
+}
+
+html[data-theme="christmas"] .inpatient-room-card .room-thumb-link:focus-visible {
+    outline-color: #881337;
+}
+
+html[data-theme="christmas"] .inpatient-room-card .room-class-badge.badge-tier-standard {
+    background: #5c0b24;
+    color: #ffffff;
+}
+
+html[data-theme="christmas"] .inpatient-room-card .room-name,
+html[data-theme="christmas"] .inpatient-room-card .room-name-link {
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .inpatient-room-card .room-name-link:hover {
+    color: #881337;
+}
+
+html[data-theme="christmas"] .inpatient-room-card .room-name-link:focus-visible {
+    outline-color: #881337;
+}
+
+html[data-theme="christmas"] .inpatient-room-card .spec-chip {
+    color: #5c0b24;
+    background: #faeef1;
+    border-color: rgba(136, 19, 55, 0.2);
+}
+
+html[data-theme="christmas"] .inpatient-room-card .spec-chip i,
+html[data-theme="christmas"] .inpatient-room-card .room-tags .tag-pill i {
+    color: #881337;
+}
+
+html[data-theme="christmas"] .inpatient-room-card .room-tags .tag-pill {
+    color: #5c0b24;
+    background: #fdf3f5;
+    border-color: rgba(136, 19, 55, 0.2);
+}
+
+html[data-theme="christmas"] .inpatient-room-card .room-card-cta {
+    border-top-color: rgba(136, 19, 55, 0.1);
+}
+
+html[data-theme="christmas"] .inpatient-room-card .btn-detail {
+    color: #881337;
+    border-color: #881337;
+}
+
+html[data-theme="christmas"] .inpatient-room-card .btn-detail:hover {
+    background: #881337;
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(136, 19, 55, 0.24);
+}
+
+html[data-theme="christmas"] .inpatient-room-card .btn-detail:focus-visible,
+html[data-theme="christmas"] .inpatient-room-card .btn-wa-icon:focus-visible {
+    outline-color: #5c0b24;
+}
+
+html[data-theme="christmas"] .room-cta-card {
+    background: linear-gradient(135deg, #5c0b24 0%, #881337 68%, #9f1239 100%);
+    border-color: rgba(247, 217, 131, 0.42);
+    box-shadow: 0 18px 44px rgba(92, 11, 36, 0.22);
+}
+
+html[data-theme="christmas"] .room-cta-card::after {
+    background: radial-gradient(circle, rgba(247, 217, 131, 0.22) 0%, rgba(247, 217, 131, 0) 70%);
+}
+
+html[data-theme="christmas"] .room-cta-card .btn-cta-white,
+html[data-theme="christmas"] .room-cta-card .btn-cta-white:hover {
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .room-cta-card .btn-cta-white:focus-visible,
+html[data-theme="christmas"] .room-cta-card .btn-cta-outline:focus-visible {
+    outline-color: #f7d983;
+}
+
+/* ==========================================================================
+   11. FASILITAS & LAYANAN (/fasilitas)
+   ========================================================================== */
+
+html[data-theme="christmas"] .facilities-page-canvas {
+    background:
+        radial-gradient(circle 480px at 12% 18%, rgba(247, 217, 131, 0.24), rgba(247, 217, 131, 0) 70%),
+        radial-gradient(circle 520px at 88% 55%, rgba(136, 19, 55, 0.055), rgba(136, 19, 55, 0) 70%),
+        linear-gradient(180deg, #ffffff 0%, #fdf8f5 28%, #f9efe8 68%, #f7ebe3 100%);
+}
+
+html[data-theme="christmas"] .facility-discovery-bar,
+html[data-theme="christmas"] .facility-sidebar,
+html[data-theme="christmas"] .facility-detail-panel {
+    border-color: rgba(136, 19, 55, 0.14);
+    box-shadow: 0 8px 26px rgba(92, 11, 36, 0.06);
+}
+
+html[data-theme="christmas"] .facility-search-icon {
+    color: #881337;
+}
+
+html[data-theme="christmas"] .facility-search-input {
+    border-color: rgba(136, 19, 55, 0.26);
+    background-color: #fdf9f7;
+}
+
+html[data-theme="christmas"] .facility-search-input:hover {
+    border-color: #881337;
+    background-color: #ffffff;
+}
+
+html[data-theme="christmas"] .facility-search-input:focus,
+html[data-theme="christmas"] .facility-search-input:focus-visible {
+    outline-color: #881337;
+    border-color: #881337;
+    box-shadow: 0 4px 14px rgba(136, 19, 55, 0.12);
+}
+
+html[data-theme="christmas"] .facility-search-clear:hover {
+    background-color: #faeef1;
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .facility-search-clear:focus-visible {
+    outline-color: #881337;
+}
+
+html[data-theme="christmas"] .facility-counter-pill {
+    background-color: #fdf3f5;
+    color: #5c0b24;
+    border-color: rgba(136, 19, 55, 0.2);
+}
+
+html[data-theme="christmas"] .facility-counter-pill i,
+html[data-theme="christmas"] .facility-counter-pill strong {
+    color: #881337;
+}
+
+html[data-theme="christmas"] .facility-category-strip {
+    border-top-color: rgba(136, 19, 55, 0.1);
+}
+
+html[data-theme="christmas"] .facility-cat-pill {
+    border-color: rgba(136, 19, 55, 0.24);
+    background-color: #fdf3f5;
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .facility-cat-pill:hover {
+    background-color: #faeef1;
+    border-color: #881337;
+    color: #881337;
+}
+
+html[data-theme="christmas"] .facility-cat-pill:focus-visible {
+    outline-color: #881337;
+}
+
+html[data-theme="christmas"] .facility-cat-pill.active {
+    background-color: #881337;
+    border-color: #881337;
+    color: #ffffff;
+}
+
+html[data-theme="christmas"] .facility-sidebar-header {
+    border-bottom-color: #faeef1;
+}
+
+html[data-theme="christmas"] .sidebar-header-title {
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .sidebar-header-title i {
+    color: #881337;
+}
+
+html[data-theme="christmas"] .sidebar-count-badge {
+    background-color: #faeef1;
+    color: #881337;
+}
+
+html[data-theme="christmas"] .facility-list::-webkit-scrollbar-thumb {
+    background: #881337;
+}
+
+html[data-theme="christmas"] .btn-facility {
+    border-color: rgba(136, 19, 55, 0.14);
+}
+
+html[data-theme="christmas"] .btn-facility::before {
+    background-color: #f7d983;
+}
+
+html[data-theme="christmas"] .btn-facility:hover {
+    background-color: #fdf3f5;
+    border-color: #881337;
+}
+
+html[data-theme="christmas"] .btn-facility:focus-visible {
+    outline-color: #881337;
+}
+
+html[data-theme="christmas"] .btn-facility.active {
+    background: #881337;
+    border-color: #881337;
+    box-shadow: 0 8px 20px rgba(136, 19, 55, 0.24);
+}
+
+html[data-theme="christmas"] .facility-btn-thumb {
+    background-color: #faeef1;
+    border-color: rgba(136, 19, 55, 0.14);
+}
+
+html[data-theme="christmas"] .facility-btn-cat {
+    color: #881337;
+}
+
+html[data-theme="christmas"] .btn-facility.active .facility-btn-cat {
+    color: #f7d983;
+}
+
+html[data-theme="christmas"] .facility-btn-title {
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .facility-btn-arrow {
+    color: #881337;
+    background-color: #fdf3f5;
+}
+
+html[data-theme="christmas"] .facility-img-wrapper {
+    background-color: #faeef1;
+    border-bottom-color: rgba(136, 19, 55, 0.1);
+}
+
+html[data-theme="christmas"] .facility-tag {
+    color: #881337;
+    background: #faeef1;
+    border-color: rgba(136, 19, 55, 0.22);
+}
+
+html[data-theme="christmas"] .facility-name {
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .facility-divider {
+    background: linear-gradient(90deg, #881337 0%, #d4a843 45%, rgba(136, 19, 55, 0.06) 100%);
+}
+
+html[data-theme="christmas"] .facility-highlight-badge {
+    color: #5c0b24;
+    background: #fdf3f5;
+    border-color: rgba(136, 19, 55, 0.22);
+}
+
+html[data-theme="christmas"] .facility-highlight-badge i {
+    color: #881337;
+}
+
+html[data-theme="christmas"] .facility-cta {
+    border-top-color: rgba(136, 19, 55, 0.1);
+}
+
+html[data-theme="christmas"] .facility-cta .btn-primary-facility {
+    background: #881337;
+    border-color: #881337;
+}
+
+html[data-theme="christmas"] .facility-cta .btn-primary-facility:hover {
+    background: #5c0b24;
+    border-color: #5c0b24;
+    box-shadow: 0 8px 20px rgba(92, 11, 36, 0.28);
+}
+
+html[data-theme="christmas"] .facility-cta .btn-primary-facility:focus-visible,
+html[data-theme="christmas"] .facility-cta .btn-outline-facility:focus-visible {
+    outline-color: #5c0b24;
+}
+
+html[data-theme="christmas"] .facility-cta .btn-outline-facility {
+    color: #881337;
+    border-color: #881337;
+}
+
+html[data-theme="christmas"] .facility-cta .btn-outline-facility:hover {
+    background: #881337;
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   12. SUPPORTING PAGES (Promotions, News/Articles Detail, Tentang Kami,
+       Informasi Pelanggan, Perpustakaan Online, Feedback, Kuesioner, Formulir)
+   ========================================================================== */
+
+/* Promotions, News & Articles detail canvases */
+html[data-theme="christmas"] #promotions-list,
+html[data-theme="christmas"] .news-detail-section,
+html[data-theme="christmas"] .article-detail-section {
+    background:
+        radial-gradient(circle 360px at 14% 18%, rgba(247, 217, 131, 0.22), rgba(247, 217, 131, 0) 70%),
+        linear-gradient(180deg, #ffffff 0%, #fdf8f5 100%) !important;
+}
+
+/* Tentang Kami (/tentang-kami) */
+html[data-theme="christmas"] .tentang-kami-canvas {
+    background:
+        radial-gradient(circle 500px at 90% 12%, rgba(247, 217, 131, 0.26), rgba(247, 217, 131, 0) 70%),
+        linear-gradient(180deg, #ffffff 0%, #fdf8f5 28%, #f9efe8 65%, #f7ebe3 100%);
+}
+
+html[data-theme="christmas"] .history-icon-wrapper {
+    box-shadow: 0 4px 12px rgba(136, 19, 55, 0.3);
+}
+
+html[data-theme="christmas"] .vision-icon {
+    box-shadow: 0 10px 22px rgba(136, 19, 55, 0.22);
+}
+
+/* Informasi Pelanggan (/informasi-pelanggan) */
+html[data-theme="christmas"] #customer-info {
+    background:
+        radial-gradient(circle 340px at 10% 15%, rgba(247, 217, 131, 0.28), rgba(247, 217, 131, 0) 70%),
+        linear-gradient(180deg, #ffffff 0%, #fdf8f5 55%, #f9efe8 100%) !important;
+}
+
+html[data-theme="christmas"] #customer-info .section-heading h2 {
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] #customer-info .icon-circle {
+    background: linear-gradient(135deg, #881337 0%, #5c0b24 100%) !important;
+}
+
+html[data-theme="christmas"] #customer-info .card .rounded-circle[style*="rgba(2, 97, 153"] {
+    background-color: rgba(136, 19, 55, 0.1) !important;
+    color: #881337 !important;
+}
+
+html[data-theme="christmas"] #customer-info h3[style*="#0f2744"] {
+    color: #5c0b24 !important;
+}
+
+html[data-theme="christmas"] .ci-eyebrow,
+html[data-theme="christmas"] .ci-rule-icon {
+    background: rgba(136, 19, 55, 0.1);
+}
+
+html[data-theme="christmas"] .ci-visit-icon {
+    box-shadow: 0 10px 20px rgba(136, 19, 55, 0.28);
+}
+
+html[data-theme="christmas"] .ci-time-row:hover {
+    background-color: #fdf3f5;
+}
+
+html[data-theme="christmas"] .ci-thankyou {
+    box-shadow: 0 14px 34px rgba(92, 11, 36, 0.26);
+}
+
+/* Perpustakaan Online (/perpustakaan-online) */
+html[data-theme="christmas"] .library-section {
+    background:
+        radial-gradient(circle 360px at 85% 12%, rgba(247, 217, 131, 0.24), rgba(247, 217, 131, 0) 70%),
+        linear-gradient(180deg, #ffffff 0%, #fdf8f5 100%);
+}
+
+html[data-theme="christmas"] .library-toolbar,
+html[data-theme="christmas"] .library-card,
+html[data-theme="christmas"] .library-detail-card {
+    border-color: rgba(136, 19, 55, 0.12);
+    box-shadow: 0 6px 20px rgba(92, 11, 36, 0.06);
+}
+
+html[data-theme="christmas"] .library-card:hover {
+    border-color: rgba(212, 168, 67, 0.52);
+    box-shadow: 0 14px 28px rgba(92, 11, 36, 0.13);
+}
+
+html[data-theme="christmas"] .library-search-input {
+    border-color: rgba(136, 19, 55, 0.2);
+}
+
+html[data-theme="christmas"] .library-search-input:focus {
+    border-color: #881337;
+    box-shadow: 0 0 0 3px rgba(136, 19, 55, 0.16);
+}
+
+html[data-theme="christmas"] .library-category-btn {
+    border-color: rgba(136, 19, 55, 0.18);
+}
+
+html[data-theme="christmas"] .library-category-btn:hover {
+    background-color: rgba(136, 19, 55, 0.07);
+}
+
+html[data-theme="christmas"] .library-category-btn.active {
+    box-shadow: 0 4px 12px rgba(136, 19, 55, 0.24);
+}
+
+html[data-theme="christmas"] .library-card-visual,
+html[data-theme="christmas"] .library-file-banner {
+    background: linear-gradient(135deg, #fdf8f5 0%, #faeef1 100%);
+    border-color: rgba(136, 19, 55, 0.12);
+}
+
+html[data-theme="christmas"] .library-pdf-emblem {
+    border-color: rgba(136, 19, 55, 0.14);
+}
+
+html[data-theme="christmas"] .library-category-badge {
+    background-color: rgba(136, 19, 55, 0.09);
+    border-color: rgba(136, 19, 55, 0.2);
+}
+
+html[data-theme="christmas"] .library-card-actions,
+html[data-theme="christmas"] .library-meta-bar {
+    border-color: rgba(136, 19, 55, 0.1);
+}
+
+html[data-theme="christmas"] .btn-library-download {
+    border-color: rgba(136, 19, 55, 0.18);
+}
+
+html[data-theme="christmas"] .btn-library-download:hover {
+    background-color: #faeef1;
+    border-color: rgba(136, 19, 55, 0.32);
+}
+
+/* Kritik & Saran (/kritik-dan-saran) & Kuesioner (/kuesioner) */
+html[data-theme="christmas"] .feedback-page-wrapper,
+html[data-theme="christmas"] .questionnaire-page-wrapper {
+    background:
+        radial-gradient(circle 600px at 92% 6%, rgba(247, 217, 131, 0.22), rgba(247, 217, 131, 0) 70%),
+        radial-gradient(circle 700px at 6% 22%, rgba(136, 19, 55, 0.055), rgba(136, 19, 55, 0) 70%),
+        linear-gradient(180deg, #ffffff 0%, #fdf8f5 25%, #f9efe8 65%, #fdf8f5 100%);
+}
+
+html[data-theme="christmas"] .feedback-hero,
+html[data-theme="christmas"] .questionnaire-hero {
+    background: linear-gradient(135deg, #5c0b24 0%, #881337 62%, #9f1239 100%);
+}
+
+html[data-theme="christmas"] .feedback-main-card,
+html[data-theme="christmas"] .questionnaire-main-card {
+    border-color: rgba(136, 19, 55, 0.12);
+}
+
+html[data-theme="christmas"] .feedback-step-header,
+html[data-theme="christmas"] .questionnaire-step-header {
+    border-bottom-color: rgba(136, 19, 55, 0.16);
+}
+
+html[data-theme="christmas"] .feedback-input:focus,
+html[data-theme="christmas"] .feedback-textarea:focus,
+html[data-theme="christmas"] .questionnaire-textarea:focus {
+    border-color: #881337;
+    box-shadow: 0 0 0 3.5px rgba(136, 19, 55, 0.16);
+}
+
+html[data-theme="christmas"] .relation-pill-input:checked + .relation-pill-btn,
+html[data-theme="christmas"] .demography-pill-input:checked + .demography-pill-btn {
+    background-color: #881337;
+    border-color: #881337;
+    box-shadow: 0 4px 10px rgba(136, 19, 55, 0.25);
+}
+
+html[data-theme="christmas"] .category-card-input:checked + .category-card-content {
+    background-color: rgba(136, 19, 55, 0.045);
+    border-color: #881337;
+    box-shadow: 0 4px 12px rgba(136, 19, 55, 0.12);
+}
+
+html[data-theme="christmas"] .privacy-notice-box {
+    background-color: rgba(136, 19, 55, 0.04);
+    border-color: rgba(136, 19, 55, 0.14);
+}
+
+html[data-theme="christmas"] .progress-tracker-badge,
+html[data-theme="christmas"] .question-number-badge {
+    background-color: rgba(136, 19, 55, 0.1);
+    color: #881337;
+}
+
+html[data-theme="christmas"] .progress-tracker-bar-fill {
+    background: linear-gradient(90deg, #881337, #d4a843);
+}
+
+html[data-theme="christmas"] .question-item-card.is-answered {
+    border-color: rgba(136, 19, 55, 0.34);
+    background-color: rgba(136, 19, 55, 0.02);
+}
+
+html[data-theme="christmas"] .rating-pill-input:checked + .rating-pill-btn,
+html[data-theme="christmas"] .btn-submit-feedback,
+html[data-theme="christmas"] .btn-submit-questionnaire {
+    background: linear-gradient(135deg, #881337 0%, #5c0b24 100%);
+    border-color: #881337;
+    box-shadow: 0 4px 15px rgba(136, 19, 55, 0.3);
+}
+
+html[data-theme="christmas"] .btn-submit-feedback:hover,
+html[data-theme="christmas"] .btn-submit-questionnaire:hover {
+    box-shadow: 0 8px 25px rgba(92, 11, 36, 0.4);
+}
+
+/* Formulir Dinamis (/formulir & /formulir/*) */
+html[data-theme="christmas"] .dynamic-form-page {
+    background: linear-gradient(180deg, #ffffff 0%, #fdf8f5 45%, #f9efe8 100%);
+}
+
+html[data-theme="christmas"] .df-filter-link:hover,
+html[data-theme="christmas"] .df-choice-option:hover,
+html[data-theme="christmas"] .df-choice-option.is-selected,
+html[data-theme="christmas"] .df-scale-label:hover .df-scale-pill,
+html[data-theme="christmas"] .df-matrix-cell-label:hover {
+    background-color: #faeef1;
+    border-color: #881337;
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .df-catalog-card:hover {
+    box-shadow: 0 12px 28px rgba(136, 19, 55, 0.12);
+}
+
+html[data-theme="christmas"] .df-mode-label.is-questionnaire,
+html[data-theme="christmas"] .df-state-icon.is-empty,
+html[data-theme="christmas"] .df-lang-notice {
+    background-color: #faeef1;
+    color: #5c0b24;
+    border-color: rgba(136, 19, 55, 0.35);
+}
+
+html[data-theme="christmas"] .df-progress-step-text,
+html[data-theme="christmas"] .df-rating-summary,
+html[data-theme="christmas"] .df-matrix-table thead th,
+html[data-theme="christmas"] .df-rich-text a {
+    color: #881337;
+}
+
+html[data-theme="christmas"] .df-rich-text a:hover {
+    color: #5c0b24;
+}
+
+html[data-theme="christmas"] .df-sheet-card {
+    border-top-color: #d4a843;
+}
+
+html[data-theme="christmas"] .dynamic-form-page p[style*="#124f8c"] {
+    color: #5c0b24 !important;
+}
+
+/* ==========================================================================
    RESPONSIVE MOBILE & TABLET TUNING (< 992px)
    Zero overflow, unobstructed IGD & breadcrumbs, >= 44px touch targets
    ========================================================================== */
@@ -511,6 +2212,15 @@ html[data-theme="christmas"] #footer .elisameds-card {
 }
 
 @media (max-width: 767.98px) {
+    html[data-theme="christmas"] .section-title .divider {
+        width: 76px;
+        height: 3px;
+    }
+
+    html[data-theme="christmas"] .section-title .divider::after {
+        width: 12px;
+        height: 12px;
+    }
     .thematic-ornament-svg--left {
         width: 112px;
         opacity: 0.55;
