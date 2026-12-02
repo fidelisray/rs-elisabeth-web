@@ -45,16 +45,19 @@
         <x-glossary-search-box :keyword="$keyword ?? ''" variant="hero" />
 
         <x-slot:rightCol>
-            <div class="letter-panel-label fw-medium mb-2">{{ __('Telusuri Cepat Berdasarkan Abjad') }}</div>
-            <div class="letter-grid">
-                @foreach(range('A', 'Z') as $letter)
-                    @php $hasItems = in_array($letter, $availableLetters); @endphp
-                    <a href="{{ $hasItems ? route('glossary.index', ['letter' => $letter]) : '#' }}"
-                       class="letter-btn {{ $activeLetter === $letter ? 'active' : (!$hasItems ? 'btn-muted' : '') }}"
-                       {{ !$hasItems ? 'aria-disabled=true' : '' }}>
-                        {{ $letter }}
-                    </a>
-                @endforeach
+            <div class="letter-panel-card" role="navigation" aria-label="{{ __('Telusuri Cepat Berdasarkan Abjad') }}">
+                <div class="letter-panel-label fw-medium">{{ __('Telusuri Cepat Berdasarkan Abjad') }}</div>
+                <div class="letter-grid">
+                    @foreach(range('A', 'Z') as $letter)
+                        @php $hasItems = in_array($letter, $availableLetters); @endphp
+                        <a href="{{ $hasItems ? route('glossary.index', ['letter' => $letter]) : '#' }}"
+                           class="letter-btn {{ $activeLetter === $letter ? 'active' : (!$hasItems ? 'btn-muted' : '') }}"
+                           @if($activeLetter === $letter) aria-current="page" @endif
+                           @if(!$hasItems) aria-disabled="true" tabindex="-1" @endif>
+                            {{ $letter }}
+                        </a>
+                    @endforeach
+                </div>
             </div>
         </x-slot:rightCol>
     </x-hero-section>
@@ -148,11 +151,11 @@
                         @endphp
 
                         <!-- Intro -->
-                        <div class="text-center mb-5">
-                            <h2 class="fw-bold mb-2" style="font-family: var(--font-primary); color: var(--brand-blue-dark); font-size: 2rem;">
+                        <div class="glossary-explore-intro text-center">
+                            <h2 class="glossary-explore-title">
                                 {{ __('Jelajahi Kamus Medis Elisabeth') }}
                             </h2>
-                            <p class="text-muted mx-auto" style="max-width: 640px;">
+                            <p class="glossary-explore-subtitle mx-auto mb-0">
                                 {{ __('Gunakan kolom pencarian atau telusuri abjad A–Z di atas untuk menemukan penjelasan lengkap mengenai istilah medis, nama penyakit, dan gangguan kesehatan lainnya.') }}
                             </p>
                         </div>
@@ -193,7 +196,7 @@
                         <div class="popular-terms-card bg-white rounded-4 shadow-sm border p-4 p-md-5 mb-4 gsap-explore-popular">
                             <div class="d-flex align-items-start justify-content-between flex-wrap gap-2 mb-3">
                                 <div>
-                                    <h3 class="h5 fw-bold mb-1" style="color: var(--brand-blue-dark);">
+                                    <h3 class="popular-terms-title mb-1">
                                         <i class="fa-solid fa-fire-flame-curved me-2" style="color: var(--brand-blue-light);" aria-hidden="true"></i>{{ __('Istilah yang Sering Dicari') }}
                                     </h3>
                                     <p class="popular-terms-subtitle mb-0">
@@ -277,7 +280,7 @@
                                         <div class="cta-icon"><i class="fa-solid fa-user-doctor"></i></div>
                                         <div>
                                             <h3 class="h6 fw-bold mb-1">{{ __('Butuh Konsultasi?') }}</h3>
-                                            <p class="mb-0 small text-white-50">{{ __('Konsultasikan keluhan Anda langsung dengan dokter kami.') }}</p>
+                                            <p class="mb-0 small cta-primary-desc">{{ __('Konsultasikan keluhan Anda langsung dengan dokter kami.') }}</p>
                                         </div>
                                     </div>
                                     <i class="fa-solid fa-arrow-right ms-auto"></i>
@@ -580,7 +583,7 @@
                                                 <div class="cta-icon"><i class="fa-solid fa-user-doctor"></i></div>
                                                 <div>
                                                     <h3 class="h6 fw-bold mb-1">{{ __('Butuh Konsultasi?') }}</h3>
-                                                    <p class="mb-0 small text-white-50">{{ __('Konsultasikan keluhan Anda langsung dengan dokter spesialis kami.') }}</p>
+                                                    <p class="mb-0 small cta-primary-desc">{{ __('Konsultasikan keluhan Anda langsung dengan dokter spesialis kami.') }}</p>
                                                 </div>
                                             </div>
                                             <i class="fa-solid fa-arrow-right ms-auto"></i>

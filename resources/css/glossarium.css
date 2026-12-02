@@ -478,24 +478,35 @@ section#hero-section.hero-glossary .hero-title {
     line-height: 1.5;
 }
 
-/* Letter grid */
+/* Alphabet quick-browse panel and grid */
+section#hero-section .letter-panel-card {
+    width: auto;
+    max-width: 460px;
+}
+
 section#hero-section .letter-panel-label {
     font-weight: 600;
     font-size: 1rem;
-    margin-bottom: 1rem;
+    margin-bottom: 0.9rem;
+    color: rgba(255, 255, 255, 0.96);
 }
+
 section#hero-section .letter-grid {
     display: grid;
     grid-template-columns: repeat(8, 1fr);
     gap: 0.6rem;
+    width: 100%;
     max-width: 460px;
 }
+
 section#hero-section .letter-btn {
     width: 2.75rem;
+    min-width: 44px;
+    min-height: 44px;
     aspect-ratio: 1 / 1;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.12);
-    border: none;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     color: #fff;
     font-weight: 600;
     font-size: 0.95rem;
@@ -503,27 +514,83 @@ section#hero-section .letter-btn {
     align-items: center;
     justify-content: center;
     text-decoration: none;
+    cursor: pointer;
     transition:
-        background 0.15s ease,
+        background-color 0.15s ease,
+        border-color 0.15s ease,
         color 0.15s ease,
-        transform 0.1s ease;
+        transform 0.12s ease,
+        box-shadow 0.15s ease;
 }
+
 section#hero-section .letter-btn.btn-muted {
-    opacity: 55%;
+    opacity: 0.45;
     cursor: not-allowed;
     pointer-events: none;
 }
+
 section#hero-section .letter-btn:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.26);
+    border-color: rgba(255, 255, 255, 0.42);
     color: #fff;
     transform: translateY(-1px);
 }
+
+section#hero-section .letter-btn:active {
+    transform: scale(0.94);
+}
+
+section#hero-section .letter-btn:focus-visible {
+    outline: 2.5px solid #fff000;
+    outline-offset: 2px;
+    background: rgba(255, 255, 255, 0.26);
+    color: #fff;
+}
+
 section#hero-section .letter-btn.active {
     background: #fff;
+    border-color: #fff;
     color: var(--brand-blue-dark);
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(9, 43, 78, 0.25);
+}
+
+@media (max-width: 991.98px) {
+    /* Frameless full-width alphabet navigation sits directly on the hero gradient */
+    section#hero-section .letter-panel-card {
+        width: 100%;
+        max-width: 100%;
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+
+    section#hero-section .letter-panel-label {
+        display: none;
+    }
 }
 
 @media (max-width: 767.98px) {
+    section#hero-section.hero-glossary {
+        padding: 1.65rem 0 2.15rem;
+        min-height: auto;
+    }
+
+    section#hero-section.hero-glossary .hero-title {
+        font-size: clamp(1.42rem, 5.4vw, 1.62rem);
+        line-height: 1.26;
+        letter-spacing: -0.015em;
+    }
+
+    section#hero-section.hero-glossary .hero-subtitle {
+        font-size: 0.9rem;
+        line-height: 1.55;
+    }
+
     .glossary-search-widget {
         max-width: 100%;
         margin-top: 1.15rem;
@@ -583,23 +650,31 @@ section#hero-section .letter-btn.active {
         font-size: 0.84rem;
     }
 
-    section#hero-section .letter-panel-label {
-        font-size: 0.88rem;
-        margin-top: 1.35rem;
-        margin-bottom: 0.65rem;
-    }
-
     section#hero-section .letter-grid {
-        grid-template-columns: repeat(7, 1fr);
-        gap: 0.35rem;
+        grid-template-columns: repeat(6, minmax(44px, 1fr));
+        gap: 0.5rem;
+        width: 100%;
         max-width: 100%;
+        justify-items: center;
     }
 
     section#hero-section .letter-btn {
         width: 100%;
-        max-width: 2.45rem;
-        font-size: 0.82rem;
-        margin: 0 auto;
+        max-width: 50px;
+        min-width: 44px;
+        min-height: 44px;
+        font-size: 0.95rem;
+    }
+}
+
+@media (max-width: 354.98px) {
+    section#hero-section.hero-glossary .hero-title {
+        font-size: 1.38rem;
+    }
+
+    section#hero-section .letter-grid {
+        grid-template-columns: repeat(5, minmax(44px, 1fr));
+        gap: 0.45rem;
     }
 }
 
@@ -624,8 +699,41 @@ section#hero-section .letter-btn.active {
 }
 
 @media (min-width: 768px) and (max-width: 991.98px) {
+    section#hero-section.hero-glossary {
+        padding: 2.35rem 0 2.75rem;
+        min-height: auto;
+    }
+
+    section#hero-section.hero-glossary .hero-title {
+        font-size: clamp(1.75rem, 3.1vw, 2rem);
+        line-height: 1.24;
+    }
+
+    section#hero-section.hero-glossary .hero-subtitle {
+        font-size: 0.98rem;
+        line-height: 1.58;
+        max-width: 660px;
+    }
+
+    .glossary-search-widget {
+        max-width: 100%;
+        margin-top: 1.25rem;
+    }
+
     section#hero-section .letter-grid {
-        grid-template-columns: repeat(7, 1fr);
+        grid-template-columns: repeat(9, minmax(46px, 1fr));
+        gap: 0.65rem;
+        width: 100%;
+        max-width: 100%;
+        justify-items: center;
+    }
+
+    section#hero-section .letter-btn {
+        width: 100%;
+        max-width: 52px;
+        min-width: 46px;
+        min-height: 46px;
+        font-size: 0.98rem;
     }
 }
 
@@ -1004,6 +1112,7 @@ section#glosarium .glosarium-container .content-side {
     display: flex;
     align-items: center;
     gap: 0.65rem;
+    max-width: 100%;
     background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -1029,6 +1138,8 @@ section#glosarium .glosarium-container .content-side {
 .mobile-prefix-track {
     display: flex;
     align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
     gap: 0.45rem;
     overflow-x: auto;
     scrollbar-width: none;
@@ -1404,7 +1515,7 @@ section#glosarium .glosarium-container .content-side {
 
 @media (max-width: 991.98px) {
     section#glosarium .glosarium-container {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     section#glosarium .glosarium-container .content-side .glossary-side-card {
@@ -1422,9 +1533,35 @@ section#glosarium .glosarium-container .content-side {
     }
 }
 
-/* ========================= */
-/* GLOSSARY EXPLORE (LANDING) */
-/* ========================= */
+/* Glossary explore landing typography and stats */
+.glossary-explore-intro {
+    margin-bottom: 2.5rem;
+}
+
+.glossary-explore-title {
+    font-family: var(--font-primary);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--brand-blue-dark);
+    line-height: 1.25;
+    margin: 0 0 0.55rem;
+}
+
+.glossary-explore-subtitle {
+    font-size: 0.98rem;
+    color: #475569;
+    max-width: 640px;
+    line-height: 1.65;
+}
+
+.popular-terms-title {
+    font-family: var(--font-primary);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--brand-blue-dark);
+    line-height: 1.3;
+}
+
 .stat-card {
     background: #fff;
     border: 1px solid rgba(0, 143, 215, 0.12);
@@ -1757,11 +1894,14 @@ section#glosarium .glosarium-container .content-side {
 .cta-primary {
     background: linear-gradient(
         135deg,
-        var(--brand-blue-light) 0%,
-        var(--brand-blue) 100%
+        #026199 0%,
+        #124f8c 100%
     );
     color: #fff;
-    box-shadow: 0 10px 24px rgba(0, 143, 215, 0.25);
+    box-shadow: 0 10px 24px rgba(18, 79, 140, 0.24);
+}
+.cta-primary .cta-primary-desc {
+    color: rgba(255, 255, 255, 0.92);
 }
 .cta-primary .cta-icon {
     background: rgba(255, 255, 255, 0.2);
@@ -2208,32 +2348,153 @@ section.glosarium-detail {
     gap: 1rem;
 }
 
-/* ==========================================================================
-   MOBILE HANDPHONE OVERHAUL (< 768px)
-   Desktop (>= 768px) tidak disentuh sama sekali.
-   ========================================================================== */
+/* Shared touch ergonomics for tablet and mobile (< 992px) */
+@media (max-width: 991.98px) {
+    .glossary-prefix-pill {
+        min-height: 44px;
+        padding: 0.45rem 0.85rem;
+        font-size: 0.86rem;
+    }
+
+    .glossary-live-filter {
+        min-height: 46px;
+        padding: 0.35rem 0.5rem 0.35rem 0.95rem;
+    }
+
+    .glossary-filter-clear {
+        width: 36px;
+        height: 36px;
+        font-size: 0.85rem;
+    }
+
+    .glossary-back-explore,
+    .article-back-link,
+    .article-home-link,
+    .glossary-view-all-link,
+    .btn-reset-filter {
+        min-height: 44px;
+    }
+
+    .popular-preview-link {
+        min-height: 44px;
+        padding: 0.25rem 0;
+    }
+
+    .glossary-term-card {
+        min-height: 48px;
+    }
+
+    .glossary-term-card:active,
+    .term-pill:active,
+    .glossary-prefix-pill:active,
+    .cta-card:active {
+        transform: scale(0.985);
+    }
+}
+
+/* Tablet intermediate state (768px - 991.98px) */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    section#explore-services {
+        padding: 2.25rem 0 3rem !important;
+    }
+
+    .glossary-explore-intro {
+        margin-bottom: 1.85rem;
+    }
+
+    .glossary-explore-title {
+        font-size: 1.55rem;
+    }
+
+    .glossary-explore-subtitle {
+        font-size: 0.95rem;
+    }
+
+    .popular-terms-card {
+        padding: 1.75rem !important;
+    }
+
+    .popular-terms-title {
+        font-size: 1.15rem;
+    }
+
+    .glossary-directory-header {
+        padding: 1.35rem 1.5rem;
+        margin-bottom: 1.35rem;
+    }
+
+    .glossary-directory-title {
+        font-size: 1.45rem;
+    }
+
+    .glossary-group-title {
+        font-size: 1.08rem;
+    }
+
+    .glossary-article-card {
+        padding: 1.85rem 2rem;
+    }
+
+    .glossary-article-title {
+        font-size: 1.6rem;
+    }
+}
+
+/* Mobile phone layout (< 768px) */
 @media (max-width: 767.98px) {
-    /* Perbaikan Grid menjadi 1 kolom penuh di Handphone */
+    section#explore-services {
+        padding: 1.75rem 0 2.5rem !important;
+    }
+
+    .glossary-explore-intro {
+        margin-bottom: 1.5rem;
+    }
+
+    .glossary-explore-title {
+        font-size: clamp(1.22rem, 4.5vw, 1.38rem);
+        line-height: 1.28;
+        margin-bottom: 0.45rem;
+    }
+
+    .glossary-explore-subtitle {
+        font-size: 0.88rem;
+        line-height: 1.58;
+    }
+
+    .popular-terms-card {
+        padding: 1.2rem 1.1rem !important;
+    }
+
+    .popular-terms-title {
+        font-size: 1.05rem;
+        line-height: 1.35;
+    }
+
     section#glosarium .glosarium-container {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1.5rem;
     }
 
     .glossary-directory-header {
-        padding: 1.15rem 1.2rem;
+        padding: 1.15rem 1.15rem;
         border-radius: 16px;
         margin-bottom: 1rem;
-        gap: 1rem;
+        gap: 0.95rem;
     }
 
     .glossary-directory-title {
-        font-size: 1.3rem;
+        font-size: 1.2rem;
     }
 
     .glossary-directory-title .letter-badge-inline {
-        min-width: 1.9rem;
-        height: 1.9rem;
-        font-size: 1.05rem;
+        min-width: 1.85rem;
+        height: 1.85rem;
+        font-size: 1rem;
+    }
+
+    .glossary-directory-meta {
+        font-size: 0.85rem;
+        color: #475569;
     }
 
     .glossary-header-actions {
@@ -2252,7 +2513,7 @@ section.glosarium-detail {
 
     .glossary-mobile-prefix-bar {
         top: 64px;
-        padding: 0.5rem 0.75rem;
+        padding: 0.5rem 0.7rem;
         border-radius: 14px;
     }
 
@@ -2270,11 +2531,12 @@ section.glosarium-detail {
     }
 
     .glossary-group-title {
-        font-size: 1.02rem;
+        font-size: 0.98rem;
     }
 
     .glossary-group-sub {
-        font-size: 0.76rem;
+        font-size: 0.78rem;
+        color: #475569;
     }
 
     .glossary-terms-grid {
@@ -2287,7 +2549,7 @@ section.glosarium-detail {
     }
 
     .term-card-name {
-        font-size: 0.9rem;
+        font-size: 0.92rem;
     }
 
     .glossary-side-cta-stack {
@@ -2307,7 +2569,7 @@ section.glosarium-detail {
 
     section#glosarium h2.display-6,
     section#glosarium-explore h2.h3 {
-        font-size: 1.25rem !important;
+        font-size: 1.2rem !important;
     }
 
     section#glosarium .istilah-title {
@@ -2320,59 +2582,71 @@ section.glosarium-detail {
     }
 
     .glossary-article-card {
-        padding: 1.35rem 1.2rem;
+        padding: 1.25rem 1.1rem;
         border-radius: 18px;
     }
 
     .glossary-article-topbar {
-        padding-bottom: 1rem;
-        margin-bottom: 1.15rem;
+        padding-bottom: 0.95rem;
+        margin-bottom: 1.1rem;
+    }
+
+    .article-topbar-actions {
+        width: 100%;
+    }
+
+    .article-back-link,
+    .article-home-link {
+        padding: 0.5rem 0.95rem;
+        font-size: 0.84rem;
     }
 
     .article-category-pill {
-        font-size: 0.75rem;
-        padding: 0.32rem 0.75rem;
+        font-size: 0.76rem;
+        padding: 0.34rem 0.78rem;
     }
 
     .glossary-article-header {
-        gap: 0.9rem;
-        margin-bottom: 1.25rem;
+        gap: 0.85rem;
+        margin-bottom: 1.2rem;
         align-items: flex-start;
     }
 
     .article-letter-avatar {
-        width: 48px;
-        height: 48px;
-        border-radius: 14px;
-        font-size: 1.35rem;
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        font-size: 1.25rem;
     }
 
     .glossary-article-title {
-        font-size: 1.4rem;
+        font-size: 1.28rem;
+        line-height: 1.26;
     }
 
     .glossary-article-subtitle {
         font-size: 0.82rem;
+        color: #475569;
     }
 
     .glossary-lead-box {
-        padding: 1.05rem 1.1rem;
+        padding: 1.05rem 1.05rem;
         border-radius: 14px;
-        margin-bottom: 1.35rem;
+        margin-bottom: 1.3rem;
     }
 
     .lead-box-text {
-        font-size: 0.98rem;
+        font-size: 0.96rem;
         line-height: 1.7;
     }
 
     .glossary-article-body {
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.45rem;
     }
 
     .glossary-body-paragraph {
-        font-size: 0.95rem;
-        line-height: 1.8;
+        font-size: 0.94rem;
+        line-height: 1.78;
         margin-bottom: 1rem;
     }
 
@@ -2387,13 +2661,13 @@ section.glosarium-detail {
     }
 
     .glossary-related-card {
-        padding: 1.25rem 1.15rem;
+        padding: 1.2rem 1.1rem;
         border-radius: 18px;
     }
 
     .glossary-view-all-link {
-        padding: 0.35rem 0.75rem;
-        font-size: 0.78rem;
+        padding: 0.5rem 0.9rem;
+        font-size: 0.82rem;
     }
 
     .glossary-detail-cta-grid {
@@ -2403,28 +2677,29 @@ section.glosarium-detail {
 
     /* Explore Bento Cards & Stats on Mobile */
     .stat-card {
-        padding: 1rem 0.75rem;
+        padding: 0.95rem 0.75rem;
     }
 
     .stat-card .stat-icon {
-        width: 40px;
-        height: 40px;
-        font-size: 1.05rem;
-        margin-bottom: 0.5rem;
+        width: 38px;
+        height: 38px;
+        font-size: 1rem;
+        margin-bottom: 0.45rem;
     }
 
     .stat-card .stat-value {
-        font-size: 1.25rem;
+        font-size: 1.22rem;
     }
 
     .stat-card .stat-label {
-        font-size: 0.76rem;
+        font-size: 0.78rem;
+        color: #475569;
     }
 
     .term-pill {
         min-height: 44px;
         padding: 0.5rem 0.95rem;
-        font-size: 0.84rem;
+        font-size: 0.85rem;
     }
 
     .relevant-matches-card {
@@ -2467,11 +2742,11 @@ section.glosarium-detail {
     }
 
     .bento-title {
-        font-size: 1.3rem;
+        font-size: 1.25rem;
     }
 
     .bento-title-sm {
-        font-size: 1.15rem;
+        font-size: 1.12rem;
     }
 
     .bento-desc,
@@ -2485,11 +2760,13 @@ section.glosarium-detail {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    section#hero-section .letter-btn,
     .term-pill,
     .stat-card,
     .cta-card,
     .relevant-match-item,
     .glossary-term-card,
+    .glossary-prefix-pill,
     .glossary-search-shell,
     .glossary-search-clear,
     .glossary-search-submit,
@@ -2502,14 +2779,20 @@ section.glosarium-detail {
         animation: none !important;
     }
 
+    section#hero-section .letter-btn:hover,
+    section#hero-section .letter-btn:active,
     .term-pill:hover,
     .term-pill:focus-visible,
+    .term-pill:active,
     .stat-card:hover,
     .cta-card:hover,
+    .cta-card:active,
     .relevant-match-item:hover,
     .relevant-match-item:focus-visible,
     .glossary-term-card:hover,
     .glossary-term-card:focus-visible,
+    .glossary-term-card:active,
+    .glossary-prefix-pill:active,
     .glossary-search-submit:active {
         transform: none !important;
     }

@@ -59,14 +59,14 @@
                                 <strong>{{ __('Sub-Awalan') }} "{{ $prefix }}"</strong>
                             </div>
 
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <div class="article-topbar-actions d-flex align-items-center gap-2 flex-wrap">
                                 <a href="{{ route('glossary.index', ['letter' => $letter]) }}" class="article-back-link">
-                                    <i class="fa-solid fa-arrow-left"></i>
+                                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
                                     <span>{{ __('Daftar Huruf') }} {{ $letter }}</span>
                                 </a>
-                                <a href="{{ route('glossary.index') }}" class="article-home-link" title="{{ __('Menu Utama Kamus Medis') }}">
-                                    <i class="fa-solid fa-compass"></i>
-                                    <span class="d-none d-sm-inline">{{ __('Semua Abjad') }}</span>
+                                <a href="{{ route('glossary.index') }}" class="article-home-link" title="{{ __('Menu Utama Kamus Medis') }}" aria-label="{{ __('Semua Abjad') }}">
+                                    <i class="fa-solid fa-compass" aria-hidden="true"></i>
+                                    <span>{{ __('Semua Abjad') }}</span>
                                 </a>
                             </div>
                         </div>
@@ -76,9 +76,9 @@
                                 {{ $letter }}
                             </div>
                             <div class="article-heading-wrap">
-                                <h1 class="glossary-article-title">
+                                <h2 class="glossary-article-title">
                                     {{ $item['istilah'] ?? __('Istilah Tidak Ditemukan') }}
-                                </h1>
+                                </h2>
                                 <p class="glossary-article-subtitle mb-0">
                                     {{ __('Ringkasan definisi klinis dan penjelasan edukasi kesehatan RS St. Elisabeth Semarang') }}
                                 </p>
@@ -223,7 +223,7 @@
                                 <div class="cta-icon"><i class="fa-solid fa-user-doctor"></i></div>
                                 <div>
                                     <h3 class="h6 fw-bold mb-1">{{ __('Butuh Konsultasi Dokter?') }}</h3>
-                                    <p class="mb-0 small text-white-50">{{ __('Diskusikan gejala atau keluhan medis Anda langsung bersama dokter spesialis kami.') }}</p>
+                                    <p class="mb-0 small cta-primary-desc">{{ __('Diskusikan gejala atau keluhan medis Anda langsung bersama dokter spesialis kami.') }}</p>
                                 </div>
                             </div>
                             <i class="fa-solid fa-arrow-right ms-auto"></i>
