@@ -805,5 +805,19 @@
     "Efek Salju": "Efek Salju",
     "Salju Dijeda": "Salju Dijeda",
     "Tinjau Halaman:": "Tinjau Halaman:",
-    "Pratinjau halaman tema": "Pratinjau halaman tema"
+    "Pratinjau halaman tema": "Pratinjau halaman tema",
+    "Nama lengkap hanya boleh berisi huruf, spasi, dan tanda baca nama umum (., '-).": "Nama lengkap hanya boleh berisi huruf, spasi, dan tanda baca nama umum (., '-).",
+    "Nama lengkap maksimal 150 karakter.": "Nama lengkap maksimal 150 karakter.",
+    "Format nomor telepon / WhatsApp Indonesia tidak valid. Gunakan awalan 08 atau +628 (10-13 digit angka).": "Format nomor telepon / WhatsApp Indonesia tidak valid. Gunakan awalan 08 atau +628 (10-13 digit angka).",
+    "Format alamat email tidak valid. Gunakan format seperti nama@domain.com.": "Format alamat email tidak valid. Gunakan format seperti nama@domain.com.",
+    "Alamat email maksimal 150 karakter.": "Alamat email maksimal 150 karakter.",
+    "Pesan maksimal 2000 karakter.": "Pesan maksimal 2000 karakter.",
+    "Input mengandung pola karakter yang tidak diizinkan. Mohon periksa kembali isian Anda.": "Input mengandung pola karakter yang tidak diizinkan. Mohon periksa kembali isian Anda.",
+    "Parameter sumber kampanye tidak valid.": "Parameter sumber kampanye tidak valid.",
+    "Parameter nama kampanye tidak valid.": "Parameter nama kampanye tidak valid.",
+    "Gunakan nomor aktif berawalan 08 atau +628 (10-13 digit).": "Gunakan nomor aktif berawalan 08 atau +628 (10-13 digit).",
+    "Nama hanya boleh berisi huruf, spasi, dan tanda baca nama umum (., '-).": "Nama hanya boleh berisi huruf, spasi, dan tanda baca nama umum (., '-).",
+    "Nama pelapor minimal 2 karakter.": "Nama pelapor minimal 2 karakter.",
+    "Nama pasien minimal 2 karakter.": "Nama pasien minimal 2 karakter.",
+    "Sejarah dan Komitmen Pelayanan Kami": "Sejarah dan Komitmen Pelayanan Kami"
 }

@@ -66,6 +66,7 @@ export default defineConfig(({ mode }) => {
                     'resources/js/components/back-to-top.js',
                     'resources/js/components/crm-lead-modal.js',
                     'resources/js/components/thematic-ui.js',
+                    'resources/js/feedback/feedback-form.js',
                     'resources/js/home/elisameds-animation.js',
                 ],
                 refresh: true,

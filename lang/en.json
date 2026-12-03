@@ -805,5 +805,19 @@
     "Efek Salju": "Snow Effect",
     "Salju Dijeda": "Snow Paused",
     "Tinjau Halaman:": "Preview Page:",
-    "Pratinjau halaman tema": "Theme page preview"
+    "Pratinjau halaman tema": "Theme page preview",
+    "Nama lengkap hanya boleh berisi huruf, spasi, dan tanda baca nama umum (., '-).": "Full name may only contain letters, spaces, and common name punctuation (., '-).",
+    "Nama lengkap maksimal 150 karakter.": "Full name may not exceed 150 characters.",
+    "Format nomor telepon / WhatsApp Indonesia tidak valid. Gunakan awalan 08 atau +628 (10-13 digit angka).": "Invalid Indonesian phone / WhatsApp number format. Use prefix 08 or +628 (10-13 digits).",
+    "Format alamat email tidak valid. Gunakan format seperti nama@domain.com.": "Invalid email address format. Use a format like name@domain.com.",
+    "Alamat email maksimal 150 karakter.": "Email address may not exceed 150 characters.",
+    "Pesan maksimal 2000 karakter.": "Message may not exceed 2000 characters.",
+    "Input mengandung pola karakter yang tidak diizinkan. Mohon periksa kembali isian Anda.": "Input contains disallowed character patterns. Please review your entry.",
+    "Parameter sumber kampanye tidak valid.": "Invalid campaign source parameter.",
+    "Parameter nama kampanye tidak valid.": "Invalid campaign name parameter.",
+    "Gunakan nomor aktif berawalan 08 atau +628 (10-13 digit).": "Use an active number starting with 08 or +628 (10-13 digits).",
+    "Nama hanya boleh berisi huruf, spasi, dan tanda baca nama umum (., '-).": "Name may only contain letters, spaces, and common name punctuation (., '-).",
+    "Nama pelapor minimal 2 karakter.": "Reporter name must be at least 2 characters.",
+    "Nama pasien minimal 2 karakter.": "Patient name must be at least 2 characters.",
+    "Sejarah dan Komitmen Pelayanan Kami": "Our History and Commitment to Care"
 }

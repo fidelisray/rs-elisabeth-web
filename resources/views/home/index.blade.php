@@ -191,7 +191,7 @@
                         </div>
                         <div class="about-cta-wrapper mt-4 pt-1">
                             <a href="{{ route('tentang-kami.index') }}" class="btn-about-explore">
-                                <span>{{ __('Pelajari Selengkapnya Tentang Kami') }}</span>
+                                <span>{{ __('Sejarah dan Komitmen Pelayanan Kami') }}</span>
                                 <i class="fa-solid fa-arrow-right"></i>
                             </a>
                         </div>

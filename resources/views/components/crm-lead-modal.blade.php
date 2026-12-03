@@ -11,6 +11,16 @@
     data-label-copied="{{ __('Nomor referensi disalin.') }}"
     data-label-network-error="{{ __('Terjadi gangguan jaringan. Silakan periksa koneksi Anda dan coba kembali.') }}"
     data-label-session-error="{{ __('Sesi halaman kedaluwarsa. Muat ulang halaman lalu coba kembali.') }}"
+    data-msg-validation-summary="{{ __('Data belum dapat diterima. Periksa kembali isian formulir Anda.') }}"
+    data-msg-name-required="{{ __('Nama lengkap wajib diisi.') }}"
+    data-msg-name-min="{{ __('Nama lengkap minimal 2 karakter.') }}"
+    data-msg-name-format="{{ __("Nama lengkap hanya boleh berisi huruf, spasi, dan tanda baca nama umum (., '-).") }}"
+    data-msg-phone-required="{{ __('Nomor telepon / WhatsApp wajib diisi.') }}"
+    data-msg-phone-format="{{ __('Format nomor telepon / WhatsApp Indonesia tidak valid. Gunakan awalan 08 atau +628 (10-13 digit angka).') }}"
+    data-msg-email-format="{{ __('Format alamat email tidak valid. Gunakan format seperti nama@domain.com.') }}"
+    data-msg-message-required="{{ __('Mohon tuliskan pertanyaan atau kebutuhan informasi Anda.') }}"
+    data-msg-message-min="{{ __('Pesan minimal terdiri dari 5 karakter.') }}"
+    data-msg-unsafe-input="{{ __('Input mengandung pola karakter yang tidak diizinkan. Mohon periksa kembali isian Anda.') }}"
 >
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
@@ -61,14 +71,16 @@
                             <input
                                 type="text"
                                 class="form-control rounded-3"
+                                style="min-height: 44px;"
                                 id="crmLeadFullName"
                                 name="full_name"
                                 maxlength="150"
                                 required
                                 autocomplete="name"
+                                aria-describedby="crmLeadFullNameError"
                                 placeholder="{{ __('Masukkan nama lengkap Anda') }}"
                             >
-                            <div class="invalid-feedback" data-error-for="full_name"></div>
+                            <div id="crmLeadFullNameError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="full_name" role="alert"></div>
                         </div>
 
                         <div class="col-md-6">
@@ -77,15 +89,21 @@
                             </label>
                             <input
                                 type="tel"
+                                inputmode="tel"
                                 class="form-control rounded-3"
+                                style="min-height: 44px;"
                                 id="crmLeadPhoneNumber"
                                 name="phone_number"
                                 maxlength="20"
                                 required
                                 autocomplete="tel"
+                                aria-describedby="crmLeadPhoneHint crmLeadPhoneError"
                                 placeholder="{{ __('Contoh: 081234567890') }}"
                             >
-                            <div class="invalid-feedback" data-error-for="phone_number"></div>
+                            <div id="crmLeadPhoneHint" class="form-text small mt-1" style="color: #475569;">
+                                {{ __('Gunakan nomor aktif berawalan 08 atau +628 (10-13 digit).') }}
+                            </div>
+                            <div id="crmLeadPhoneError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="phone_number" role="alert"></div>
                         </div>
 
                         <div class="col-12">
@@ -94,14 +112,19 @@
                             </label>
                             <input
                                 type="email"
+                                inputmode="email"
+                                autocapitalize="none"
+                                spellcheck="false"
                                 class="form-control rounded-3"
+                                style="min-height: 44px;"
                                 id="crmLeadEmail"
                                 name="email"
                                 maxlength="150"
                                 autocomplete="email"
+                                aria-describedby="crmLeadEmailError"
                                 placeholder="{{ __('nama@email.com') }}"
                             >
-                            <div class="invalid-feedback" data-error-for="email"></div>
+                            <div id="crmLeadEmailError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="email" role="alert"></div>
                         </div>
 
                         <div class="col-12">
@@ -115,17 +138,18 @@
                                 rows="4"
                                 maxlength="2000"
                                 required
+                                aria-describedby="crmLeadMessageError"
                                 placeholder="{{ __('Tuliskan pertanyaan Anda (misalnya jadwal, ketersediaan, estimasi biaya, atau persyaratan)...') }}"
                             ></textarea>
-                            <div class="invalid-feedback" data-error-for="message"></div>
+                            <div id="crmLeadMessageError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="message" role="alert"></div>
                         </div>
                     </div>
 
                     <div class="d-flex flex-wrap justify-content-end gap-2 mt-4 pt-3 border-top">
-                        <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">
+                        <button type="button" class="btn btn-light rounded-pill px-4 fw-semibold" style="min-height: 44px;" data-bs-dismiss="modal">
                             {{ __('Batal') }}
                         </button>
-                        <button type="submit" id="crmLeadSubmitBtn" class="btn btn-primary rounded-pill px-4 fw-bold">
+                        <button type="submit" id="crmLeadSubmitBtn" class="btn btn-primary rounded-pill px-4 fw-bold" style="min-height: 44px;">
                             <i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i>
                             <span id="crmLeadSubmitLabel">{{ __('Kirim Permintaan Informasi') }}</span>
                         </button>
@@ -142,14 +166,14 @@
                         <div class="text-muted small mb-1">{{ __('Nomor Referensi Permintaan') }}</div>
                         <div class="d-flex align-items-center justify-content-center gap-2">
                             <code id="crmLeadSuccessCode" class="fs-5 fw-bold" style="color: #026199;"></code>
-                            <button type="button" id="crmLeadCopyCodeBtn" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                            <button type="button" id="crmLeadCopyCodeBtn" class="btn btn-sm btn-outline-primary rounded-pill px-3" style="min-height: 36px;">
                                 <i class="fa-regular fa-copy me-1" aria-hidden="true"></i> {{ __('Salin') }}
                             </button>
                         </div>
                         <div id="crmLeadCopyFeedback" class="text-success small mt-1 d-none"></div>
                     </div>
                     <div>
-                        <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">
+                        <button type="button" class="btn btn-primary rounded-pill px-4 fw-semibold" style="min-height: 44px;" data-bs-dismiss="modal">
                             {{ __('Tutup') }}
                         </button>
                     </div>

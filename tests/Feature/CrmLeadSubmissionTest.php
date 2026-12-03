@@ -98,6 +98,74 @@ class CrmLeadSubmissionTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_crm_lead_submission_normalizes_indonesian_phone_and_email_and_blocks_sqli_payloads(): void
+    {
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/leads' => Http::response([
+                'success' => true,
+                'status_code' => 201,
+                'message' => 'Permintaan informasi berhasil diterima.',
+                'data' => [
+                    'lead_code' => 'LD-20261203-NORM01',
+                    'status' => 'new',
+                    'submitted_at' => '2026-12-03T13:30:00+07:00',
+                ],
+            ], 201),
+        ]);
+
+        // Format +628 dan email kapital dinormalisasi seragam sebelum dikirim ke CMS.
+        $this->postJson('/permintaan-informasi', [
+            'full_name' => '  dr.   Siti   Nur-Aini,   Sp.PD  ',
+            'phone_number' => '+62 812-3456-7890',
+            'email' => '  Siti.NurAini@RS-ELISABETH.CO.ID  ',
+            'message' => "Saya ingin update jadwal kontrol dr. Syafi'i atau select paket rawat inap VIP.",
+            'source_type' => 'general',
+            'utm_source' => 'instagram',
+            'utm_campaign' => 'promo-desember',
+        ])->assertCreated();
+
+        Http::assertSent(function (Request $request): bool {
+            $body = json_decode($request->body(), true);
+
+            return ($body['full_name'] ?? null) === 'dr. Siti Nur-Aini, Sp.PD'
+                && ($body['phone_number'] ?? null) === '081234567890'
+                && ($body['email'] ?? null) === 'siti.nuraini@rs-elisabeth.co.id';
+        });
+
+        Http::fake();
+
+        // Nomor telepon terselip kutip/huruf SQLi tidak boleh dibersihkan diam-diam lalu diloloskan.
+        $this->postJson('/permintaan-informasi', [
+            'full_name' => "Budi' OR '1'='1",
+            'phone_number' => "081234567890' OR '1'='1",
+            'email' => 'budi@localhost',
+            'message' => "Mohon info'; DROP TABLE crm_leads; --",
+            'source_type' => 'general',
+            'utm_source' => "' UNION SELECT * FROM users --",
+            'utm_campaign' => 'promo -- drop',
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors([
+                'full_name',
+                'phone_number',
+                'email',
+                'message',
+                'utm_source',
+                'utm_campaign',
+            ]);
+
+        // Payload non-skalar (array) pada field string harus ditolak 422 tanpa 500.
+        $this->postJson('/permintaan-informasi', [
+            'full_name' => ['Budi'],
+            'phone_number' => ['081234567890'],
+            'email' => ['budi@example.com'],
+            'message' => ['Mohon informasi paket MCU'],
+            'source_type' => 'general',
+        ])->assertStatus(422)
+            ->assertJsonValidationErrors(['full_name', 'phone_number', 'email', 'message']);
+
+        Http::assertNothingSent();
+    }
+
     public function test_crm_lead_submission_maps_upstream_429_and_503_with_zero_pii_in_logs(): void
     {
         Log::spy();
@@ -109,7 +177,7 @@ class CrmLeadSubmissionTest extends TestCase
         ]);
 
         $payload = [
-            'full_name' => 'PII_SECRET_PATIENT_NAME',
+            'full_name' => 'PiiSecretPatientName',
             'phone_number' => '081299998888',
             'email' => 'pii.patient@example.test',
             'message' => 'PII_SECRET_COMPLAINT_TEXT mohon info layanan.',
@@ -127,7 +195,7 @@ class CrmLeadSubmissionTest extends TestCase
         Log::shouldHaveReceived('warning')->atLeast()->twice()->withArgs(function (string $message, array $context): bool {
             $serialized = $message.' '.json_encode($context, JSON_THROW_ON_ERROR);
 
-            return ! str_contains($serialized, 'PII_SECRET_PATIENT_NAME')
+            return ! str_contains($serialized, 'PiiSecretPatientName')
                 && ! str_contains($serialized, '081299998888')
                 && ! str_contains($serialized, 'pii.patient@example.test')
                 && ! str_contains($serialized, 'PII_SECRET_COMPLAINT_TEXT');

@@ -97,7 +97,27 @@
                             </div>
                             @endif
 
-                            <form action="{{ route('feedback.store') }}" method="POST" id="patientFeedbackForm" novalidate>
+                            <form
+                                action="{{ route('feedback.store') }}"
+                                method="POST"
+                                id="patientFeedbackForm"
+                                novalidate
+                                data-msg-reporter-required="{{ __('Nama pelapor wajib diisi.') }}"
+                                data-msg-reporter-min="{{ __('Nama pelapor minimal 2 karakter.') }}"
+                                data-msg-patient-required="{{ __('Nama pasien wajib diisi.') }}"
+                                data-msg-patient-min="{{ __('Nama pasien minimal 2 karakter.') }}"
+                                data-msg-name-format="{{ __("Nama hanya boleh berisi huruf, spasi, dan tanda baca nama umum (., '-).") }}"
+                                data-msg-phone-required="{{ __('Nomor telepon / WhatsApp wajib diisi.') }}"
+                                data-msg-phone-format="{{ __('Format nomor telepon / WhatsApp Indonesia tidak valid. Gunakan awalan 08 atau +628 (10-13 digit angka).') }}"
+                                data-msg-relation-required="{{ __('Hubungan dengan pasien wajib dipilih.') }}"
+                                data-msg-relation-other-required="{{ __('Mohon sebutkan jenis hubungan lainnya dengan pasien.') }}"
+                                data-msg-categories-required="{{ __('Mohon pilih minimal satu kategori keluhan.') }}"
+                                data-msg-detail-required="{{ __('Mohon jelaskan rincian keluhan Anda.') }}"
+                                data-msg-detail-min="{{ __('Penjelasan keluhan minimal 10 karakter agar informasi dapat dipahami dengan baik.') }}"
+                                data-msg-solution-required="{{ __('Mohon tuliskan solusi yang Anda harapkan dari rumah sakit.') }}"
+                                data-msg-solution-min="{{ __('Harapan solusi minimal 5 karakter.') }}"
+                                data-msg-unsafe-input="{{ __('Input mengandung pola karakter yang tidak diizinkan. Mohon periksa kembali isian Anda.') }}"
+                            >
                                 @csrf
 
                                 {{-- Honeypot anti-spam (tidak terlihat oleh manusia) --}}
@@ -118,16 +138,17 @@
                                         <label for="reporter_name" class="feedback-label">
                                             {{ __('Nama Pelapor') }} <span class="text-danger">*</span>
                                         </label>
-                                        <input type="text" 
-                                               name="reporter_name" 
-                                               id="reporter_name" 
-                                               class="form-control feedback-input @error('reporter_name') is-invalid @enderror" 
+                                        <input type="text"
+                                               name="reporter_name"
+                                               id="reporter_name"
+                                               maxlength="150"
+                                               autocomplete="name"
+                                               class="form-control feedback-input @error('reporter_name') is-invalid @enderror"
                                                placeholder="{{ __('Contoh: Maria Kristina') }}"
-                                               value="{{ old('reporter_name') }}" 
+                                               value="{{ old('reporter_name') }}"
+                                               aria-describedby="reporterNameError"
                                                required>
-                                        @error('reporter_name')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
+                                        <div id="reporterNameError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="reporter_name" role="alert">@error('reporter_name'){{ $message }}@enderror</div>
                                     </div>
 
                                     <!-- No Telepon Pelapor -->
@@ -135,17 +156,19 @@
                                         <label for="phone_number" class="feedback-label">
                                             {{ __('No Telepon / WhatsApp') }} <span class="text-danger">*</span>
                                         </label>
-                                        <input type="tel" 
-                                               name="phone_number" 
-                                               id="phone_number" 
-                                               class="form-control feedback-input @error('phone_number') is-invalid @enderror" 
+                                        <input type="tel"
+                                               inputmode="tel"
+                                               name="phone_number"
+                                               id="phone_number"
+                                               maxlength="20"
+                                               autocomplete="tel"
+                                               class="form-control feedback-input @error('phone_number') is-invalid @enderror"
                                                placeholder="{{ __('Contoh: 081234567890') }}"
-                                               value="{{ old('phone_number') }}" 
+                                               value="{{ old('phone_number') }}"
+                                               aria-describedby="feedbackPhoneHint feedbackPhoneError"
                                                required>
-                                        <div class="feedback-helper-text">{{ __('Nomor aktif untuk konfirmasi & tindak lanjut pihak rumah sakit.') }}</div>
-                                        @error('phone_number')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
+                                        <div id="feedbackPhoneHint" class="feedback-helper-text">{{ __('Gunakan nomor aktif berawalan 08 atau +628 (10-13 digit).') }}</div>
+                                        <div id="feedbackPhoneError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="phone_number" role="alert">@error('phone_number'){{ $message }}@enderror</div>
                                     </div>
 
                                     <!-- Hubungan dengan Pasien -->
@@ -168,21 +191,19 @@
                                             </label>
                                             @endforeach
                                         </div>
-                                        @error('relation_to_patient')
-                                        <div class="text-danger small mt-1">{{ $message }}</div>
-                                        @enderror
+                                        <div class="small mt-1 feedback-group-error @if(!$errors->has('relation_to_patient')) d-none @endif" style="color: #b91c1c;" data-error-for="relation_to_patient" role="alert">@error('relation_to_patient'){{ $message }}@enderror</div>
 
                                         <!-- Input dinamis jika pilih "Lainnya" -->
                                         <div class="mt-2 {{ old('relation_to_patient') === 'Lainnya' ? '' : 'd-none' }}" id="relationOtherContainer">
-                                            <input type="text" 
-                                                   name="relation_other" 
-                                                   id="relation_other" 
-                                                   class="form-control feedback-input @error('relation_other') is-invalid @enderror" 
+                                            <input type="text"
+                                                   name="relation_other"
+                                                   id="relation_other"
+                                                   maxlength="100"
+                                                   class="form-control feedback-input @error('relation_other') is-invalid @enderror"
                                                    placeholder="{{ __('Sebutkan hubungan lainnya (misal: Kerabat, Tetangga, dll)') }}"
-                                                   value="{{ old('relation_other') }}">
-                                            @error('relation_other')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
+                                                   value="{{ old('relation_other') }}"
+                                                   aria-describedby="relationOtherError">
+                                            <div id="relationOtherError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="relation_other" role="alert">@error('relation_other'){{ $message }}@enderror</div>
                                         </div>
                                     </div>
 
@@ -191,17 +212,17 @@
                                         <label for="patient_name" class="feedback-label">
                                             {{ __('Nama Pasien') }} <span class="text-danger">*</span>
                                         </label>
-                                        <input type="text" 
-                                               name="patient_name" 
-                                               id="patient_name" 
-                                               class="form-control feedback-input @error('patient_name') is-invalid @enderror" 
+                                        <input type="text"
+                                               name="patient_name"
+                                               id="patient_name"
+                                               maxlength="150"
+                                               class="form-control feedback-input @error('patient_name') is-invalid @enderror"
                                                placeholder="{{ __('Nama lengkap pasien yang menerima pelayanan/dirawat') }}"
-                                               value="{{ old('patient_name') }}" 
+                                               value="{{ old('patient_name') }}"
+                                               aria-describedby="patientNameError"
                                                required>
                                         <div class="feedback-helper-text">{{ __('Tuliskan nama pasien yang bersangkutan untuk memudahkan penelusuran data.') }}</div>
-                                        @error('patient_name')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
+                                        <div id="patientNameError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="patient_name" role="alert">@error('patient_name'){{ $message }}@enderror</div>
                                     </div>
                                 </div>
 
@@ -237,22 +258,20 @@
                                         @endforeach
                                     </div>
 
-                                    @error('complaint_categories')
-                                    <div class="text-danger small mt-2">{{ $message }}</div>
-                                    @enderror
+                                    <div class="small mt-2 feedback-group-error @if(!$errors->has('complaint_categories')) d-none @endif" style="color: #b91c1c;" data-error-for="complaint_categories" role="alert">@error('complaint_categories'){{ $message }}@enderror</div>
 
                                     <!-- Input dinamis jika checkbox 'Lainnya' dicentang -->
                                     <div class="mt-3 {{ (is_array(old('complaint_categories')) && in_array('Lainnya', old('complaint_categories'))) ? '' : 'd-none' }}" id="categoryOtherContainer">
                                         <label for="category_other" class="feedback-label">{{ __('Sebutkan Kategori Lainnya') }}</label>
-                                        <input type="text" 
-                                               name="category_other" 
-                                               id="category_other" 
-                                               class="form-control feedback-input @error('category_other') is-invalid @enderror" 
+                                        <input type="text"
+                                               name="category_other"
+                                               id="category_other"
+                                               maxlength="150"
+                                               class="form-control feedback-input @error('category_other') is-invalid @enderror"
                                                placeholder="{{ __('Tuliskan kategori keluhan lainnya') }}"
-                                               value="{{ old('category_other') }}">
-                                        @error('category_other')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
+                                               value="{{ old('category_other') }}"
+                                               aria-describedby="categoryOtherError">
+                                        <div id="categoryOtherError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="category_other" role="alert">@error('category_other'){{ $message }}@enderror</div>
                                     </div>
                                 </div>
 
@@ -268,19 +287,19 @@
                                         <label for="complaint_detail" class="feedback-label">
                                             {{ __('Mohon jelaskan keluhan Anda secara rinci') }} <span class="text-danger">*</span>
                                         </label>
-                                        <textarea name="complaint_detail" 
-                                                  id="complaint_detail" 
-                                                  rows="5" 
-                                                  class="form-control feedback-textarea @error('complaint_detail') is-invalid @enderror" 
+                                        <textarea name="complaint_detail"
+                                                  id="complaint_detail"
+                                                  rows="5"
+                                                  maxlength="3000"
+                                                  class="form-control feedback-textarea @error('complaint_detail') is-invalid @enderror"
                                                   placeholder="{{ __('Tuliskan secara detail mengenai kejadian, tanggal/waktu, lokasi/ruangan/poli, petugas terkait (bila ada), serta kronologi kejadian yang Anda alami...') }}"
+                                                  aria-describedby="complaintDetailError"
                                                   required>{{ old('complaint_detail') }}</textarea>
+                                        <div id="complaintDetailError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="complaint_detail" role="alert">@error('complaint_detail'){{ $message }}@enderror</div>
                                         <div class="d-flex justify-content-between align-items-center">
                                             <div class="feedback-helper-text">{{ __('Minimal 10 karakter.') }}</div>
                                             <div class="char-counter" id="complaintDetailCounter">0 / 3000</div>
                                         </div>
-                                        @error('complaint_detail')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
                                     </div>
 
                                     <!-- Solusi yang Diharapkan -->
@@ -288,19 +307,19 @@
                                         <label for="expected_solution" class="feedback-label">
                                             {{ __('Apa solusi yang Anda harapkan dari Rumah Sakit?') }} <span class="text-danger">*</span>
                                         </label>
-                                        <textarea name="expected_solution" 
-                                                  id="expected_solution" 
-                                                  rows="3" 
-                                                  class="form-control feedback-textarea @error('expected_solution') is-invalid @enderror" 
+                                        <textarea name="expected_solution"
+                                                  id="expected_solution"
+                                                  rows="3"
+                                                  maxlength="1500"
+                                                  class="form-control feedback-textarea @error('expected_solution') is-invalid @enderror"
                                                   placeholder="{{ __('Contoh: Mohon evaluasi pelayanan di bagian pendaftaran, perbaikan fasilitas ruang tunggu, klarifikasi dari pihak dokter/petugas, dll.') }}"
+                                                  aria-describedby="expectedSolutionError"
                                                   required>{{ old('expected_solution') }}</textarea>
+                                        <div id="expectedSolutionError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="expected_solution" role="alert">@error('expected_solution'){{ $message }}@enderror</div>
                                         <div class="d-flex justify-content-between align-items-center">
                                             <div class="feedback-helper-text">{{ __('Harapan Anda akan menjadi bahan pertimbangan utama dalam evaluasi.') }}</div>
                                             <div class="char-counter" id="expectedSolutionCounter">0 / 1500</div>
                                         </div>
-                                        @error('expected_solution')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
                                     </div>
 
                                     <!-- Catatan Privasi & Keamanan Data -->
@@ -347,112 +366,9 @@
     <script src="https://kit.fontawesome.com/726e331ad1.js" crossorigin="anonymous"></script>
     @vite([
         'resources/js/navbar/navbar.js',
-        'resources/js/navbar/navbar-dropdown.js'
+        'resources/js/navbar/navbar-dropdown.js',
+        'resources/js/feedback/feedback-form.js'
     ])
     @include('components.json-ld')
-
-    {{-- Interactive Script for Feedback Form --}}
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const form = document.getElementById('patientFeedbackForm');
-            if (!form) return;
-
-            const reporterNameInput = document.getElementById('reporter_name');
-            const patientNameInput = document.getElementById('patient_name');
-            const relationInputs = document.querySelectorAll('input[name="relation_to_patient"]');
-            const relationOtherContainer = document.getElementById('relationOtherContainer');
-            const relationOtherInput = document.getElementById('relation_other');
-
-            const categoryInputs = document.querySelectorAll('input[name="complaint_categories[]"]');
-            const categoryOtherContainer = document.getElementById('categoryOtherContainer');
-            const categoryOtherInput = document.getElementById('category_other');
-
-            const complaintDetailTextarea = document.getElementById('complaint_detail');
-            const complaintDetailCounter = document.getElementById('complaintDetailCounter');
-            const expectedSolutionTextarea = document.getElementById('expected_solution');
-            const expectedSolutionCounter = document.getElementById('expectedSolutionCounter');
-
-            const submitBtn = document.getElementById('btnSubmitFeedback');
-            const btnText = submitBtn ? submitBtn.querySelector('.btn-text') : null;
-            const btnSpinner = submitBtn ? submitBtn.querySelector('.btn-spinner') : null;
-
-            // 1. Hubungan dengan Pasien: Diri Sendiri auto-fill & Lainnya toggle
-            relationInputs.forEach(input => {
-                input.addEventListener('change', function () {
-                    if (this.checked && this.value === 'Diri Sendiri') {
-                        if (reporterNameInput && reporterNameInput.value.trim() !== '') {
-                            patientNameInput.value = reporterNameInput.value.trim();
-                        }
-                    }
-
-                    if (this.checked && this.value === 'Lainnya') {
-                        relationOtherContainer.classList.remove('d-none');
-                        if (relationOtherInput) relationOtherInput.focus();
-                    } else {
-                        relationOtherContainer.classList.add('d-none');
-                    }
-                });
-            });
-
-            // Sinkronisasi otomatis saat nama pelapor diketik jika 'Diri Sendiri' aktif
-            if (reporterNameInput) {
-                reporterNameInput.addEventListener('input', function () {
-                    const checkedRelation = document.querySelector('input[name="relation_to_patient"]:checked');
-                    if (checkedRelation && checkedRelation.value === 'Diri Sendiri') {
-                        patientNameInput.value = this.value;
-                    }
-                });
-            }
-
-            // 2. Kategori Keluhan: Toggle input teks 'Lainnya'
-            categoryInputs.forEach(input => {
-                input.addEventListener('change', function () {
-                    if (this.value === 'Lainnya') {
-                        if (this.checked) {
-                            categoryOtherContainer.classList.remove('d-none');
-                            if (categoryOtherInput) categoryOtherInput.focus();
-                        } else {
-                            categoryOtherContainer.classList.add('d-none');
-                        }
-                    }
-                });
-            });
-
-            // 3. Counter Karakter Real-time
-            function updateCounter(textarea, counterEl, max) {
-                if (!textarea || !counterEl) return;
-                const len = textarea.value.length;
-                counterEl.textContent = `${len} / ${max}`;
-                if (len > max) {
-                    counterEl.classList.add('text-danger');
-                } else {
-                    counterEl.classList.remove('text-danger');
-                }
-            }
-
-            if (complaintDetailTextarea) {
-                updateCounter(complaintDetailTextarea, complaintDetailCounter, 3000);
-                complaintDetailTextarea.addEventListener('input', function () {
-                    updateCounter(this, complaintDetailCounter, 3000);
-                });
-            }
-
-            if (expectedSolutionTextarea) {
-                updateCounter(expectedSolutionTextarea, expectedSolutionCounter, 1500);
-                expectedSolutionTextarea.addEventListener('input', function () {
-                    updateCounter(this, expectedSolutionCounter, 1500);
-                });
-            }
-
-            // 4. Loading State saat Form Dikirim
-            form.addEventListener('submit', function () {
-                if (submitBtn) {
-                    submitBtn.disabled = true;
-                    if (btnText) btnText.classList.add('d-none');
-                    if (btnSpinner) btnSpinner.classList.remove('d-none');
-                }
-            });
-        });
-    </script>
 </body>
 </html>
