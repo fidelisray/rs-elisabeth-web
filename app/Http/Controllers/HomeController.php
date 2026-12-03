@@ -33,6 +33,9 @@ class HomeController extends Controller
      */
     public function buildHomeViewData(): array
     {
+        // Hangatkan cache 5 modul CMS Beranda secara paralel agar cold-start tetap cepat.
+        $this->cmsApiService->warmHomeCache();
+
         // 1. Ambil data spesialisasi dokter (dari Medinfras API)
         $spesialisasi = $this->doctorApiService->getDaftarSpesialisasi();
 

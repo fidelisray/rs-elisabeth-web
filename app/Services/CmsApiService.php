@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Exceptions\CmsApiException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -21,6 +22,14 @@ class CmsApiService
     protected string $secretKey;
 
     protected int $timeout;
+
+    /**
+     * Penanda kegagalan sementara dalam siklus satu request HTTP agar getter tidak
+     * mengulangi timeout sekuensial setelah Http::pool() gagal menghubungi CMS.
+     *
+     * @var array<string, bool>
+     */
+    protected array $warmedPoolFailures = [];
 
     public function __construct()
     {
@@ -54,7 +63,9 @@ class CmsApiService
             'X-Signature' => $encodedSignature,
             'Accept' => 'application/json',
             'Accept-Language' => app()->getLocale(),
-        ])->timeout($this->timeout);
+        ])
+            ->connectTimeout(3)
+            ->timeout($this->timeout);
     }
 
     /**
@@ -204,6 +215,8 @@ class CmsApiService
      */
     public function invalidateCache(string $module = 'all'): array
     {
+        $this->warmedPoolFailures = [];
+
         $supportedModules = [
             'news',
             'articles',
@@ -333,6 +346,125 @@ class CmsApiService
      */
 
     /**
+     * Menghangatkan cache 5 modul Beranda secara paralel melalui Http::pool()
+     * agar cold-start tidak berjalan sekuensial maupun menembus batas eksekusi 30 detik.
+     */
+    public function warmHomeCache(): int
+    {
+        if (trim($this->baseUrl) === '') {
+            return 0;
+        }
+
+        $locale = app()->getLocale();
+        $emptyFilterHash = md5(serialize([]));
+
+        $targets = [
+            'articles' => [
+                'module' => 'articles',
+                'cache_key' => "cms_articles_{$locale}_{$emptyFilterHash}",
+                'url' => "{$this->baseUrl}/articles",
+            ],
+            'news' => [
+                'module' => 'news',
+                'cache_key' => "cms_news_{$locale}_{$emptyFilterHash}",
+                'url' => "{$this->baseUrl}/news",
+            ],
+            'promotions' => [
+                'module' => 'promotions',
+                'cache_key' => "cms_promotions_{$locale}_{$emptyFilterHash}",
+                'url' => "{$this->baseUrl}/promotions",
+            ],
+            'banner_promotions' => [
+                'module' => 'banner_promotions',
+                'cache_key' => "cms_banner_promotions_{$locale}",
+                'url' => "{$this->baseUrl}/banner-promotions",
+            ],
+            'facilities' => [
+                'module' => 'facilities',
+                'cache_key' => "cms_facilities_{$locale}_{$emptyFilterHash}",
+                'url' => "{$this->baseUrl}/facilities",
+            ],
+        ];
+
+        $missing = [];
+        foreach ($targets as $alias => $target) {
+            if ($this->getTaggedCache($target['module'], $target['cache_key']) === null) {
+                $missing[$alias] = $target;
+            }
+        }
+
+        if (count($missing) < 2) {
+            return 0;
+        }
+
+        $tStamp = strval(time());
+        $signature = base64_encode(hash_hmac('sha256', $tStamp.$this->consId, $this->secretKey, true));
+        $headers = [
+            'X-Cons-ID' => $this->consId,
+            'X-Timestamp' => $tStamp,
+            'X-Signature' => $signature,
+            'Accept' => 'application/json',
+            'Accept-Language' => $locale,
+        ];
+        $poolTimeout = min($this->timeout, 5);
+
+        try {
+            $responses = Http::pool(function (Pool $pool) use ($missing, $headers, $poolTimeout): void {
+                foreach ($missing as $alias => $target) {
+                    $pool->as($alias)
+                        ->withHeaders($headers)
+                        ->connectTimeout(3)
+                        ->timeout($poolTimeout)
+                        ->get($target['url']);
+                }
+            });
+        } catch (\Throwable $e) {
+            foreach ($missing as $target) {
+                $this->warmedPoolFailures["{$target['module']}:{$target['cache_key']}"] = true;
+            }
+
+            Log::warning('CMS API - Parallel warmHomeCache gagal; memakai fallback kosong untuk request ini.', [
+                'exception_type' => get_class($e),
+            ]);
+
+            return 0;
+        }
+
+        $warmed = 0;
+        foreach ($missing as $alias => $target) {
+            $response = $responses[$alias] ?? null;
+            if (! $response instanceof Response || ! $response->successful()) {
+                $this->warmedPoolFailures["{$target['module']}:{$target['cache_key']}"] = true;
+                Log::warning('CMS API - Modul Beranda gagal dihangatkan pada pool paralel.', [
+                    'module' => $target['module'],
+                    'status' => $response instanceof Response ? $response->status() : null,
+                    'exception_type' => $response instanceof \Throwable ? get_class($response) : null,
+                ]);
+
+                continue;
+            }
+
+            $data = $response->json('data', []);
+            if (is_array($data)) {
+                $this->putTaggedCache(
+                    $target['module'],
+                    $target['cache_key'],
+                    $data,
+                    $this->cacheTtl($target['module'])
+                );
+                $warmed++;
+            }
+        }
+
+        return $warmed;
+    }
+
+    protected function isWarmedPoolFailure(string $module, string $cacheKey): bool
+    {
+        return ($this->warmedPoolFailures["{$module}:{$cacheKey}"] ?? false) === true;
+    }
+
+    /**
      * Mengambil daftar berita (News).
      * Menerapkan Cache agar web frontend tidak membanjiri API CMS.
      */
@@ -342,6 +474,10 @@ class CmsApiService
         // Parameter filters dan locale disertakan pada cache key agar spesifik
         $cacheKey = "cms_news_{$locale}_".md5(serialize($filters));
         $ttl = $this->cacheTtl('news');
+
+        if ($this->isWarmedPoolFailure('news', $cacheKey)) {
+            return [];
+        }
 
         return $this->rememberTagged('news', $cacheKey, $ttl, function () use ($filters) {
             try {
@@ -404,6 +540,10 @@ class CmsApiService
         $locale = app()->getLocale();
         $cacheKey = "cms_articles_{$locale}_".md5(serialize($filters));
         $ttl = $this->cacheTtl('articles');
+
+        if ($this->isWarmedPoolFailure('articles', $cacheKey)) {
+            return [];
+        }
 
         return $this->rememberTagged('articles', $cacheKey, $ttl, function () use ($filters) {
             try {
@@ -487,6 +627,10 @@ class CmsApiService
         $cacheKey = "cms_promotions_{$locale}_".md5(serialize($filters));
         $ttl = $this->cacheTtl('promotions');
 
+        if ($this->isWarmedPoolFailure('promotions', $cacheKey)) {
+            return [];
+        }
+
         return $this->rememberTagged('promotions', $cacheKey, $ttl, function () use ($filters) {
             try {
                 $response = $this->apiRequest()->get("{$this->baseUrl}/promotions", $filters);
@@ -536,6 +680,10 @@ class CmsApiService
         $locale = app()->getLocale();
         $cacheKey = "cms_facilities_{$locale}_".md5(serialize($filters));
         $ttl = $this->cacheTtl('facilities');
+
+        if ($this->isWarmedPoolFailure('facilities', $cacheKey)) {
+            return [];
+        }
 
         return $this->rememberTagged('facilities', $cacheKey, $ttl, function () use ($filters) {
             try {
@@ -638,6 +786,10 @@ class CmsApiService
         $locale = app()->getLocale();
         $cacheKey = "cms_banner_promotions_{$locale}";
         $ttl = $this->cacheTtl('banner_promotions');
+
+        if ($this->isWarmedPoolFailure('banner_promotions', $cacheKey)) {
+            return [];
+        }
 
         return $this->rememberTagged('banner_promotions', $cacheKey, $ttl, function () {
             try {

@@ -1,6 +1,5 @@
 import { defineConfig, loadEnv } from 'vite';
 import laravel from 'laravel-vite-plugin';
-import tailwindcss from '@tailwindcss/vite';
 import os from 'os';
 
 function getLocalIp() {
@@ -18,28 +17,17 @@ function getLocalIp() {
 
 export default defineConfig(({ mode }) => {
     const env = loadEnv(mode, process.cwd(), '');
-    
-    let host = env.VITE_HOST;
-    if (!host) {
-        const localIp = getLocalIp();
-        if (localIp) {
-            host = localIp;
-        } else if (env.APP_URL) {
-            try {
-                host = new URL(env.APP_URL).hostname;
-            } catch {
-                host = 'localhost';
-            }
-        } else {
-            host = 'localhost';
-        }
-    }
+
+    const useLan = env.VITE_LAN === 'true' || Boolean(env.VITE_HOST);
+    const port = Number.parseInt(env.VITE_PORT || '5175', 10) || 5175;
+    const hmrHost = useLan
+        ? (env.VITE_HOST || getLocalIp() || '127.0.0.1')
+        : '127.0.0.1';
 
     return {
         plugins: [
             laravel({
                 input: [
-                    'resources/css/app.css',
                     'resources/css/style.css',
                     'resources/css/btn-accent.css',
                     'resources/css/navbar-dropdown.css',
@@ -82,13 +70,21 @@ export default defineConfig(({ mode }) => {
                 ],
                 refresh: true,
             }),
-            tailwindcss(),
         ],
+        optimizeDeps: {
+            include: [
+                'gsap',
+                'gsap/ScrollTrigger',
+            ],
+        },
         server: {
-            host: '0.0.0.0',
+            host: useLan ? '0.0.0.0' : '127.0.0.1',
+            port,
+            strictPort: true,
             cors: true,
             hmr: {
-                host: host,
+                host: hmrHost,
+                port,
             },
             watch: {
                 ignored: ['**/storage/framework/views/**'],

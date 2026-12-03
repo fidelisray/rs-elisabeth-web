@@ -22,7 +22,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             Localization::class,
             ResolveSiteTheme::class,
-            ResolveSiteTheme::class,
         ]);
 
         // Aktifkan rate limiter bawaan 'api' pada seluruh endpoint API (/api/*).

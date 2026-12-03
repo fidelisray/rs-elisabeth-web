@@ -75,19 +75,36 @@ function initAmbientSnow() {
         const resize = () => {
             const rect = canvas.getBoundingClientRect();
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            width = Math.max(Math.floor(rect.width), 0);
-            height = Math.max(Math.floor(rect.height), 0);
-            if (width === 0 || height === 0) {
-                return;
+            const nextWidth = Math.max(Math.floor(rect.width), 0);
+            const nextHeight = Math.max(Math.floor(rect.height), 0);
+            if (nextWidth === 0 || nextHeight === 0) {
+                return false;
             }
-            canvas.width = Math.floor(width * dpr);
-            canvas.height = Math.floor(height * dpr);
+
+            const nextPixelWidth = Math.floor(nextWidth * dpr);
+            const nextPixelHeight = Math.floor(nextHeight * dpr);
+            const sizeChanged =
+                nextWidth !== width ||
+                nextHeight !== height ||
+                canvas.width !== nextPixelWidth ||
+                canvas.height !== nextPixelHeight;
+
+            if (!sizeChanged) {
+                return false;
+            }
+
+            width = nextWidth;
+            height = nextHeight;
+            canvas.width = nextPixelWidth;
+            canvas.height = nextPixelHeight;
             if (ctx) {
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             }
             if (particles.length !== targetCount()) {
                 seedParticles();
             }
+
+            return true;
         };
 
         const clear = () => {
@@ -157,17 +174,27 @@ function initAmbientSnow() {
         resize();
         seedParticles();
 
+        let pendingResizeFrame = null;
+        const scheduleResize = () => {
+            if (pendingResizeFrame !== null) {
+                return;
+            }
+            pendingResizeFrame = window.requestAnimationFrame(() => {
+                pendingResizeFrame = null;
+                if (resize()) {
+                    syncRunningState();
+                }
+            });
+        };
+
         if ("ResizeObserver" in window) {
+            const resizeTarget = canvas.parentElement || canvas;
             const ro = new window.ResizeObserver(() => {
-                resize();
-                syncRunningState();
+                scheduleResize();
             });
-            ro.observe(canvas);
+            ro.observe(resizeTarget);
         } else {
-            window.addEventListener("resize", () => {
-                resize();
-                syncRunningState();
-            });
+            window.addEventListener("resize", scheduleResize);
         }
 
         if ("IntersectionObserver" in window) {
