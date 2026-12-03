@@ -121,11 +121,16 @@ RUN APP_KEY="${BUILD_APP_K}" composer dump-autoload --optimize \
     && APP_KEY="${BUILD_APP_K}" php artisan package:discover --ansi \
     && rm -f /usr/bin/composer
 
-# 12. Set permissions untuk folder-folder krusial Laravel
-RUN chown -R www-data:www-data /var/www/html \
-    && chmod -R 755 /var/www/html \
-    && chmod -R 775 /var/www/html/storage \
-    && chmod -R 775 /var/www/html/bootstrap/cache
+# 12. Set permissions hanya untuk folder yang perlu writable oleh www-data.
+#     Tidak memakai `chown -R /var/www/html` karena akan menyalin ulang seluruh
+#     vendor/ dan source ke layer baru (ratusan MB). Kode aplikasi cukup read-only.
+RUN mkdir -p /var/www/html/public_shared \
+        /var/www/html/storage/framework/cache/data \
+        /var/www/html/storage/framework/sessions \
+        /var/www/html/storage/framework/views \
+        /var/www/html/storage/logs \
+    && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/public_shared \
+    && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
 # 13. Salin entrypoint, pastikan line-ending LF (anti CRLF Windows), dan set executable
 COPY docker/entrypoint.sh /entrypoint.sh

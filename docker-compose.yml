@@ -8,7 +8,7 @@ services:
       dockerfile: Dockerfile
       target: fpm_app
     # image: fidelisray/rs-elisabeth-web:latest
-    image: 172.17.12.17:5051/fidelisray/rs-elisabeth-web/rs-elisabeth-web-app:latest
+    image: 172.17.12.17:5051/fidelisray/rs-elisabeth-web/rs-elisabeth-web-app:170149d
     container_name: rses_web_app
     restart: unless-stopped
     env_file:
