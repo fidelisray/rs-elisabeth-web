@@ -1184,7 +1184,8 @@ class CmsApiService
 
     /**
      * Mengambil konfigurasi tema UI aktif dari Headless CMS (GET /api/v1/cms/site-theme).
-     * Memakai cache bertag + invalidasi webhook serta fallback cache terakhir saat CMS gangguan.
+     * Memakai cache bertag dengan TTL adaptif berdasarkan jadwal transisi (meta.next_transition_at
+     * atau data.ends_at), invalidasi webhook instan, serta fallback cache terakhir saat CMS gangguan.
      *
      * @return ?array<string, mixed>
      */
@@ -1211,16 +1212,21 @@ class CmsApiService
 
             if ($response->successful()) {
                 $data = $response->json('data');
+                $meta = $response->json('meta');
+                $normalizedMeta = is_array($meta) ? $meta : [];
 
                 if (is_array($data) && $data !== []) {
-                    $this->putTaggedCache('site_themes', $cacheKey, $data, $ttl);
+                    $effectiveTtl = $this->resolveSiteThemeCacheTtl($ttl, $data, $normalizedMeta);
+                    $this->putTaggedCache('site_themes', $cacheKey, $data, $effectiveTtl);
                     Cache::put($fallbackKey, $data, now()->addDays(7));
 
                     return $data;
                 }
 
-                // CMS secara eksplisit mengembalikan data kosong/null: nonaktifkan tema.
-                $this->putTaggedCache('site_themes', $cacheKey, ['__empty' => true], $ttl);
+                // CMS secara eksplisit mengembalikan data kosong/null: nonaktifkan tema
+                // dan batasi TTL hingga meta.next_transition_at agar jadwal berikutnya tepat waktu.
+                $effectiveTtl = $this->resolveSiteThemeCacheTtl($ttl, null, $normalizedMeta);
+                $this->putTaggedCache('site_themes', $cacheKey, ['__empty' => true], $effectiveTtl);
                 Cache::forget($fallbackKey);
 
                 return null;
@@ -1244,6 +1250,77 @@ class CmsApiService
         $lastGood = Cache::get($fallbackKey);
 
         return is_array($lastGood) && $lastGood !== [] ? $lastGood : null;
+    }
+
+    /**
+     * Menghitung TTL cache efektif agar tidak melampaui waktu transisi jadwal berikutnya.
+     *
+     * @param  ?array<string, mixed>  $data
+     * @param  array<string, mixed>  $meta
+     */
+    protected function resolveSiteThemeCacheTtl(int $defaultTtl, ?array $data, array $meta): int
+    {
+        $baseTtl = max(5, $defaultTtl);
+        $timezone = (string) config('thematic_ui.timezone', 'Asia/Jakarta');
+        $now = Carbon::now($timezone);
+
+        $rawCandidates = [];
+        if (is_string($meta['next_transition_at'] ?? null) && trim($meta['next_transition_at']) !== '') {
+            $rawCandidates[] = $meta['next_transition_at'];
+        }
+        if (is_array($data) && is_string($data['ends_at'] ?? null) && trim($data['ends_at']) !== '') {
+            $rawCandidates[] = $data['ends_at'];
+        }
+
+        $earliestSeconds = null;
+        foreach ($rawCandidates as $rawTimestamp) {
+            try {
+                $candidate = Carbon::parse($rawTimestamp, $timezone)->setTimezone($timezone);
+                $diffSeconds = (int) $now->diffInSeconds($candidate, false);
+                if ($diffSeconds > 0 && ($earliestSeconds === null || $diffSeconds < $earliestSeconds)) {
+                    $earliestSeconds = $diffSeconds;
+                }
+            } catch (\Throwable) {
+                continue;
+            }
+        }
+
+        if ($earliestSeconds === null) {
+            return $baseTtl;
+        }
+
+        // Tambah grace 2 detik agar request tepat sesudah batas jadwal langsung menarik status baru.
+        return max(5, min($baseTtl, $earliestSeconds + 2));
+    }
+
+    /**
+     * Ringkasan diagnostik read-only untuk command CLI theme:status (tanpa kredensial/token).
+     *
+     * @return array{
+     *     base_url_configured: bool,
+     *     cache_driver: string,
+     *     cache_ttl_default: int,
+     *     cache_fresh_status: string,
+     *     cache_fallback_exists: bool
+     * }
+     */
+    public function getSiteThemeDiagnostics(): array
+    {
+        $cached = $this->getTaggedCache('site_themes', 'cms_site_theme_active');
+        $freshStatus = 'miss';
+        if (is_array($cached)) {
+            $freshStatus = ($cached['__empty'] ?? false) === true ? 'hit_empty' : 'hit_theme';
+        }
+
+        $fallback = Cache::get($this->siteThemeFallbackCacheKey());
+
+        return [
+            'base_url_configured' => trim($this->baseUrl) !== '',
+            'cache_driver' => (string) config('cache.default', 'database'),
+            'cache_ttl_default' => $this->cacheTtl('site_themes'),
+            'cache_fresh_status' => $freshStatus,
+            'cache_fallback_exists' => is_array($fallback) && $fallback !== [],
+        ];
     }
 
     protected function siteThemeFallbackCacheKey(): string

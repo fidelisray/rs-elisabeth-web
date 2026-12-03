@@ -15,6 +15,7 @@ use App\Services\SiteThemeService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\View;
+use Illuminate\View\View as BladeView;
 
 class ContentPreviewController extends Controller
 {
@@ -28,6 +29,18 @@ class ContentPreviewController extends Controller
         'facility_services',
         'room_facilities',
         'site_themes',
+    ];
+
+    /**
+     * @var array<string, string>
+     */
+    public const SITE_THEME_PREVIEW_PAGES = [
+        'home' => 'Beranda',
+        'dokter' => 'Cari Dokter',
+        'glosarium' => 'Kamus Medis',
+        'ruang-perawatan' => 'Ruang Perawatan',
+        'fasilitas' => 'Fasilitas & Layanan',
+        'informasi-pelanggan' => 'Info Pelanggan',
     ];
 
     public function __construct(
@@ -101,7 +114,7 @@ class ContentPreviewController extends Controller
                 'previewMeta' => $previewMeta,
                 'noindex' => true,
             ]),
-            'site_themes' => $this->renderSiteThemePreview($data, $previewMeta),
+            'site_themes' => $this->renderSiteThemePreview($request, $data, $previewMeta, (int) $rawId, $token, $locale),
         };
 
         return $this->withNoStoreHeaders($response);
@@ -111,20 +124,80 @@ class ContentPreviewController extends Controller
      * @param  array<string, mixed>  $data
      * @param  array<string, mixed>  $previewMeta
      */
-    private function renderSiteThemePreview(array $data, array $previewMeta): Response
-    {
+    private function renderSiteThemePreview(
+        Request $request,
+        array $data,
+        array $previewMeta,
+        int $id,
+        string $token,
+        string $locale
+    ): Response {
         $previewTheme = SiteThemeDto::fromCmsArray($data, isPreview: true);
         $this->siteThemeService->overrideForPreview($previewTheme);
         View::share('activeSiteTheme', $previewTheme);
 
-        return response()->view('home.index', array_merge(
-            $this->homeController->buildHomeViewData(),
+        $requestedPage = strtolower(trim((string) $request->query('page', 'home')));
+        $activePage = array_key_exists($requestedPage, self::SITE_THEME_PREVIEW_PAGES)
+            ? $requestedPage
+            : 'home';
+
+        $pageSwitcher = [];
+        foreach (self::SITE_THEME_PREVIEW_PAGES as $pageKey => $labelKey) {
+            $pageSwitcher[] = [
+                'key' => $pageKey,
+                'label' => __($labelKey),
+                'url' => route('content.preview', [
+                    'module' => 'site_themes',
+                    'id' => $id,
+                    'token' => $token,
+                    'lang' => $locale,
+                    'page' => $pageKey,
+                ]),
+                'active' => $pageKey === $activePage,
+            ];
+        }
+
+        $previewMeta['active_page'] = $activePage;
+        $previewMeta['page_switcher'] = $pageSwitcher;
+
+        [$viewName, $viewData] = $this->resolveSiteThemePreviewView($activePage);
+
+        return response()->view($viewName, array_merge(
+            $viewData,
             [
                 'activeSiteTheme' => $previewTheme,
                 'previewMeta' => $previewMeta,
                 'noindex' => true,
             ]
         ));
+    }
+
+    /**
+     * @return array{0: string, 1: array<string, mixed>}
+     */
+    private function resolveSiteThemePreviewView(string $page): array
+    {
+        if ($page === 'home') {
+            return ['home.index', $this->homeController->buildHomeViewData()];
+        }
+
+        if ($page === 'informasi-pelanggan') {
+            return ['customer-information.index', []];
+        }
+
+        $controllerView = match ($page) {
+            'dokter' => app(DokterController::class)->spesialisasi(),
+            'glosarium' => app(GlossaryController::class)->index(Request::create('/glosarium', 'GET')),
+            'ruang-perawatan' => app(RoomController::class)->index(),
+            'fasilitas' => app(FacilityController::class)->index(),
+            default => null,
+        };
+
+        if ($controllerView instanceof BladeView) {
+            return [$controllerView->name(), $controllerView->getData()];
+        }
+
+        return ['home.index', $this->homeController->buildHomeViewData()];
     }
 
     private function errorResponse(int $status, string $message): Response

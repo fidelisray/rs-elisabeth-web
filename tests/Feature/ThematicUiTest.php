@@ -304,4 +304,136 @@ class ThematicUiTest extends TestCase
             $this->app['env'] = $originalEnv;
         }
     }
+
+    public function test_site_theme_cache_ttl_caps_to_next_transition_at_for_exact_schedule_cutover(): void
+    {
+        $startTime = Carbon::parse('2026-12-01 23:59:30', 'Asia/Jakarta');
+        $transitionAt = Carbon::parse('2026-12-02 00:00:00', 'Asia/Jakarta');
+        Carbon::setTestNow($startTime);
+
+        $themeCalls = 0;
+
+        try {
+            config(['cms_api.cache_ttl.site_themes' => 300]);
+
+            Http::fake(function ($request) use (&$themeCalls, $transitionAt) {
+                if (str_contains($request->url(), '/site-theme')) {
+                    $themeCalls++;
+
+                    if ($themeCalls === 1) {
+                        return Http::response([
+                            'success' => true,
+                            'data' => null,
+                            'meta' => [
+                                'timezone' => 'Asia/Jakarta',
+                                'next_transition_at' => $transitionAt->toIso8601String(),
+                            ],
+                        ], 200);
+                    }
+
+                    return Http::response([
+                        'success' => true,
+                        'data' => $this->christmasCmsPayload([
+                            'starts_at' => $transitionAt->toIso8601String(),
+                            'ends_at' => $transitionAt->copy()->addDays(14)->toIso8601String(),
+                        ]),
+                        'meta' => [
+                            'timezone' => 'Asia/Jakarta',
+                            'next_transition_at' => $transitionAt->copy()->addDays(14)->toIso8601String(),
+                        ],
+                    ], 200);
+                }
+
+                return Http::response(['data' => []], 200);
+            });
+
+            // 30 detik sebelum jadwal: tema masih default dan cache dibatasi hingga ~32 detik.
+            $this->get('/')->assertOk()->assertSee('data-theme="default"', false);
+            $this->assertSame(1, $themeCalls);
+
+            // 15 detik kemudian (masih sebelum jadwal): tetap pakai cache tanpa panggilan CMS baru.
+            Carbon::setTestNow($startTime->copy()->addSeconds(15));
+            $this->get('/')->assertOk()->assertSee('data-theme="default"', false);
+            $this->assertSame(1, $themeCalls);
+
+            // 35 detik kemudian (tepat melewati jadwal + grace 2 detik, jauh sebelum TTL 300 detik): otomatis aktif!
+            Carbon::setTestNow($startTime->copy()->addSeconds(35));
+            $this->get('/')->assertOk()->assertSee('data-theme="christmas"', false);
+            $this->assertSame(2, $themeCalls);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_signed_preview_supports_multi_page_switcher_and_falls_back_safely_for_unknown_page(): void
+    {
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/preview/site_themes/9*' => Http::response([
+                'success' => true,
+                'data' => $this->christmasCmsPayload([
+                    'id' => 9,
+                    'is_active' => false,
+                ]),
+                'meta' => [
+                    'publication_state' => 'scheduled',
+                ],
+            ], 200),
+            'http://cms.local.test/api/v1/cms/*' => Http::response(['data' => []], 200),
+        ]);
+
+        $pages = [
+            'dokter' => 'doctor-page-canvas',
+            'glosarium' => 'defaultGlossaryContent',
+            'ruang-perawatan' => 'ruang-perawatan-canvas',
+            'fasilitas' => 'facilities-page-canvas',
+            'informasi-pelanggan' => 'id="customer-info"',
+        ];
+
+        foreach ($pages as $pageKey => $expectedMarker) {
+            $response = $this->get("/preview?module=site_themes&id=9&token=signed-demo-token&lang=id&page={$pageKey}");
+
+            $response->assertOk()
+                ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+                ->assertSee('data-theme="christmas"', false)
+                ->assertSee('Tinjau Halaman:')
+                ->assertSee('aria-current="page"', false)
+                ->assertSee($expectedMarker, false);
+
+            $this->assertStringContainsString('no-store', strtolower((string) $response->headers->get('Cache-Control')));
+        }
+
+        // Nilai page di luar allowlist harus fallback aman ke Beranda.
+        $fallback = $this->get('/preview?module=site_themes&id=9&token=signed-demo-token&lang=id&page=invalid_page');
+        $fallback->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex, nofollow')
+            ->assertSee('data-theme="christmas"', false)
+            ->assertSee('class="home-canvas"', false);
+    }
+
+    public function test_theme_status_artisan_command_reports_diagnostics_and_refreshes_cache(): void
+    {
+        $call = 0;
+
+        Http::fake(function ($request) use (&$call) {
+            if (str_contains($request->url(), '/site-theme')) {
+                $call++;
+
+                return $call === 1
+                    ? Http::response(['success' => true, 'data' => null], 200)
+                    : Http::response(['success' => true, 'data' => $this->christmasCmsPayload()], 200);
+            }
+
+            return Http::response(['data' => []], 200);
+        });
+
+        $this->artisan('theme:status')
+            ->assertSuccessful()
+            ->expectsOutputToContain('default')
+            ->expectsOutputToContain('cms_empty_or_unavailable');
+
+        $this->artisan('theme:status', ['--refresh' => true])
+            ->assertSuccessful()
+            ->expectsOutputToContain('christmas')
+            ->expectsOutputToContain('cms_active');
+    }
 }

@@ -20,6 +20,10 @@
 </head>
 <body>
 
+    @if (!empty($previewMeta['is_preview']))
+        @include('components.preview-banner', ['previewMeta' => $previewMeta])
+    @endif
+
     @include('components.navbar')
 
     <main class="doctor-page-canvas">
