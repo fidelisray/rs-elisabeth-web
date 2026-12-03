@@ -819,5 +819,18 @@
     "Nama hanya boleh berisi huruf, spasi, dan tanda baca nama umum (., '-).": "Nama hanya boleh berisi huruf, spasi, dan tanda baca nama umum (., '-).",
     "Nama pelapor minimal 2 karakter.": "Nama pelapor minimal 2 karakter.",
     "Nama pasien minimal 2 karakter.": "Nama pasien minimal 2 karakter.",
-    "Sejarah dan Komitmen Pelayanan Kami": "Sejarah dan Komitmen Pelayanan Kami"
+    "Sejarah dan Komitmen Pelayanan Kami": "Sejarah dan Komitmen Pelayanan Kami",
+    "Kode Status": "Kode Status",
+    "Butuh bantuan segera?": "Butuh bantuan segera?",
+    "Hubungi layanan informasi RS St. Elisabeth Semarang di (024) 8310076.": "Hubungi layanan informasi RS St. Elisabeth Semarang di (024) 8310076.",
+    "Halaman Tidak Ditemukan": "Halaman Tidak Ditemukan",
+    "Maaf, halaman yang Anda tuju tidak ditemukan atau tautan sudah dipindahkan. Silakan kembali ke Beranda atau telusuri jadwal dokter kami.": "Maaf, halaman yang Anda tuju tidak ditemukan atau tautan sudah dipindahkan. Silakan kembali ke Beranda atau telusuri jadwal dokter kami.",
+    "Sesi Halaman Kedaluwarsa": "Sesi Halaman Kedaluwarsa",
+    "Demi keamanan data Anda, sesi formulir telah kedaluwarsa karena terlalu lama tidak aktif. Silakan muat ulang halaman lalu kirim kembali.": "Demi keamanan data Anda, sesi formulir telah kedaluwarsa karena terlalu lama tidak aktif. Silakan muat ulang halaman lalu kirim kembali.",
+    "Terlalu Banyak Permintaan": "Terlalu Banyak Permintaan",
+    "Sistem menerima terlalu banyak permintaan dalam waktu singkat. Mohon tunggu sekitar satu menit sebelum mencoba kembali.": "Sistem menerima terlalu banyak permintaan dalam waktu singkat. Mohon tunggu sekitar satu menit sebelum mencoba kembali.",
+    "Terjadi Gangguan Sistem": "Terjadi Gangguan Sistem",
+    "Maaf, sedang terjadi kendala teknis di server kami. Tim IT RS St. Elisabeth Semarang siap menindaklanjuti; silakan coba kembali beberapa saat lagi.": "Maaf, sedang terjadi kendala teknis di server kami. Tim IT RS St. Elisabeth Semarang siap menindaklanjuti; silakan coba kembali beberapa saat lagi.",
+    "Layanan Sedang dalam Pemeliharaan": "Layanan Sedang dalam Pemeliharaan",
+    "Website RS St. Elisabeth Semarang sedang menjalani pemeliharaan singkat untuk peningkatan layanan. Mohon muat ulang halaman dalam beberapa menit.": "Website RS St. Elisabeth Semarang sedang menjalani pemeliharaan singkat untuk peningkatan layanan. Mohon muat ulang halaman dalam beberapa menit."
 }

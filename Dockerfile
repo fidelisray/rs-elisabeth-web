@@ -81,7 +81,12 @@ COPY --from=mlocati/php-extension-installer:latest /usr/bin/install-php-extensio
 RUN install-php-extensions pdo_sqlsrv redis \
     && rm -f /usr/local/bin/install-php-extensions \
     && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
-    && echo "session.upload_progress.enabled = 0" > "$PHP_INI_DIR/conf.d/security-hardening.ini"
+    && { \
+        echo "upload_max_filesize = 16M"; \
+        echo "post_max_size = 16M"; \
+        echo "memory_limit = 256M"; \
+        echo "session.upload_progress.enabled = 0"; \
+    } > "$PHP_INI_DIR/conf.d/security-hardening.ini"
 
 # 4. Install Composer dari official image (akan dihapus dari image runtime setelah autoload selesai)
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer

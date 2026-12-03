@@ -40,7 +40,6 @@ Route::prefix('dokter')->name('dokter.')->group(function () {
     });
     Route::get('/all-dokter', [DokterController::class, 'allDokter'])->name('allDokter');
     Route::post('/booking/dispatch', [DokterController::class, 'dispatchBooking'])->name('booking.dispatch')->middleware('throttle:60,1');
-    Route::get('/test-api', [DokterController::class, 'test_doctor_api'])->name('test_doctor_api');
     // Route::get('/{id}',   [DokterController::class, 'dokterByUnitId'])->name('dokterByUnitId')
     // ->where('id', '[A-Z]{2}-[0-9]{2}');
     // Route::get('/{id}',   [DokterController::class, 'detail'])->name('detail')
@@ -93,18 +92,26 @@ Route::prefix('formulir')->name('dynamic-forms.')->group(function () {
 
 // Halaman Kritik & Saran (Feedback Pelanggan)
 Route::get('/kritik-dan-saran', [FeedbackController::class, 'index'])->name('feedback.index');
-Route::post('/kritik-dan-saran', [FeedbackController::class, 'store'])->name('feedback.store');
+Route::post('/kritik-dan-saran', [FeedbackController::class, 'store'])
+    ->name('feedback.store')
+    ->middleware('throttle:15,1');
 Route::redirect('/feedback', '/kritik-dan-saran');
 
 // Halaman Kuesioner Kepuasan Pasien (Diakses khusus via QR Code / Barcode)
 Route::prefix('kuesioner')->name('questionnaire.')->group(function () {
     Route::get('/', [QuestionnaireController::class, 'index'])->name('index');
     Route::get('/igd', [QuestionnaireController::class, 'igd'])->name('igd');
-    Route::post('/igd', [QuestionnaireController::class, 'storeIgd'])->name('igd.store');
+    Route::post('/igd', [QuestionnaireController::class, 'storeIgd'])
+        ->name('igd.store')
+        ->middleware('throttle:15,1');
     Route::get('/rawat-jalan', [QuestionnaireController::class, 'rawatJalan'])->name('rawat-jalan');
-    Route::post('/rawat-jalan', [QuestionnaireController::class, 'storeRawatJalan'])->name('rawat-jalan.store');
+    Route::post('/rawat-jalan', [QuestionnaireController::class, 'storeRawatJalan'])
+        ->name('rawat-jalan.store')
+        ->middleware('throttle:15,1');
     Route::get('/rawat-inap', [QuestionnaireController::class, 'rawatInap'])->name('rawat-inap');
-    Route::post('/rawat-inap', [QuestionnaireController::class, 'storeRawatInap'])->name('rawat-inap.store');
+    Route::post('/rawat-inap', [QuestionnaireController::class, 'storeRawatInap'])
+        ->name('rawat-inap.store')
+        ->middleware('throttle:15,1');
 });
 Route::redirect('/kuisioner', '/kuesioner');
 Route::redirect('/kuisioner/igd', '/kuesioner/igd');

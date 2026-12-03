@@ -819,5 +819,18 @@
     "Nama hanya boleh berisi huruf, spasi, dan tanda baca nama umum (., '-).": "Name may only contain letters, spaces, and common name punctuation (., '-).",
     "Nama pelapor minimal 2 karakter.": "Reporter name must be at least 2 characters.",
     "Nama pasien minimal 2 karakter.": "Patient name must be at least 2 characters.",
-    "Sejarah dan Komitmen Pelayanan Kami": "Our History and Commitment to Care"
+    "Sejarah dan Komitmen Pelayanan Kami": "Our History and Commitment to Care",
+    "Kode Status": "Status Code",
+    "Butuh bantuan segera?": "Need immediate assistance?",
+    "Hubungi layanan informasi RS St. Elisabeth Semarang di (024) 8310076.": "Contact St. Elisabeth Hospital Semarang information desk at (024) 8310076.",
+    "Halaman Tidak Ditemukan": "Page Not Found",
+    "Maaf, halaman yang Anda tuju tidak ditemukan atau tautan sudah dipindahkan. Silakan kembali ke Beranda atau telusuri jadwal dokter kami.": "Sorry, the page you are looking for could not be found or has been moved. Please return to the Homepage or browse our doctor schedules.",
+    "Sesi Halaman Kedaluwarsa": "Page Session Expired",
+    "Demi keamanan data Anda, sesi formulir telah kedaluwarsa karena terlalu lama tidak aktif. Silakan muat ulang halaman lalu kirim kembali.": "For your data security, the form session expired due to inactivity. Please reload the page and submit again.",
+    "Terlalu Banyak Permintaan": "Too Many Requests",
+    "Sistem menerima terlalu banyak permintaan dalam waktu singkat. Mohon tunggu sekitar satu menit sebelum mencoba kembali.": "The system received too many requests in a short period. Please wait about a minute before trying again.",
+    "Terjadi Gangguan Sistem": "System Disruption Occurred",
+    "Maaf, sedang terjadi kendala teknis di server kami. Tim IT RS St. Elisabeth Semarang siap menindaklanjuti; silakan coba kembali beberapa saat lagi.": "Sorry, a technical issue occurred on our server. The IT team of St. Elisabeth Hospital Semarang is ready to follow up; please try again shortly.",
+    "Layanan Sedang dalam Pemeliharaan": "Service Under Maintenance",
+    "Website RS St. Elisabeth Semarang sedang menjalani pemeliharaan singkat untuk peningkatan layanan. Mohon muat ulang halaman dalam beberapa menit.": "The St. Elisabeth Hospital Semarang website is undergoing brief maintenance to improve our services. Please reload the page in a few minutes."
 }

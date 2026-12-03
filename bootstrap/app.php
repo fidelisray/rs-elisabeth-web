@@ -66,7 +66,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     'success' => false,
                     'status_code' => 500,
                     'message' => 'Internal server error.',
-                    'errors' => env('APP_DEBUG') ? $e->getMessage() : 'An unexpected error occurred.',
+                    'errors' => config('app.debug') ? $e->getMessage() : 'An unexpected error occurred.',
                 ], 500);
             }
         });
