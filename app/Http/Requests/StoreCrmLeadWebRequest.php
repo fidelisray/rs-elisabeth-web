@@ -36,6 +36,7 @@ class StoreCrmLeadWebRequest extends FormRequest
         $rawMessage = $this->input('message');
         $rawSourceType = $this->input('source_type', 'general');
         $rawSourceId = $this->input('source_id');
+        $rawLeadTopicId = $this->input('lead_topic_id');
         $rawUtmSource = $this->input('utm_source');
         $rawUtmCampaign = $this->input('utm_campaign');
 
@@ -58,6 +59,7 @@ class StoreCrmLeadWebRequest extends FormRequest
                 : $rawMessage,
             'source_type' => ($sourceType === '' || $sourceType === null) ? 'general' : $sourceType,
             'source_id' => ($rawSourceId !== null && $rawSourceId !== '') ? $rawSourceId : null,
+            'lead_topic_id' => ($rawLeadTopicId !== null && $rawLeadTopicId !== '') ? $rawLeadTopicId : null,
             'utm_source' => $rawUtmSource === null
                 ? null
                 : ($this->isScalarText($rawUtmSource) ? PublicFormInputGuard::normalizeUtm((string) $rawUtmSource) : $rawUtmSource),
@@ -117,6 +119,7 @@ class StoreCrmLeadWebRequest extends FormRequest
             ],
             'source_type' => ['required', 'string', 'in:promotion,facility_service,room_facility,general'],
             'source_id' => ['nullable', 'integer', 'min:1'],
+            'lead_topic_id' => ['nullable', 'integer', 'min:1'],
             'utm_source' => [
                 'nullable',
                 'string',

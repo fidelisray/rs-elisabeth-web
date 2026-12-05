@@ -711,8 +711,8 @@
                                                 </h4>
                                                 <div class="d-flex align-items-center gap-2">
                                                     <span class="faq-guide-badge">{{ __('Portal Web') }}</span>
-                                                    <a href="https://regonline.elisabeth.or.id" target="_blank" rel="noopener noreferrer" class="faq-guide-portal-link ms-2">
-                                                        <i class="fa-solid fa-arrow-up-right-from-square"></i> regonline.elisabeth.or.id
+                                                    <a href="https://regonline.rs-elisabeth.com" target="_blank" rel="noopener noreferrer" class="faq-guide-portal-link ms-2">
+                                                        <i class="fa-solid fa-arrow-up-right-from-square"></i> regonline.rs-elisabeth.com
                                                     </a>
                                                 </div>
                                             </div>

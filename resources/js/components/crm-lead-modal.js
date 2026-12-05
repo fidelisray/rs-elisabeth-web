@@ -20,6 +20,8 @@ function initCrmLeadModal() {
     const form = document.getElementById('crmLeadForm');
     const sourceTypeInput = document.getElementById('crmLeadSourceType');
     const sourceIdInput = document.getElementById('crmLeadSourceId');
+    const topicFieldWrapper = document.getElementById('crmLeadTopicFieldWrapper');
+    const topicSelect = document.getElementById('crmLeadTopicId');
     const utmSourceInput = document.getElementById('crmLeadUtmSource');
     const utmCampaignInput = document.getElementById('crmLeadUtmCampaign');
     const fullNameInput = document.getElementById('crmLeadFullName');
@@ -62,6 +64,10 @@ function initCrmLeadModal() {
     const urlParams = new URLSearchParams(window.location.search);
     const pageUtmSource = sanitizeUtmParam(urlParams.get('utm_source') || '', 100);
     const pageUtmCampaign = sanitizeUtmParam(urlParams.get('utm_campaign') || '', 150);
+
+    let returnModalEl = null;
+    let submittedSuccessfully = false;
+    let isSwitchingModal = false;
 
     function setFieldError(field, message) {
         const input = form.querySelector(`[name="${field}"]`);
@@ -193,7 +199,19 @@ function initCrmLeadModal() {
         if (fullNameInput) {
             fullNameInput.value = normalizePersonName(fullNameInput.value);
         }
-        if (phoneInput) {
+        if (topicSelect) {
+        topicSelect.addEventListener('change', () => {
+            setFieldError('lead_topic_id', '');
+            if (!contextTitleEl) return;
+            const selectedOption = topicSelect.options[topicSelect.selectedIndex];
+            const selectedLabel = selectedOption ? (selectedOption.textContent || '').trim() : '';
+            contextTitleEl.textContent = topicSelect.value !== '' && selectedLabel !== ''
+                ? selectedLabel
+                : defaultContext;
+        });
+    }
+
+    if (phoneInput) {
             phoneInput.value = normalizeIndonesianPhone(phoneInput.value);
         }
         if (emailInput) {
@@ -224,11 +242,54 @@ function initCrmLeadModal() {
         if (submitLabel) submitLabel.textContent = labelSubmit;
     }
 
+    function showLeadModal() {
+        isSwitchingModal = false;
+        if (window.bootstrap?.Modal) {
+            window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        }
+    }
+
+    function hideActiveModalThenShowLead(activeModal) {
+        if (!window.bootstrap?.Modal) {
+            return;
+        }
+
+        const activeInstance = window.bootstrap.Modal.getOrCreateInstance(activeModal);
+        isSwitchingModal = true;
+
+        const hideAndOpen = () => {
+            let opened = false;
+            const openTarget = () => {
+                if (opened) return;
+                opened = true;
+                showLeadModal();
+            };
+
+            activeModal.addEventListener('hidden.bs.modal', openTarget, { once: true });
+            activeInstance.hide();
+
+            window.setTimeout(() => {
+                if (!activeModal.classList.contains('show')) {
+                    openTarget();
+                }
+            }, 450);
+        };
+
+        if (activeInstance._isTransitioning) {
+            activeModal.addEventListener('shown.bs.modal', hideAndOpen, { once: true });
+        } else {
+            hideAndOpen();
+        }
+    }
+
     function openWithContext(trigger) {
+        if (isSwitchingModal) return;
+
         const sourceType = (trigger.getAttribute('data-lead-source-type') || 'general').trim() || 'general';
         const sourceId = (trigger.getAttribute('data-lead-source-id') || '').trim();
         const contextTitle = (trigger.getAttribute('data-lead-context-title') || '').trim();
 
+        submittedSuccessfully = false;
         resetToFormState();
         form.reset();
 
@@ -236,28 +297,44 @@ function initCrmLeadModal() {
         if (sourceIdInput) sourceIdInput.value = sourceType === 'general' ? '' : sourceId;
         if (utmSourceInput) utmSourceInput.value = pageUtmSource;
         if (utmCampaignInput) utmCampaignInput.value = pageUtmCampaign;
+
+        const hasDynamicTopics = Boolean(topicSelect && topicSelect.options.length > 1);
+        const showTopicSelector = sourceType === 'general' && hasDynamicTopics;
+        if (topicFieldWrapper) {
+            topicFieldWrapper.classList.toggle('d-none', !showTopicSelector);
+        }
+        if (topicSelect) {
+            topicSelect.value = '';
+            topicSelect.disabled = !showTopicSelector;
+        }
+
         if (contextTitleEl) contextTitleEl.textContent = contextTitle || defaultContext;
 
-        // Tutup promoModal dulu agar backdrop Bootstrap tidak bertumpuk.
         const parentModal = trigger.closest('.modal');
-        if (parentModal && parentModal.id !== 'crmLeadModal' && window.bootstrap?.Modal) {
-            const parentInstance = window.bootstrap.Modal.getInstance(parentModal);
-            if (parentInstance) {
-                parentModal.addEventListener(
-                    'hidden.bs.modal',
-                    () => {
-                        window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
-                    },
-                    { once: true }
-                );
-                parentInstance.hide();
-                return;
-            }
+        const otherVisibleModal = Array.from(document.querySelectorAll('.modal.show'))
+            .find((el) => el !== modalEl) || null;
+        const activeModal = (parentModal && parentModal !== modalEl) ? parentModal : otherVisibleModal;
+
+        returnModalEl = (parentModal && parentModal.id === 'promoModal') ? parentModal : null;
+
+        if (activeModal && window.bootstrap?.Modal) {
+            hideActiveModalThenShowLead(activeModal);
+            return;
         }
 
-        if (window.bootstrap?.Modal) {
-            window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
-        }
+        showLeadModal();
+    }
+
+    if (topicSelect) {
+        topicSelect.addEventListener('change', () => {
+            setFieldError('lead_topic_id', '');
+            if (!contextTitleEl) return;
+            const selectedOption = topicSelect.options[topicSelect.selectedIndex];
+            const selectedLabel = selectedOption ? (selectedOption.textContent || '').trim() : '';
+            contextTitleEl.textContent = topicSelect.value !== '' && selectedLabel !== ''
+                ? selectedLabel
+                : defaultContext;
+        });
     }
 
     if (phoneInput) {
@@ -335,14 +412,46 @@ function initCrmLeadModal() {
         });
     }
 
-    document.addEventListener('click', (event) => {
-        const trigger = event.target instanceof Element ? event.target.closest('[data-crm-lead-trigger]') : null;
-        if (!trigger) return;
-
-        event.preventDefault();
-        event.stopPropagation();
-        openWithContext(trigger);
+    modalEl.addEventListener('shown.bs.modal', () => {
+        if (fullNameInput && !form.classList.contains('d-none')) {
+            try {
+                fullNameInput.focus({ preventScroll: true });
+            } catch {
+                fullNameInput.focus();
+            }
+        }
     });
+
+    modalEl.addEventListener('hidden.bs.modal', () => {
+        const modalToRestore = !submittedSuccessfully ? returnModalEl : null;
+        returnModalEl = null;
+
+        if (modalToRestore && window.bootstrap?.Modal) {
+            window.bootstrap.Modal.getOrCreateInstance(modalToRestore).show();
+            return;
+        }
+
+        if (!document.querySelector('.modal.show')) {
+            document.querySelectorAll('.modal-backdrop').forEach((el) => el.remove());
+            document.body.classList.remove('modal-open');
+            document.body.style.removeProperty('overflow');
+            document.body.style.removeProperty('padding-right');
+        }
+    });
+
+    window.addEventListener(
+        'click',
+        (event) => {
+            const trigger = event.target instanceof Element ? event.target.closest('[data-crm-lead-trigger]') : null;
+            if (!trigger) return;
+
+            event.preventDefault();
+            event.stopPropagation();
+            event.stopImmediatePropagation();
+            openWithContext(trigger);
+        },
+        true
+    );
 
     form.addEventListener('input', (event) => {
         const target = event.target;
@@ -376,6 +485,9 @@ function initCrmLeadModal() {
             message: messageInput ? messageInput.value : '',
             source_type: sourceTypeInput ? sourceTypeInput.value : 'general',
             source_id: sourceIdInput && sourceIdInput.value !== '' ? Number(sourceIdInput.value) : null,
+            lead_topic_id: (sourceTypeInput && sourceTypeInput.value === 'general' && topicSelect && !topicSelect.disabled && topicSelect.value !== '')
+                ? Number(topicSelect.value)
+                : null,
             utm_source: utmSourceInput && utmSourceInput.value !== '' ? utmSourceInput.value : null,
             utm_campaign: utmCampaignInput && utmCampaignInput.value !== '' ? utmCampaignInput.value : null,
             hp_website: form.querySelector('[name="hp_website"]')?.value || '',
@@ -404,6 +516,8 @@ function initCrmLeadModal() {
             const body = await response.json().catch(() => ({}));
 
             if (response.ok && body.success === true) {
+                submittedSuccessfully = true;
+                returnModalEl = null;
                 form.classList.add('d-none');
                 if (successMessageEl) successMessageEl.textContent = body.message || '';
                 if (successCodeEl) successCodeEl.textContent = body.data?.lead_code || '';

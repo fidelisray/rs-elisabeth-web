@@ -29,7 +29,37 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     promoModal.addEventListener('show.bs.modal', (event) => {
-        populatePromoModal(event.relatedTarget);
+        const leadModal = document.getElementById('crmLeadModal');
+        if (leadModal && leadModal.classList.contains('show')) {
+            event.preventDefault();
+            return;
+        }
+
+        if (event.relatedTarget) {
+            populatePromoModal(event.relatedTarget);
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target) return;
+
+        const card = target.closest('[data-promo-card]');
+        if (!card) return;
+
+        if (target.closest('a, button, [data-crm-lead-trigger]')) {
+            return;
+        }
+
+        const leadModal = document.getElementById('crmLeadModal');
+        if (leadModal && leadModal.classList.contains('show')) {
+            return;
+        }
+
+        populatePromoModal(card);
+        if (window.bootstrap && typeof window.bootstrap.Modal === 'function') {
+            window.bootstrap.Modal.getOrCreateInstance(promoModal).show(card);
+        }
     });
 
     // Deep-link ?promo={slug} dari tombol Pratinjau Live CMS atau tautan berbagi

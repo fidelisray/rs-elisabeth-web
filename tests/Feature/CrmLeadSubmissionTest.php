@@ -237,15 +237,31 @@ class CrmLeadSubmissionTest extends TestCase
                     'description' => '<p>Deskripsi VIP.</p>',
                 ],
             ], 200),
+            'http://cms.local.test/api/v1/cms/lead-topics*' => Http::response([
+                'data' => [
+                    ['id' => 1, 'slug' => 'jadwal-dokter', 'name' => 'Pendaftaran & Jadwal Dokter', 'sort_order' => 1],
+                    ['id' => 2, 'slug' => 'bpjs-asuransi', 'name' => 'BPJS & Asuransi Rekanan', 'sort_order' => 2],
+                ],
+            ], 200),
         ]);
 
-        $this->get('/promotions')
+        $promoHtml = $this->get('/promotions')
             ->assertOk()
             ->assertSee('wa.me')
+            ->assertSee('data-promo-card', false)
             ->assertSee('data-crm-lead-trigger', false)
             ->assertSee('data-lead-source-type="promotion"', false)
             ->assertSee('data-promo-slug="paket-mcu-jantung"', false)
-            ->assertSee('id="crmLeadModal"', false);
+            ->assertSee('id="promoModalLeadBtn"', false)
+            ->assertSee('id="crmLeadModal"', false)
+            ->assertDontSee('data-bs-target="#promoModal"', false)
+            ->getContent();
+
+        $this->assertIsString($promoHtml);
+        $this->assertMatchesRegularExpression(
+            '/<button[^>]*onclick="event\.stopPropagation\(\)"[^>]*data-crm-lead-trigger/s',
+            $promoHtml
+        );
 
         $this->get('/fasilitas')
             ->assertOk()
@@ -301,6 +317,12 @@ class CrmLeadSubmissionTest extends TestCase
                     'slug' => 'vip-anggrek',
                     'tagline' => 'Kamar VIP',
                     'description' => '<p>Deskripsi VIP.</p>',
+                ],
+            ], 200),
+            'http://cms.local.test/api/v1/cms/lead-topics*' => Http::response([
+                'data' => [
+                    ['id' => 1, 'slug' => 'jadwal-dokter', 'name' => 'Pendaftaran & Jadwal Dokter', 'sort_order' => 1],
+                    ['id' => 2, 'slug' => 'bpjs-asuransi', 'name' => 'BPJS & Asuransi Rekanan', 'sort_order' => 2],
                 ],
             ], 200),
         ]);
@@ -424,5 +446,63 @@ class CrmLeadSubmissionTest extends TestCase
             'source_id' => 11,
         ])->assertCreated()
             ->assertJsonPath('data.lead_code', 'LD-20261205-PILOT1');
+    }
+
+    public function test_customer_information_page_renders_dynamic_lead_topics_and_forwards_lead_topic_id(): void
+    {
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/lead-topics*' => Http::response([
+                'data' => [
+                    ['id' => 5, 'slug' => 'pendaftaran-jadwal-dokter', 'name' => 'Pendaftaran & Jadwal Dokter', 'sort_order' => 1],
+                    ['id' => 6, 'slug' => 'bpjs-asuransi', 'name' => 'BPJS & Asuransi Rekanan', 'sort_order' => 2],
+                ],
+            ], 200),
+            'http://cms.local.test/api/v1/cms/leads' => Http::response([
+                'success' => true,
+                'status_code' => 201,
+                'data' => [
+                    'lead_code' => 'LD-20261205-TOP001',
+                    'submitted_at' => '2026-12-05T10:30:00+07:00',
+                ],
+            ], 201),
+        ]);
+
+        $this->get('/informasi-pelanggan')
+            ->assertOk()
+            ->assertSee('id="crmLeadTopicId"', false)
+            ->assertSee('Pendaftaran &amp; Jadwal Dokter', false)
+            ->assertSee('BPJS &amp; Asuransi Rekanan', false);
+
+        $this->postJson('/permintaan-informasi', [
+            'full_name' => 'Andi Wijaya',
+            'phone_number' => '081234567890',
+            'message' => 'Mohon info jadwal dokter jantung besok.',
+            'source_type' => 'general',
+            'lead_topic_id' => 5,
+        ])->assertCreated()
+            ->assertJsonPath('data.lead_code', 'LD-20261205-TOP001');
+
+        Http::assertSent(static function (Request $request): bool {
+            if ($request->url() !== 'http://cms.local.test/api/v1/cms/leads') {
+                return false;
+            }
+            $data = $request->data();
+
+            return ($data['source_type'] ?? null) === 'general'
+                && ($data['lead_topic_id'] ?? null) === 5
+                && ($data['source_id'] ?? null) === null;
+        });
+    }
+
+    public function test_customer_information_page_fails_safe_when_cms_lead_topics_endpoint_errors(): void
+    {
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/lead-topics*' => Http::response(['message' => 'Server Error'], 500),
+        ]);
+
+        $this->get('/informasi-pelanggan')
+            ->assertOk()
+            ->assertSee('id="crmLeadModal"', false)
+            ->assertSee('Permintaan Informasi Umum');
     }
 }

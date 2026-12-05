@@ -30,6 +30,9 @@ class CrmLeadController extends Controller
         $sourceId = ($sourceType === 'general' || ! isset($validated['source_id']))
             ? null
             : (int) $validated['source_id'];
+        $leadTopicId = ($sourceType === 'general' && isset($validated['lead_topic_id']))
+            ? (int) $validated['lead_topic_id']
+            : null;
 
         $payload = [
             'full_name' => (string) $validated['full_name'],
@@ -38,6 +41,7 @@ class CrmLeadController extends Controller
             'message' => (string) $validated['message'],
             'source_type' => $sourceType,
             'source_id' => $sourceId,
+            'lead_topic_id' => $leadTopicId,
             'utm_source' => $validated['utm_source'] ?? null,
             'utm_campaign' => $validated['utm_campaign'] ?? null,
             'locale' => in_array(app()->getLocale(), ['id', 'en'], true) ? app()->getLocale() : 'id',

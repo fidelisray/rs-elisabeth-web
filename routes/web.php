@@ -15,6 +15,8 @@ use App\Http\Controllers\OnlineLibraryController;
 use App\Http\Controllers\PromotionsController;
 use App\Http\Controllers\QuestionnaireController;
 use App\Http\Controllers\RoomController;
+use App\Services\CmsApiService;
+use App\Support\CrmLeadFeature;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 
@@ -64,8 +66,14 @@ Route::get('/tentang-kami', function () {
 })->name('tentang-kami.index');
 
 // Halaman Informasi Pelanggan
-Route::get('/informasi-pelanggan', function () {
-    return view('customer-information.index');
+Route::get('/informasi-pelanggan', function (CmsApiService $cmsApiService) {
+    $leadTopics = CrmLeadFeature::isSourceEnabled('general')
+        ? $cmsApiService->getLeadTopics()
+        : [];
+
+    return view('customer-information.index', [
+        'leadTopics' => $leadTopics,
+    ]);
 })->name('customer-information.index');
 
 // Pratinjau Konten Draf/Terjadwal dari CMS (Stateless Token HMAC-SHA256, non-cacheable)

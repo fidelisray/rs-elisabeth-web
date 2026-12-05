@@ -47,8 +47,8 @@
                             $waUrl = 'https://wa.me/' . config('services.whatsapp.number') . '?text=' . urlencode($waText);
                         @endphp
                         <div class="col-md-4 mb-4">
-                            <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden" 
-                                 data-bs-toggle="modal" data-bs-target="#promoModal"
+                            <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden"
+                                 data-promo-card
                                  data-promo-id="{{ $promo->id }}"
                                  data-promo-slug="{{ $promo->slug ?? '' }}"
                                  data-title="{{ $promoTitle }}"
@@ -61,13 +61,15 @@
                                     <h5 class="card-title fw-bold text-primary mb-3" style="text-transform: capitalize">{{ $promoTitle }}</h5>
                                     <p class="card-text text-muted flex-grow-1">{{ Str::limit($promo->excerpt ?? strip_tags($promoDesc), 120) }}</p>
                                     <div class="mt-4 d-grid gap-2">
-                                        <a href="{{ $waUrl }}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn btn-success w-100 rounded-pill fw-bold shadow-sm d-flex justify-content-center align-items-center">
+                                        <a href="{{ $waUrl }}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn btn-success w-100 rounded-pill fw-bold shadow-sm d-flex justify-content-center align-items-center" style="min-height: 44px;">
                                             <i class="fa-brands fa-whatsapp fs-5 me-2"></i> {{ __('Pesan Sekarang') }}
                                         </a>
                                         @if ($crmLeadEnabled)
                                             <button
                                                 type="button"
+                                                onclick="event.stopPropagation()"
                                                 class="btn btn-outline-primary w-100 rounded-pill fw-semibold d-flex justify-content-center align-items-center"
+                                                style="min-height: 44px;"
                                                 data-crm-lead-trigger
                                                 data-lead-source-type="promotion"
                                                 data-lead-source-id="{{ $promo->id }}"
@@ -113,7 +115,7 @@
                                     <div class="mt-auto border-top pt-4">
                                         <p class="text-muted fw-semibold mb-3">{{ __('Dapatkan penawaran ini sekarang!') }}</p>
                                         <div class="d-flex flex-wrap gap-2">
-                                            <a id="promoModalWaBtn" href="https://wa.me/{{ config('services.whatsapp.number') }}" target="_blank" rel="noopener" class="btn btn-success px-4 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center flex-grow-1 justify-content-center">
+                                            <a id="promoModalWaBtn" href="https://wa.me/{{ config('services.whatsapp.number') }}" target="_blank" rel="noopener" class="btn btn-success px-4 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center flex-grow-1 justify-content-center" style="min-height: 44px;">
                                                 <i class="fa-brands fa-whatsapp fs-5 me-2"></i> {{ __('Hubungi Kami') }}
                                             </a>
                                             @if ($crmLeadEnabled)
@@ -121,6 +123,7 @@
                                                     type="button"
                                                     id="promoModalLeadBtn"
                                                     class="btn btn-outline-primary px-4 py-2 rounded-pill fw-semibold d-flex align-items-center flex-grow-1 justify-content-center"
+                                                    style="min-height: 44px;"
                                                     data-crm-lead-trigger
                                                     data-lead-source-type="promotion"
                                                     data-lead-source-id=""
@@ -129,7 +132,7 @@
                                                     <i class="fa-regular fa-envelope me-2" aria-hidden="true"></i> {{ __('Minta Info') }}
                                                 </button>
                                             @endif
-                                            <button type="button" class="btn btn-light px-4 py-2 rounded-pill fw-semibold flex-grow-0" data-bs-dismiss="modal">{{ __('Tutup') }}</button>
+                                            <button type="button" class="btn btn-light px-4 py-2 rounded-pill fw-semibold flex-grow-0" style="min-height: 44px;" data-bs-dismiss="modal">{{ __('Tutup') }}</button>
                                         </div>
                                     </div>
                                 </div>

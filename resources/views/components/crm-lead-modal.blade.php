@@ -64,6 +64,30 @@
                     </div>
 
                     <div class="row g-3">
+                        <div class="col-12 d-none" id="crmLeadTopicFieldWrapper">
+                            <label for="crmLeadTopicId" class="form-label fw-semibold small" style="color: #0f2744;">
+                                {{ __('Topik Pertanyaan') }} <span class="text-muted fw-normal">({{ __('Opsional') }})</span>
+                            </label>
+                            <select
+                                class="form-select rounded-3"
+                                style="min-height: 44px;"
+                                id="crmLeadTopicId"
+                                name="lead_topic_id"
+                                aria-describedby="crmLeadTopicHint crmLeadTopicError"
+                            >
+                                <option value="">{{ __('Permintaan Informasi Umum') }}</option>
+                                @foreach (($leadTopics ?? []) as $topic)
+                                    @if (isset($topic['id'], $topic['name']) && trim((string) $topic['name']) !== '')
+                                        <option value="{{ (int) $topic['id'] }}">{{ $topic['name'] }}</option>
+                                    @endif
+                                @endforeach
+                            </select>
+                            <div id="crmLeadTopicHint" class="form-text small text-muted">
+                                {{ __('Pilih topik agar permintaan Anda langsung diteruskan ke tim terkait, atau biarkan Umum.') }}
+                            </div>
+                            <div id="crmLeadTopicError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="lead_topic_id" role="alert"></div>
+                        </div>
+
                         <div class="col-md-6">
                             <label for="crmLeadFullName" class="form-label fw-semibold small" style="color: #0f2744;">
                                 {{ __('Nama Lengkap') }} <span class="text-danger">*</span>
@@ -100,9 +124,6 @@
                                 aria-describedby="crmLeadPhoneHint crmLeadPhoneError"
                                 placeholder="{{ __('Contoh: 081234567890') }}"
                             >
-                            <div id="crmLeadPhoneHint" class="form-text small mt-1" style="color: #475569;">
-                                {{ __('Gunakan nomor aktif berawalan 08 atau +628 (10-13 digit).') }}
-                            </div>
                             <div id="crmLeadPhoneError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="phone_number" role="alert"></div>
                         </div>
 

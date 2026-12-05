@@ -228,6 +228,7 @@ class CmsApiService
             'online_libraries',
             'dynamic_forms',
             'site_themes',
+            'lead_topics',
         ];
 
         if ($module !== 'all' && ! in_array($module, $supportedModules, true)) {
@@ -1276,6 +1277,64 @@ class CmsApiService
                 'message' => __('Layanan pratinjau belum tersedia saat ini. Silakan coba beberapa saat lagi.'),
             ];
         }
+    }
+
+    /**
+     * Mengambil daftar topik aktif untuk jalur permintaan informasi umum (GET /api/v1/cms/lead-topics).
+     * Fail-safe mengembalikan array kosong saat CMS gangguan atau belum memiliki topik aktif.
+     *
+     * @return list<array{id: int, slug: string, name: string, sort_order: int}>
+     */
+    public function getLeadTopics(?string $localeOverride = null): array
+    {
+        $locale = in_array($localeOverride, ['id', 'en'], true) ? $localeOverride : app()->getLocale();
+        $cacheKey = "cms_lead_topics_{$locale}";
+        $ttl = $this->cacheTtl('lead_topics');
+
+        return $this->rememberTagged('lead_topics', $cacheKey, $ttl, function () use ($locale): array {
+            try {
+                $response = $this->apiRequest()
+                    ->withHeaders(['Accept-Language' => $locale])
+                    ->get("{$this->baseUrl}/lead-topics");
+
+                if (! $response->successful()) {
+                    return [];
+                }
+
+                $items = $response->json('data', []);
+                if (! is_array($items)) {
+                    return [];
+                }
+
+                $normalized = [];
+                foreach ($items as $item) {
+                    if (! is_array($item)) {
+                        continue;
+                    }
+
+                    $id = isset($item['id']) ? (int) $item['id'] : 0;
+                    $name = isset($item['name']) ? trim((string) $item['name']) : '';
+                    if ($id < 1 || $name === '') {
+                        continue;
+                    }
+
+                    $normalized[] = [
+                        'id' => $id,
+                        'slug' => isset($item['slug']) ? (string) $item['slug'] : '',
+                        'name' => $name,
+                        'sort_order' => isset($item['sort_order']) ? (int) $item['sort_order'] : 0,
+                    ];
+                }
+
+                return $normalized;
+            } catch (\Exception $e) {
+                Log::warning('CMS API - Error saat fetch CRM Lead Topics', [
+                    'exception_type' => get_class($e),
+                ]);
+
+                return [];
+            }
+        });
     }
 
     /**

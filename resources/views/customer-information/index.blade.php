@@ -179,7 +179,7 @@
     </main>
 
     @if ($crmLeadEnabled)
-        @include('components.crm-lead-modal')
+        @include('components.crm-lead-modal', ['leadTopics' => $leadTopics ?? []])
     @endif
     @include('components.footer')
 
