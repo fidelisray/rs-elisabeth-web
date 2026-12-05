@@ -93,6 +93,7 @@
                                     <p class="text-muted small mb-4">{{ __('Hubungi kami untuk menanyakan ketersediaan kamar :name atau informasi lebih lanjut.', ['name' => $room->name]) }}</p>
                                     
                                     @php
+                                        $crmLeadEnabled = \App\Support\CrmLeadFeature::isSourceEnabled('room_facility');
                                         $waText = $room->whatsapp_text ?? __('Halo, saya ingin menanyakan ketersediaan ruang perawatan :name', ['name' => $room->name]);
                                     @endphp
                                     
@@ -100,20 +101,22 @@
                                         <i class="fa-brands fa-whatsapp fs-4"></i> {{ __('Tanya via WhatsApp') }}
                                     </a>
                                     
-                                    <a href="https://regonline.rs-elisabeth.com" target="_blank" rel="noopener" class="btn btn-outline-primary w-100 rounded-pill py-3 fw-bold mb-3 d-flex justify-content-center align-items-center gap-2">
+                                    <a href="https://regonline.rs-elisabeth.com" target="_blank" rel="noopener" class="btn btn-outline-primary w-100 rounded-pill py-3 fw-bold {{ $crmLeadEnabled ? 'mb-3' : '' }} d-flex justify-content-center align-items-center gap-2">
                                         <i class="fa-regular fa-calendar-check fs-5"></i> {{ __('Daftar Online') }}
                                     </a>
 
-                                    <button
-                                        type="button"
-                                        class="btn btn-primary w-100 rounded-pill py-3 fw-bold d-flex justify-content-center align-items-center gap-2"
-                                        data-crm-lead-trigger
-                                        data-lead-source-type="room_facility"
-                                        data-lead-source-id="{{ $room->id }}"
-                                        data-lead-context-title="{{ $room->name }}"
-                                    >
-                                        <i class="fa-regular fa-envelope fs-5" aria-hidden="true"></i> {{ __('Minta Dihubungi / Info Kamar') }}
-                                    </button>
+                                    @if ($crmLeadEnabled)
+                                        <button
+                                            type="button"
+                                            class="btn btn-primary w-100 rounded-pill py-3 fw-bold d-flex justify-content-center align-items-center gap-2"
+                                            data-crm-lead-trigger
+                                            data-lead-source-type="room_facility"
+                                            data-lead-source-id="{{ $room->id }}"
+                                            data-lead-context-title="{{ $room->name }}"
+                                        >
+                                            <i class="fa-regular fa-envelope fs-5" aria-hidden="true"></i> {{ __('Minta Dihubungi / Info Kamar') }}
+                                        </button>
+                                    @endif
                                 </div>
                             </div>
 
@@ -175,7 +178,9 @@
 
     </main>
 
-    @include('components.crm-lead-modal')
+    @if ($crmLeadEnabled)
+        @include('components.crm-lead-modal')
+    @endif
 
     {{-- ===== FOOTER ===== --}}
     @include('components.footer')
@@ -183,12 +188,17 @@
     @include('components.floating-buttons')
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <script src="https://kit.fontawesome.com/726e331ad1.js" crossorigin="anonymous"></script>
-    @vite([
-        'resources/js/navbar/navbar.js',
-        'resources/js/navbar/navbar-dropdown.js',
-        'resources/js/ruang-perawatan/ruang-perawatan.js',
-        'resources/js/components/crm-lead-modal.js'
-    ])
+    @php
+        $pageScripts = [
+            'resources/js/navbar/navbar.js',
+            'resources/js/navbar/navbar-dropdown.js',
+            'resources/js/ruang-perawatan/ruang-perawatan.js',
+        ];
+        if ($crmLeadEnabled) {
+            $pageScripts[] = 'resources/js/components/crm-lead-modal.js';
+        }
+    @endphp
+    @vite($pageScripts)
     @include('components.json-ld')
     </body>
 </html>

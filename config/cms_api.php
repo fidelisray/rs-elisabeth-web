@@ -66,6 +66,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | CRM Lead Capture Feature Flag (Global & Per-Source)
+    |--------------------------------------------------------------------------
+    | Mengendalikan penayangan tombol "Minta Info" dan endpoint /permintaan-informasi
+    | secara global maupun per halaman sumber tanpa perlu ubah kode.
+    */
+    'crm_leads' => [
+        'enabled' => filter_var(env('CRM_LEADS_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+        'sources' => array_values(array_filter(array_map(
+            static fn (string $source): string => strtolower(trim($source)),
+            explode(',', (string) env('CRM_LEADS_SOURCES', 'promotion,facility_service,room_facility,general'))
+        ))),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | CMS Webhook Cache Invalidation Configuration
     |--------------------------------------------------------------------------
     | Konfigurasi keamanan untuk endpoint internal webhook cache invalidation.

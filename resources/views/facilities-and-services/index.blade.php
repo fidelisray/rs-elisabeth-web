@@ -40,6 +40,7 @@
         ])
 
         @php
+            $crmLeadEnabled = \App\Support\CrmLeadFeature::isSourceEnabled('facility_service');
             $categories = collect($facilities)
                 ->pluck('category')
                 ->filter(fn($cat) => is_string($cat) && trim($cat) !== '')
@@ -216,6 +217,7 @@
                                         </a>
                                         @endif
 
+                                        @if ($crmLeadEnabled)
                                         <button
                                             type="button"
                                             class="btn-outline-facility"
@@ -227,6 +229,7 @@
                                             <i class="fa-regular fa-envelope" aria-hidden="true"></i>
                                             <span>{{ __('Tanya Informasi Layanan') }}</span>
                                         </button>
+                                        @endif
                                     </div>
                                 </div>
                             </article>
@@ -278,7 +281,9 @@
 
     </main>
 
-    @include('components.crm-lead-modal')
+    @if ($crmLeadEnabled)
+        @include('components.crm-lead-modal')
+    @endif
 
     {{-- ===== FOOTER ===== --}}
     @include('components.footer')
@@ -286,12 +291,17 @@
     @include('components.floating-buttons')
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <script src="https://kit.fontawesome.com/726e331ad1.js" crossorigin="anonymous"></script>
-    @vite([
-        'resources/js/navbar/navbar.js',
-        'resources/js/navbar/navbar-dropdown.js',
-        'resources/js/facilities-and-services/facilities.js',
-        'resources/js/components/crm-lead-modal.js'
-    ])
+    @php
+        $pageScripts = [
+            'resources/js/navbar/navbar.js',
+            'resources/js/navbar/navbar-dropdown.js',
+            'resources/js/facilities-and-services/facilities.js',
+        ];
+        if ($crmLeadEnabled) {
+            $pageScripts[] = 'resources/js/components/crm-lead-modal.js';
+        }
+    @endphp
+    @vite($pageScripts)
     @include('components.json-ld')
     </body>
 </html>

@@ -21,6 +21,8 @@ class CrmLeadSubmissionTest extends TestCase
             'cms_api.base_url' => 'http://cms.local.test/api/v1/cms',
             'cms_api.cons_id' => 'WEB-TEST',
             'cms_api.secret_key' => 'SECRET-TEST-KEY',
+            'cms_api.crm_leads.enabled' => true,
+            'cms_api.crm_leads.sources' => ['promotion', 'facility_service', 'room_facility', 'general'],
         ]);
 
         Cache::flush();
@@ -264,5 +266,163 @@ class CrmLeadSubmissionTest extends TestCase
             ->assertSee('data-crm-lead-trigger', false)
             ->assertSee('data-lead-source-type="general"', false)
             ->assertSee('id="crmLeadModal"', false);
+    }
+
+    public function test_global_feature_flag_disables_all_triggers_modals_and_submission_endpoint(): void
+    {
+        config(['cms_api.crm_leads.enabled' => false]);
+
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/promotions*' => Http::response([
+                'data' => [[
+                    'id' => 11,
+                    'title' => 'Paket MCU Jantung',
+                    'slug' => 'paket-mcu-jantung',
+                    'excerpt' => 'Ringkasan promo MCU.',
+                    'description' => '<p>Detail MCU.</p>',
+                    'is_active' => true,
+                ]],
+            ], 200),
+            'http://cms.local.test/api/v1/cms/facilities*' => Http::response([
+                'data' => [[
+                    'id' => 22,
+                    'name' => 'IGD 24 Jam',
+                    'slug' => 'igd-24-jam',
+                    'category' => 'Layanan Darurat',
+                    'description' => '<p>Siaga 24 jam.</p>',
+                    'wa_action_url' => 'https://wa.me/6281234567890',
+                    'has_appointment_cta' => true,
+                ]],
+            ], 200),
+            'http://cms.local.test/api/v1/cms/room-facilities/vip-anggrek*' => Http::response([
+                'data' => [
+                    'id' => 33,
+                    'name' => 'VIP Anggrek',
+                    'slug' => 'vip-anggrek',
+                    'tagline' => 'Kamar VIP',
+                    'description' => '<p>Deskripsi VIP.</p>',
+                ],
+            ], 200),
+        ]);
+
+        foreach (['/promotions', '/fasilitas', '/ruang-perawatan/vip-anggrek', '/informasi-pelanggan'] as $path) {
+            $this->get($path)
+                ->assertOk()
+                ->assertSee('wa.me')
+                ->assertDontSee('data-crm-lead-trigger', false)
+                ->assertDontSee('id="crmLeadModal"', false);
+        }
+
+        $this->postJson('/permintaan-informasi', [
+            'full_name' => 'Budi Santoso',
+            'phone_number' => '081234567890',
+            'message' => 'Mohon info paket MCU.',
+            'source_type' => 'promotion',
+            'source_id' => 11,
+        ])->assertStatus(503)
+            ->assertJsonPath('success', false);
+
+        Http::assertNotSent(static fn (Request $request): bool => $request->url() === 'http://cms.local.test/api/v1/cms/leads');
+    }
+
+    public function test_per_source_feature_flag_enables_selected_pilot_pages_and_blocks_disabled_sources(): void
+    {
+        config([
+            'cms_api.crm_leads.enabled' => true,
+            'cms_api.crm_leads.sources' => ['promotion', 'room_facility'],
+        ]);
+
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/promotions*' => Http::response([
+                'data' => [[
+                    'id' => 11,
+                    'title' => 'Paket MCU Jantung',
+                    'slug' => 'paket-mcu-jantung',
+                    'excerpt' => 'Ringkasan promo MCU.',
+                    'description' => '<p>Detail MCU.</p>',
+                    'is_active' => true,
+                ]],
+            ], 200),
+            'http://cms.local.test/api/v1/cms/facilities*' => Http::response([
+                'data' => [[
+                    'id' => 22,
+                    'name' => 'IGD 24 Jam',
+                    'slug' => 'igd-24-jam',
+                    'category' => 'Layanan Darurat',
+                    'description' => '<p>Siaga 24 jam.</p>',
+                    'wa_action_url' => 'https://wa.me/6281234567890',
+                    'has_appointment_cta' => true,
+                ]],
+            ], 200),
+            'http://cms.local.test/api/v1/cms/room-facilities/vip-anggrek*' => Http::response([
+                'data' => [
+                    'id' => 33,
+                    'name' => 'VIP Anggrek',
+                    'slug' => 'vip-anggrek',
+                    'tagline' => 'Kamar VIP',
+                    'description' => '<p>Deskripsi VIP.</p>',
+                ],
+            ], 200),
+            'http://cms.local.test/api/v1/cms/leads' => Http::response([
+                'success' => true,
+                'status_code' => 201,
+                'message' => 'Permintaan informasi berhasil diterima.',
+                'data' => [
+                    'lead_code' => 'LD-20261205-PILOT1',
+                    'status' => 'new',
+                    'submitted_at' => '2026-12-05T09:00:00+07:00',
+                ],
+            ], 201),
+        ]);
+
+        $this->get('/promotions')
+            ->assertOk()
+            ->assertSee('data-crm-lead-trigger', false)
+            ->assertSee('id="crmLeadModal"', false);
+
+        $this->get('/ruang-perawatan/vip-anggrek')
+            ->assertOk()
+            ->assertSee('data-crm-lead-trigger', false)
+            ->assertSee('id="crmLeadModal"', false);
+
+        $this->get('/fasilitas')
+            ->assertOk()
+            ->assertSee('wa.me')
+            ->assertDontSee('data-crm-lead-trigger', false)
+            ->assertDontSee('id="crmLeadModal"', false);
+
+        $this->get('/informasi-pelanggan')
+            ->assertOk()
+            ->assertSee('wa.me')
+            ->assertDontSee('data-crm-lead-trigger', false)
+            ->assertDontSee('id="crmLeadModal"', false);
+
+        $this->postJson('/permintaan-informasi', [
+            'full_name' => 'Siti Aminah',
+            'phone_number' => '081234567890',
+            'message' => 'Mohon info fasilitas IGD.',
+            'source_type' => 'facility_service',
+            'source_id' => 22,
+        ])->assertStatus(503)
+            ->assertJsonPath('success', false);
+
+        $this->postJson('/permintaan-informasi', [
+            'full_name' => 'Siti Aminah',
+            'phone_number' => '081234567890',
+            'message' => 'Mohon info umum jam besuk.',
+            'source_type' => 'general',
+        ])->assertStatus(503)
+            ->assertJsonPath('success', false);
+
+        Http::assertNotSent(static fn (Request $request): bool => $request->url() === 'http://cms.local.test/api/v1/cms/leads');
+
+        $this->postJson('/permintaan-informasi', [
+            'full_name' => 'Siti Aminah',
+            'phone_number' => '081234567890',
+            'message' => 'Mohon info promo MCU jantung.',
+            'source_type' => 'promotion',
+            'source_id' => 11,
+        ])->assertCreated()
+            ->assertJsonPath('data.lead_code', 'LD-20261205-PILOT1');
     }
 }

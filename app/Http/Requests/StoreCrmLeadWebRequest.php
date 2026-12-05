@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Support\CrmLeadFeature;
 use App\Support\PublicFormInputGuard;
 use Closure;
 use Illuminate\Contracts\Validation\Validator;
@@ -15,7 +16,16 @@ class StoreCrmLeadWebRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true;
+        return CrmLeadFeature::isEnabled();
+    }
+
+    protected function failedAuthorization(): void
+    {
+        throw new HttpResponseException(response()->json([
+            'success' => false,
+            'message' => __('Layanan permintaan informasi sedang tidak tersedia saat ini. Silakan hubungi kami melalui WhatsApp.'),
+            'errors' => [],
+        ], JsonResponse::HTTP_SERVICE_UNAVAILABLE));
     }
 
     protected function prepareForValidation(): void

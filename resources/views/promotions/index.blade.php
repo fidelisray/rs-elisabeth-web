@@ -33,6 +33,9 @@
         ])
 
         <section id="promotions-list" style="background: radial-gradient(circle 360px at 12% 20%, rgba(0, 143, 215, 0.08), rgba(0, 143, 215, 0) 70%), linear-gradient(180deg, #ffffff 0%, #ecf4fb 100%);">
+            @php
+                $crmLeadEnabled = \App\Support\CrmLeadFeature::isSourceEnabled('promotion');
+            @endphp
             <div class="container py-5">
                 <div class="row cards">
                     @forelse ($promotions as $promo)
@@ -61,16 +64,18 @@
                                         <a href="{{ $waUrl }}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn btn-success w-100 rounded-pill fw-bold shadow-sm d-flex justify-content-center align-items-center">
                                             <i class="fa-brands fa-whatsapp fs-5 me-2"></i> {{ __('Pesan Sekarang') }}
                                         </a>
-                                        <button
-                                            type="button"
-                                            class="btn btn-outline-primary w-100 rounded-pill fw-semibold d-flex justify-content-center align-items-center"
-                                            data-crm-lead-trigger
-                                            data-lead-source-type="promotion"
-                                            data-lead-source-id="{{ $promo->id }}"
-                                            data-lead-context-title="{{ $promoTitle }}"
-                                        >
-                                            <i class="fa-regular fa-envelope me-2" aria-hidden="true"></i> {{ __('Minta Info') }}
-                                        </button>
+                                        @if ($crmLeadEnabled)
+                                            <button
+                                                type="button"
+                                                class="btn btn-outline-primary w-100 rounded-pill fw-semibold d-flex justify-content-center align-items-center"
+                                                data-crm-lead-trigger
+                                                data-lead-source-type="promotion"
+                                                data-lead-source-id="{{ $promo->id }}"
+                                                data-lead-context-title="{{ $promoTitle }}"
+                                            >
+                                                <i class="fa-regular fa-envelope me-2" aria-hidden="true"></i> {{ __('Minta Info') }}
+                                            </button>
+                                        @endif
                                     </div>
                                 </div>
                             </div>
@@ -111,17 +116,19 @@
                                             <a id="promoModalWaBtn" href="https://wa.me/{{ config('services.whatsapp.number') }}" target="_blank" rel="noopener" class="btn btn-success px-4 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center flex-grow-1 justify-content-center">
                                                 <i class="fa-brands fa-whatsapp fs-5 me-2"></i> {{ __('Hubungi Kami') }}
                                             </a>
-                                            <button
-                                                type="button"
-                                                id="promoModalLeadBtn"
-                                                class="btn btn-outline-primary px-4 py-2 rounded-pill fw-semibold d-flex align-items-center flex-grow-1 justify-content-center"
-                                                data-crm-lead-trigger
-                                                data-lead-source-type="promotion"
-                                                data-lead-source-id=""
-                                                data-lead-context-title=""
-                                            >
-                                                <i class="fa-regular fa-envelope me-2" aria-hidden="true"></i> {{ __('Minta Info') }}
-                                            </button>
+                                            @if ($crmLeadEnabled)
+                                                <button
+                                                    type="button"
+                                                    id="promoModalLeadBtn"
+                                                    class="btn btn-outline-primary px-4 py-2 rounded-pill fw-semibold d-flex align-items-center flex-grow-1 justify-content-center"
+                                                    data-crm-lead-trigger
+                                                    data-lead-source-type="promotion"
+                                                    data-lead-source-id=""
+                                                    data-lead-context-title=""
+                                                >
+                                                    <i class="fa-regular fa-envelope me-2" aria-hidden="true"></i> {{ __('Minta Info') }}
+                                                </button>
+                                            @endif
                                             <button type="button" class="btn btn-light px-4 py-2 rounded-pill fw-semibold flex-grow-0" data-bs-dismiss="modal">{{ __('Tutup') }}</button>
                                         </div>
                                     </div>
@@ -134,17 +141,24 @@
         </section>
     </main>
 
-    @include('components.crm-lead-modal')
+    @if ($crmLeadEnabled)
+        @include('components.crm-lead-modal')
+    @endif
     @include('components.footer')
     @include('components.floating-buttons')
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <script src="https://kit.fontawesome.com/726e331ad1.js" crossorigin="anonymous"></script>
-    @vite([
-        'resources/js/navbar/navbar.js',
-        'resources/js/navbar/navbar-dropdown.js',
-        'resources/js/promotions/promotions.js',
-        'resources/js/components/crm-lead-modal.js'
-    ])
+    @php
+        $pageScripts = [
+            'resources/js/navbar/navbar.js',
+            'resources/js/navbar/navbar-dropdown.js',
+            'resources/js/promotions/promotions.js',
+        ];
+        if ($crmLeadEnabled) {
+            $pageScripts[] = 'resources/js/components/crm-lead-modal.js';
+        }
+    @endphp
+    @vite($pageScripts)
     @include('components.json-ld')
     </body>
 </html>
