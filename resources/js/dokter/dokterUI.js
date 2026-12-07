@@ -210,6 +210,59 @@ export function calculateNextDate(targetDayNumber, timeSlotStr = "") {
 }
 
 let isBookingPrefillListenerBound = false;
+let isBookingModalTransitioning = false;
+
+function cleanupOrphanModalBackdrops() {
+    if (!document.querySelector(".modal.show")) {
+        document.querySelectorAll(".modal-backdrop").forEach((el) => el.remove());
+        document.body.classList.remove("modal-open");
+        document.body.style.removeProperty("overflow");
+        document.body.style.removeProperty("padding-right");
+    }
+}
+
+function showBookingModalSafely(bookingModalEl) {
+    if (!bookingModalEl || !window.bootstrap?.Modal || isBookingModalTransitioning) {
+        return;
+    }
+
+    const activeModal = Array.from(document.querySelectorAll(".modal.show")).find(
+        (el) => el !== bookingModalEl,
+    );
+
+    if (!activeModal) {
+        window.bootstrap.Modal.getOrCreateInstance(bookingModalEl).show();
+        return;
+    }
+
+    const activeInstance = window.bootstrap.Modal.getOrCreateInstance(activeModal);
+    isBookingModalTransitioning = true;
+
+    const hideThenOpen = () => {
+        let opened = false;
+        const openTarget = () => {
+            if (opened) return;
+            opened = true;
+            isBookingModalTransitioning = false;
+            window.bootstrap.Modal.getOrCreateInstance(bookingModalEl).show();
+        };
+
+        activeModal.addEventListener("hidden.bs.modal", openTarget, { once: true });
+        activeInstance.hide();
+
+        window.setTimeout(() => {
+            if (!activeModal.classList.contains("show")) {
+                openTarget();
+            }
+        }, 450);
+    };
+
+    if (activeInstance._isTransitioning) {
+        activeModal.addEventListener("shown.bs.modal", hideThenOpen, { once: true });
+    } else {
+        hideThenOpen();
+    }
+}
 
 function syncBookingPrefillState() {
     const toggle = document.getElementById("bookingPrefillToggle");
@@ -254,7 +307,10 @@ function initBookingPrefillToggle() {
 
     if (!isBookingPrefillListenerBound && toggle) {
         toggle.addEventListener("change", syncBookingPrefillState);
-        modalEl?.addEventListener("hidden.bs.modal", resetBookingPrefillState);
+        modalEl?.addEventListener("hidden.bs.modal", () => {
+            resetBookingPrefillState();
+            cleanupOrphanModalBackdrops();
+        });
         isBookingPrefillListenerBound = true;
     }
 
@@ -315,10 +371,7 @@ export function openBookingModal(bookingData) {
     if (dateFormattedEl) dateFormattedEl.textContent = nextDate.formatted;
 
     const modalEl = document.getElementById("bookingConfirmModal");
-    if (modalEl && window.bootstrap?.Modal) {
-        const modal = window.bootstrap.Modal.getOrCreateInstance(modalEl);
-        modal.show();
-    }
+    showBookingModalSafely(modalEl);
 }
 
 export function renderProfile(status, profile = null) {

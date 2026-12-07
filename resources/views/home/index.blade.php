@@ -124,7 +124,7 @@
                         </a>
                     </div>
                     <div class="col-6 col-md-3 quick-access-option-3">
-                        <a href="https://wa.me/{{ config('services.whatsapp.number') }}?text={{ urlencode(__('Halo, saya ingin membuat janji temu')) }}" class="text-decoration-none h-100">
+                        <a href="https://wa.me/{{ config('services.whatsapp.number') }}?text={{ urlencode(__('Halo, saya ingin membuat janji temu')) }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none h-100">
                             <div class="card card-contact h-100 border-0 rounded-0 shadow-sm">
                                 <div class="card-body d-flex flex-column text-center align-items-center justify-content-center text-white py-4 py-md-5">
                                     <i class="fa-brands fa-whatsapp whatsapp-icon mb-2 mb-md-3"></i>
@@ -386,14 +386,19 @@
                             $promoImg = !empty($promo->image_url) ? $promo->image_url : asset('images/placeholder.jpg');
                             $promoTitle = $promo->title ?? __('Promo');
                             $promoDesc = $promo->description ?? __('Penawaran spesial dari RS St. Elisabeth Semarang.');
+                            $promoWaText = __('Halo, saya ingin memesan promo :title', ['title' => $promoTitle]);
+                            $promoWaUrl = 'https://wa.me/' . config('services.whatsapp.number') . '?text=' . urlencode($promoWaText);
                         @endphp
                         <div class="col-md-6 col-lg-4">
                             <div class="promo-card" 
                                  data-bs-toggle="modal" 
                                  data-bs-target="#promoModal" 
+                                 data-promo-id="{{ $promo->id }}"
+                                 data-promo-slug="{{ $promo->slug ?? '' }}"
                                  data-title="{{ $promoTitle }}" 
                                  data-desc="{{ $promoDesc }}" 
-                                 data-img="{{ $promoImg }}">
+                                 data-img="{{ $promoImg }}"
+                                 data-wa-url="{{ $promoWaUrl }}">
                                 <div class="card h-100">
                                     <div class="promo-img-wrapper">
                                         <img src="{{ $promoImg }}" class="card-img-top promo-card-img" alt="{{ $promoTitle }}" loading="lazy">
@@ -441,7 +446,7 @@
                                     <div class="mt-auto border-top pt-4">
                                         <p class="text-muted fw-semibold mb-3">{{ __('Dapatkan penawaran ini sekarang!') }}</p>
                                         <div class="d-flex flex-wrap gap-2">
-                                            <a href="https://wa.me/{{ config('services.whatsapp.number') }}" target="_blank" class="btn btn-success px-4 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center flex-grow-1 justify-content-center">
+                                            <a id="promoModalWaBtn" href="https://wa.me/{{ config('services.whatsapp.number') }}" target="_blank" rel="noopener noreferrer" class="btn btn-success px-4 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center flex-grow-1 justify-content-center">
                                                 <i class="fa-brands fa-whatsapp fs-5 me-2"></i> {{ __('Hubungi Kami') }}
                                             </a>
                                             <button type="button" class="btn btn-light px-4 py-2 rounded-pill fw-semibold flex-grow-0" data-bs-dismiss="modal">{{ __('Tutup') }}</button>

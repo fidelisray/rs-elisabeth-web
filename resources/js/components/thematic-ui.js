@@ -282,6 +282,9 @@ function initHomeGreetingModal() {
     });
 
     const openModal = () => {
+        if (document.querySelector(".modal.show")) {
+            return;
+        }
         const bootstrapLib = window.bootstrap;
         if (!bootstrapLib || typeof bootstrapLib.Modal !== "function") {
             return;

@@ -13,7 +13,7 @@
                 <ul class="list-unstyled mb-4">
                     <li class="footer-list mb-3 d-flex align-items-start gap-3">
                         <i class="fa-solid fa-location-dot mt-1" style="color: var(--accent-color);"></i>
-                        <a href="#">Jl. Kawi No.1, Semarang, Jawa Tengah</a>
+                        <a href="https://www.google.com/maps?q=Rumah+Sakit+St.+Elisabeth+Semarang" target="_blank" rel="noopener noreferrer">Jl. Kawi No.1, Semarang, Jawa Tengah</a>
                     </li>
                     <li class="footer-list mb-3 d-flex align-items-start gap-3">
                         <i class="fa-solid fa-phone mt-1" style="color: var(--accent-color);"></i>

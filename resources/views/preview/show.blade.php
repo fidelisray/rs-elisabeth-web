@@ -148,9 +148,12 @@
                                     @endif
 
                                     <div class="pt-3 border-top d-flex flex-wrap gap-2">
-                                        @if(!empty($facility->wa_action_url))
-                                            <a href="{{ $facility->wa_action_url }}" target="_blank" rel="noopener" class="btn btn-success rounded-pill px-4 py-2 fw-bold">
-                                                <i class="fa-brands fa-whatsapp me-2" aria-hidden="true"></i> {{ $facility->wa_link_text ?: __('Hubungi Kami') }}
+                                        @php
+                                            $previewFacilityWaUrl = $facility->officialWhatsappUrl();
+                                        @endphp
+                                        @if($previewFacilityWaUrl !== null)
+                                            <a href="{{ $previewFacilityWaUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-success rounded-pill px-4 py-2 fw-bold">
+                                                <i class="fa-brands fa-whatsapp me-2" aria-hidden="true"></i> {{ trim((string) $facility->wa_link_text) !== '' ? $facility->wa_link_text : __('Hubungi Kami') }}
                                             </a>
                                         @endif
                                         @if($facility->has_appointment_cta)

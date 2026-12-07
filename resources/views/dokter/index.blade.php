@@ -345,7 +345,7 @@
                                             <div class="info-button row">
                                                 <div class="button-group col-lg-12">
                                                     <button type="button" class="cta-btn mt-4 button-janji">
-                                                        <i class="fa-brands fa-whatsapp"></i>
+                                                        <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
                                                         {{ __('Buat Janji Dokter') }}
                                                         <i class="bi bi-chevron-right float-end"></i>
                                                     </button>
@@ -382,7 +382,7 @@
                                             <div class="info-button row">
                                                 <div class="button-group col-lg-12">
                                                     <button type="button" class="cta-btn mt-4 button-janji">
-                                                        <i class="fa-brands fa-whatsapp"></i>
+                                                        <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
                                                         {{ __('Buat Janji Dokter') }}
                                                         <i class="bi bi-chevron-right float-end"></i>
                                                     </button>

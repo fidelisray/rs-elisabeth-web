@@ -28,9 +28,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    function hasOtherOpenModal() {
+        return Array.from(document.querySelectorAll('.modal')).some(
+            (el) =>
+                el !== promoModal &&
+                (el.classList.contains('show') || el.style.display === 'block'),
+        );
+    }
+
     promoModal.addEventListener('show.bs.modal', (event) => {
-        const leadModal = document.getElementById('crmLeadModal');
-        if (leadModal && leadModal.classList.contains('show')) {
+        if (hasOtherOpenModal()) {
             event.preventDefault();
             return;
         }
@@ -51,8 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const leadModal = document.getElementById('crmLeadModal');
-        if (leadModal && leadModal.classList.contains('show')) {
+        if (hasOtherOpenModal()) {
             return;
         }
 

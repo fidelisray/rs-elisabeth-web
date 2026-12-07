@@ -40,4 +40,29 @@ class FacilityServiceDto
             has_appointment_cta: (bool) ($data['has_appointment_cta'] ?? false),
         );
     }
+
+    public function hasWhatsappCta(): bool
+    {
+        return trim((string) $this->wa_link_text) !== ''
+            || trim((string) $this->wa_prefilled_message) !== '';
+    }
+
+    public function officialWhatsappUrl(): ?string
+    {
+        if (! $this->hasWhatsappCta()) {
+            return null;
+        }
+
+        $number = trim((string) config('services.whatsapp.number', ''));
+        if ($number === '') {
+            return null;
+        }
+
+        $message = trim((string) $this->wa_prefilled_message);
+        if ($message === '') {
+            $message = __('Halo, saya ingin informasi fasilitas :name', ['name' => $this->name]);
+        }
+
+        return 'https://wa.me/'.$number.'?text='.urlencode($message);
+    }
 }

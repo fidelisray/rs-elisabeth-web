@@ -199,19 +199,7 @@ function initCrmLeadModal() {
         if (fullNameInput) {
             fullNameInput.value = normalizePersonName(fullNameInput.value);
         }
-        if (topicSelect) {
-        topicSelect.addEventListener('change', () => {
-            setFieldError('lead_topic_id', '');
-            if (!contextTitleEl) return;
-            const selectedOption = topicSelect.options[topicSelect.selectedIndex];
-            const selectedLabel = selectedOption ? (selectedOption.textContent || '').trim() : '';
-            contextTitleEl.textContent = topicSelect.value !== '' && selectedLabel !== ''
-                ? selectedLabel
-                : defaultContext;
-        });
-    }
-
-    if (phoneInput) {
+        if (phoneInput) {
             phoneInput.value = normalizeIndonesianPhone(phoneInput.value);
         }
         if (emailInput) {

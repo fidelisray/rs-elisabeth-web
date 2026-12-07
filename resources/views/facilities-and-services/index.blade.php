@@ -203,10 +203,13 @@
                                     @endif
 
                                     <div class="facility-cta">
-                                        @if(!empty($facility->wa_action_url))
-                                        <a href="{{ $facility->wa_action_url }}" target="_blank" rel="noopener" class="btn-primary-facility">
+                                        @php
+                                            $facilityWaUrl = $facility->officialWhatsappUrl();
+                                        @endphp
+                                        @if($facilityWaUrl !== null)
+                                        <a href="{{ $facilityWaUrl }}" target="_blank" rel="noopener noreferrer" class="btn-primary-facility">
                                             <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-                                            <span>{{ $facility->wa_link_text ?: __('Hubungi Kami') }}</span>
+                                            <span>{{ trim((string) $facility->wa_link_text) !== '' ? $facility->wa_link_text : __('Hubungi Kami') }}</span>
                                         </a>
                                         @endif
 
