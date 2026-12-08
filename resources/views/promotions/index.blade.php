@@ -51,6 +51,7 @@
                                  data-promo-card
                                  data-promo-id="{{ $promo->id }}"
                                  data-promo-slug="{{ $promo->slug ?? '' }}"
+                                 data-promo-alt-slugs="{{ implode('|', $promo->matchableSlugs()) }}"
                                  data-title="{{ $promoTitle }}"
                                  data-desc="{{ $promoDesc }}"
                                  data-img="{{ $imgSrc }}"

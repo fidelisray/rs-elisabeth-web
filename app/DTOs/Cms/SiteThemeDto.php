@@ -13,8 +13,6 @@ class SiteThemeDto
      *     badge: array{id: ?string, en: ?string},
      *     title: array{id: ?string, en: ?string},
      *     message: array{id: ?string, en: ?string},
-     *     cta_label: array{id: ?string, en: ?string},
-     *     cta_url: ?string,
      *     artwork_url: ?string,
      *     artwork_alt: array{id: ?string, en: ?string},
      *     frequency_hours: int
@@ -74,8 +72,6 @@ class SiteThemeDto
                 'badge' => ['id' => null, 'en' => null],
                 'title' => ['id' => null, 'en' => null],
                 'message' => ['id' => null, 'en' => null],
-                'cta_label' => ['id' => null, 'en' => null],
-                'cta_url' => self::sanitizeUrl($modalDefaults['cta_url'] ?? null),
                 'artwork_url' => null,
                 'artwork_alt' => ['id' => null, 'en' => null],
                 'frequency_hours' => max(1, (int) ($modalDefaults['frequency_hours'] ?? 24)),
@@ -109,10 +105,6 @@ class SiteThemeDto
 
         $timezone = (string) config('thematic_ui.timezone', 'Asia/Jakarta');
 
-        $rawCtaUrl = array_key_exists('cta_url', $modal)
-            ? $modal['cta_url']
-            : ($presetModal['cta_url'] ?? null);
-
         return new self(
             themeKey: $normalizedKey,
             campaignVersion: $campaignVersion,
@@ -132,8 +124,6 @@ class SiteThemeDto
                 'badge' => self::extractLocalizedPair($modal['badge'] ?? null),
                 'title' => self::extractLocalizedPair($modal['title'] ?? null),
                 'message' => self::extractLocalizedPair($modal['message'] ?? null),
-                'cta_label' => self::extractLocalizedPair($modal['cta_label'] ?? null),
-                'cta_url' => self::sanitizeUrl($rawCtaUrl),
                 'artwork_url' => self::sanitizeUrl($modal['artwork_url'] ?? null),
                 'artwork_alt' => self::extractLocalizedPair($modal['artwork_alt'] ?? null),
                 'frequency_hours' => max(1, min(720, (int) ($modal['frequency_hours'] ?? ($presetModal['frequency_hours'] ?? 24)))),
@@ -182,8 +172,6 @@ class SiteThemeDto
      *     badge: string,
      *     title: string,
      *     message: string,
-     *     cta_label: string,
-     *     cta_url: ?string,
      *     artwork_url: ?string,
      *     artwork_alt: string,
      *     frequency_hours: int
@@ -212,12 +200,6 @@ class SiteThemeDto
                 $targetLocale,
                 (string) ($presetModal['message_key'] ?? '')
             ),
-            'cta_label' => $this->resolveLocalizedValue(
-                $this->greetingModal['cta_label'],
-                $targetLocale,
-                (string) ($presetModal['cta_label_key'] ?? '')
-            ),
-            'cta_url' => $this->greetingModal['cta_url'],
             'artwork_url' => $this->greetingModal['artwork_url'],
             'artwork_alt' => $this->resolveLocalizedValue(
                 $this->greetingModal['artwork_alt'],
@@ -329,8 +311,6 @@ class SiteThemeDto
      *     badge: array{id: ?string, en: ?string},
      *     title: array{id: ?string, en: ?string},
      *     message: array{id: ?string, en: ?string},
-     *     cta_label: array{id: ?string, en: ?string},
-     *     cta_url: ?string,
      *     artwork_url: ?string,
      *     artwork_alt: array{id: ?string, en: ?string},
      *     frequency_hours: int
@@ -342,8 +322,6 @@ class SiteThemeDto
             'badge' => ['id' => null, 'en' => null],
             'title' => ['id' => null, 'en' => null],
             'message' => ['id' => null, 'en' => null],
-            'cta_label' => ['id' => null, 'en' => null],
-            'cta_url' => null,
             'artwork_url' => null,
             'artwork_alt' => ['id' => null, 'en' => null],
             'frequency_hours' => 24,

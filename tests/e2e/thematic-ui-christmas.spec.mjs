@@ -55,6 +55,8 @@ test.describe("Dynamic Thematic UI - Classic Festive Christmas", () => {
             const igdPill = document.querySelector(".top-bar-emergency-pill");
             const igdStyle = igdPill ? window.getComputedStyle(igdPill) : null;
             const modalCta = document.querySelector(".thematic-modal-cta");
+            const modalDismiss = document.querySelector(".thematic-modal-dismiss");
+            const modalActions = document.querySelector(".thematic-modal-actions");
             const modalClose = document.querySelector(".thematic-modal-close");
 
             return {
@@ -62,7 +64,9 @@ test.describe("Dynamic Thematic UI - Classic Festive Christmas", () => {
                 footerBg,
                 igdBg: igdStyle ? igdStyle.backgroundColor : null,
                 igdColor: igdStyle ? igdStyle.color : null,
-                ctaHeight: modalCta ? modalCta.getBoundingClientRect().height : 0,
+                hasModalCta: Boolean(modalCta),
+                hasModalDismiss: Boolean(modalDismiss),
+                hasModalActions: Boolean(modalActions),
                 closeHeight: modalClose ? modalClose.getBoundingClientRect().height : 0,
                 overflow: document.documentElement.scrollWidth - window.innerWidth,
             };
@@ -70,7 +74,9 @@ test.describe("Dynamic Thematic UI - Classic Festive Christmas", () => {
 
         expect(themeMetrics.theme).toBe("christmas");
         expect(themeMetrics.footerBg).toContain("rgb(92, 11, 36)");
-        expect(themeMetrics.ctaHeight).toBeGreaterThanOrEqual(44);
+        expect(themeMetrics.hasModalCta).toBe(false);
+        expect(themeMetrics.hasModalDismiss).toBe(false);
+        expect(themeMetrics.hasModalActions).toBe(false);
         expect(themeMetrics.closeHeight).toBeGreaterThanOrEqual(43.5);
         expect(themeMetrics.overflow).toBeLessThanOrEqual(1);
 

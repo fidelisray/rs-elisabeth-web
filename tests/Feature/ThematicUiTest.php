@@ -75,11 +75,6 @@ class ThematicUiTest extends TestCase
                     'id' => 'Kami tetap melayani Anda selama liburan Natal.',
                     'en' => 'We remain ready to serve you during Christmas.',
                 ],
-                'cta_label' => [
-                    'id' => 'Cek Promo Natal',
-                    'en' => 'View Christmas Offers',
-                ],
-                'cta_url' => '/promotions',
                 'artwork_url' => null,
                 'artwork_alt' => [
                     'id' => 'Ucapan Natal',
@@ -129,7 +124,11 @@ class ThematicUiTest extends TestCase
             ->assertSee('<meta name="site-theme" content="christmas">', false)
             ->assertSee('id="thematicGreetingModal"', false)
             ->assertSee('Selamat Natal Penuh Damai')
-            ->assertSee('Cek Promo Natal')
+            ->assertSee('thematic-modal-close', false)
+            ->assertDontSee('thematic-modal-actions', false)
+            ->assertDontSee('thematic-modal-cta', false)
+            ->assertDontSee('thematic-modal-dismiss', false)
+            ->assertDontSee('Lanjutkan ke Beranda')
             ->assertSee('data-thematic-snow-canvas', false)
             ->assertSee('thematic-topbar-ribbon', false);
 
@@ -204,14 +203,14 @@ class ThematicUiTest extends TestCase
             'greeting_modal' => [
                 'badge' => ['id' => 'Hanya Bahasa Indonesia', 'en' => ''],
                 'title' => ['id' => '', 'en' => ''],
-                'cta_url' => 'javascript:alert(1)',
                 'artwork_url' => 'javascript:alert(2)',
             ],
         ]));
 
         $enModal = $dto->localizedModal('en');
 
-        $this->assertNull($enModal['cta_url']);
+        $this->assertArrayNotHasKey('cta_url', $enModal);
+        $this->assertArrayNotHasKey('cta_label', $enModal);
         $this->assertNull($enModal['artwork_url']);
         $this->assertSame('Hanya Bahasa Indonesia', $enModal['badge']);
         $this->assertSame('May the Peace of Christmas Be With You', $enModal['title']);
@@ -435,5 +434,94 @@ class ThematicUiTest extends TestCase
             ->assertSuccessful()
             ->expectsOutputToContain('christmas')
             ->expectsOutputToContain('cms_active');
+    }
+
+    public function test_greeting_modal_renders_without_action_or_dismiss_buttons_even_if_legacy_cta_payload_present(): void
+    {
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/site-theme*' => Http::response([
+                'success' => true,
+                'data' => $this->christmasCmsPayload([
+                    'greeting_modal' => [
+                        'cta_label' => ['id' => 'Tombol Lama', 'en' => 'Legacy Button'],
+                        'cta_url' => '/promotions',
+                    ],
+                ]),
+            ], 200),
+            'http://cms.local.test/api/v1/cms/*' => Http::response(['data' => []], 200),
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('id="thematicGreetingModal"', false)
+            ->assertSee('class="thematic-modal-close"', false)
+            ->assertDontSee('thematic-modal-actions', false)
+            ->assertDontSee('thematic-modal-cta', false)
+            ->assertDontSee('thematic-modal-dismiss', false)
+            ->assertDontSee('Tombol Lama')
+            ->assertDontSee('Lanjutkan ke Beranda');
+    }
+
+    public function test_promotions_and_facilities_expose_alternate_slugs_for_cross_locale_deep_links(): void
+    {
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/promotions*' => Http::response([
+                'data' => [
+                    [
+                        'id' => 11,
+                        'title' => 'Christmas MCU Package',
+                        'slug' => 'christmas-mcu-package',
+                        'alternate_slugs' => [
+                            'id' => 'paket-mcu-natal',
+                            'en' => 'christmas-mcu-package',
+                        ],
+                        'excerpt' => 'Special holiday checkup.',
+                        'description' => '<p>Details</p>',
+                        'image_path' => null,
+                        'image_url' => null,
+                        'start_date' => '2026-12-01',
+                        'end_date' => '2026-12-31',
+                        'is_active' => true,
+                    ],
+                ],
+            ], 200),
+            'http://cms.local.test/api/v1/cms/facilities*' => Http::response([
+                'data' => [
+                    [
+                        'id' => 22,
+                        'name' => '3 Tesla MRI',
+                        'slug' => '3-tesla-mri',
+                        'alternate_slugs' => [
+                            'id' => 'mri-3-tesla',
+                            'en' => '3-tesla-mri',
+                        ],
+                        'category' => 'Radiology',
+                        'description' => '<p>High resolution imaging</p>',
+                        'short_description' => 'MRI',
+                        'image_path' => null,
+                        'image_url' => null,
+                        'highlights' => [],
+                        'wa_link_text' => null,
+                        'wa_number' => null,
+                        'wa_prefilled_message' => null,
+                        'wa_action_url' => null,
+                        'has_appointment_cta' => false,
+                    ],
+                ],
+            ], 200),
+            'http://cms.local.test/api/v1/cms/*' => Http::response(['data' => []], 200),
+        ]);
+
+        $this->withSession(['locale' => 'en'])
+            ->get('/promotions?promo=paket-mcu-natal')
+            ->assertOk()
+            ->assertSee('data-promo-slug="christmas-mcu-package"', false)
+            ->assertSee('data-promo-alt-slugs="christmas-mcu-package|paket-mcu-natal"', false);
+
+        $this->withSession(['locale' => 'en'])
+            ->get('/fasilitas?facility=mri-3-tesla')
+            ->assertOk()
+            ->assertSee('data-target="facility-3-tesla-mri"', false)
+            ->assertSee('data-alt-slugs="3-tesla-mri|mri-3-tesla"', false);
     }
 }

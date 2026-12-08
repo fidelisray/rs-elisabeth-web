@@ -9,7 +9,6 @@
 @if ($shouldRender)
     @php
         $modal = $theme->localizedModal();
-        $hasCta = $modal['cta_label'] !== '' && $modal['cta_url'] !== null;
     @endphp
     <div
         class="modal fade thematic-greeting-modal"
@@ -64,22 +63,6 @@
                             {{ $modal['message'] }}
                         </p>
                     @endif
-
-                    <div class="thematic-modal-actions">
-                        @if ($hasCta)
-                            <a href="{{ $modal['cta_url'] }}" class="thematic-modal-cta">
-                                <span>{{ $modal['cta_label'] }}</span>
-                                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-                            </a>
-                        @endif
-                        <button
-                            type="button"
-                            class="thematic-modal-dismiss"
-                            data-bs-dismiss="modal"
-                        >
-                            {{ __('Lanjutkan ke Beranda') }}
-                        </button>
-                    </div>
                 </div>
             </div>
         </div>

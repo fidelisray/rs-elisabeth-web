@@ -130,6 +130,7 @@
                                     aria-controls="{{ $targetKey }}"
                                     tabindex="{{ $index === 0 ? '0' : '-1' }}"
                                     data-target="{{ $targetKey }}"
+                                    data-alt-slugs="{{ implode('|', $facility->matchableSlugs()) }}"
                                     data-name="{{ \Illuminate\Support\Str::lower($facility->name) }}"
                                     data-category="{{ \Illuminate\Support\Str::lower($catRaw) }}"
                                     data-keywords="{{ $searchableDesc }}"

@@ -68,12 +68,23 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Deep-link ?promo={slug} dari tombol Pratinjau Live CMS atau tautan berbagi
+    // Deep-link ?promo={slug} dari tombol Pratinjau Live CMS, popup tema, atau tautan berbagi (mendukung slug ID/EN)
     const params = new URLSearchParams(window.location.search);
     const targetSlug = (params.get('promo') || '').trim();
     if (targetSlug !== '') {
         const cards = Array.from(document.querySelectorAll('[data-promo-slug]'));
-        const matchingCard = cards.find((el) => el.getAttribute('data-promo-slug') === targetSlug);
+        const matchingCard = cards.find((el) => {
+            if (el.getAttribute('data-promo-slug') === targetSlug) {
+                return true;
+            }
+
+            const altSlugs = (el.getAttribute('data-promo-alt-slugs') || '')
+                .split('|')
+                .map((s) => s.trim())
+                .filter(Boolean);
+
+            return altSlugs.includes(targetSlug);
+        });
         if (matchingCard && window.bootstrap && typeof window.bootstrap.Modal === 'function') {
             populatePromoModal(matchingCard);
             window.bootstrap.Modal.getOrCreateInstance(promoModal).show(matchingCard);

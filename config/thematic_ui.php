@@ -57,8 +57,6 @@ return [
                 'badge_key' => 'Natal & Tahun Baru',
                 'title_key' => 'Damai Natal Menyertai Anda dan Keluarga',
                 'message_key' => 'Seluruh keluarga besar RS St. Elisabeth Semarang mengucapkan Selamat Hari Natal. Kami tetap siaga melayani dengan kasih untuk kesehatan Anda dan keluarga selama masa liburan.',
-                'cta_label_key' => 'Lihat Promo & Layanan Natal',
-                'cta_url' => '/promotions',
                 'artwork_alt_key' => 'Ucapan Selamat Natal RS St. Elisabeth Semarang',
                 'frequency_hours' => 24,
             ],
