@@ -134,6 +134,7 @@
                                 {{ __('Kirimkan pertanyaan Anda terkait layanan, jadwal, maupun persiapan kunjungan agar tim layanan pelanggan kami dapat menghubungi Anda kembali.') }}
                             </p>
                             <div class="d-flex flex-wrap justify-content-center gap-2">
+                                {{-- [TEMP HIDDEN: CRM Leads]
                                 @if ($crmLeadEnabled)
                                     <button
                                         type="button"
@@ -146,6 +147,7 @@
                                         <i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i> {{ __('Kirim Permintaan Informasi') }}
                                     </button>
                                 @endif
+                                --}}
                                 <a href="https://wa.me/{{ config('services.whatsapp.number') }}" target="_blank" rel="noopener" class="btn btn-outline-success rounded-pill px-4 py-2 fw-semibold">
                                     <i class="fa-brands fa-whatsapp me-2" aria-hidden="true"></i> {{ __('Hubungi via WhatsApp') }}
                                 </a>
@@ -178,9 +180,11 @@
         </section>
     </main>
 
+    {{-- [TEMP HIDDEN: CRM Leads]
     @if ($crmLeadEnabled)
         @include('components.crm-lead-modal', ['leadTopics' => $leadTopics ?? []])
     @endif
+    --}}
     @include('components.footer')
 
     @include('components.floating-buttons')
@@ -191,10 +195,14 @@
             'resources/js/navbar/navbar.js',
             'resources/js/navbar/navbar-dropdown.js',
         ];
+    @endphp
+    {{-- [TEMP HIDDEN: CRM Leads]
+    @php
         if ($crmLeadEnabled) {
             $pageScripts[] = 'resources/js/components/crm-lead-modal.js';
         }
     @endphp
+    --}}
     @vite($pageScripts)
     @include('components.json-ld')
     </body>

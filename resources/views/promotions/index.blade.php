@@ -65,6 +65,7 @@
                                         <a href="{{ $waUrl }}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn btn-success w-100 rounded-pill fw-bold shadow-sm d-flex justify-content-center align-items-center" style="min-height: 44px;">
                                             <i class="fa-brands fa-whatsapp fs-5 me-2"></i> {{ __('Pesan Sekarang') }}
                                         </a>
+                                        {{-- [TEMP HIDDEN: CRM Leads]
                                         @if ($crmLeadEnabled)
                                             <button
                                                 type="button"
@@ -79,6 +80,7 @@
                                                 <i class="fa-regular fa-envelope me-2" aria-hidden="true"></i> {{ __('Minta Info') }}
                                             </button>
                                         @endif
+                                        --}}
                                     </div>
                                 </div>
                             </div>
@@ -119,6 +121,7 @@
                                             <a id="promoModalWaBtn" href="https://wa.me/{{ config('services.whatsapp.number') }}" target="_blank" rel="noopener" class="btn btn-success px-4 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center flex-grow-1 justify-content-center" style="min-height: 44px;">
                                                 <i class="fa-brands fa-whatsapp fs-5 me-2"></i> {{ __('Hubungi Kami') }}
                                             </a>
+                                            {{-- [TEMP HIDDEN: CRM Leads]
                                             @if ($crmLeadEnabled)
                                                 <button
                                                     type="button"
@@ -133,6 +136,7 @@
                                                     <i class="fa-regular fa-envelope me-2" aria-hidden="true"></i> {{ __('Minta Info') }}
                                                 </button>
                                             @endif
+                                            --}}
                                             <button type="button" class="btn btn-light px-4 py-2 rounded-pill fw-semibold flex-grow-0" style="min-height: 44px;" data-bs-dismiss="modal">{{ __('Tutup') }}</button>
                                         </div>
                                     </div>
@@ -145,9 +149,11 @@
         </section>
     </main>
 
+    {{-- [TEMP HIDDEN: CRM Leads]
     @if ($crmLeadEnabled)
         @include('components.crm-lead-modal')
     @endif
+    --}}
     @include('components.footer')
     @include('components.floating-buttons')
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
@@ -158,10 +164,14 @@
             'resources/js/navbar/navbar-dropdown.js',
             'resources/js/promotions/promotions.js',
         ];
+    @endphp
+    {{-- [TEMP HIDDEN: CRM Leads]
+    @php
         if ($crmLeadEnabled) {
             $pageScripts[] = 'resources/js/components/crm-lead-modal.js';
         }
     @endphp
+    --}}
     @vite($pageScripts)
     @include('components.json-ld')
     </body>

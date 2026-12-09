@@ -101,10 +101,11 @@
                                         <i class="fa-brands fa-whatsapp fs-4"></i> {{ __('Tanya via WhatsApp') }}
                                     </a>
                                     
-                                    <a href="https://regonline.rs-elisabeth.com" target="_blank" rel="noopener" class="btn btn-outline-primary w-100 rounded-pill py-3 fw-bold {{ $crmLeadEnabled ? 'mb-3' : '' }} d-flex justify-content-center align-items-center gap-2">
+                                    <a href="https://regonline.rs-elisabeth.com" target="_blank" rel="noopener" class="btn btn-outline-primary w-100 rounded-pill py-3 fw-bold {{-- [TEMP HIDDEN: CRM Leads] {{ $crmLeadEnabled ? 'mb-3' : '' }} --}} d-flex justify-content-center align-items-center gap-2">
                                         <i class="fa-regular fa-calendar-check fs-5"></i> {{ __('Daftar Online') }}
                                     </a>
 
+                                    {{-- [TEMP HIDDEN: CRM Leads]
                                     @if ($crmLeadEnabled)
                                         <button
                                             type="button"
@@ -117,6 +118,7 @@
                                             <i class="fa-regular fa-envelope fs-5" aria-hidden="true"></i> {{ __('Minta Dihubungi / Info Kamar') }}
                                         </button>
                                     @endif
+                                    --}}
                                 </div>
                             </div>
 
@@ -178,9 +180,11 @@
 
     </main>
 
+    {{-- [TEMP HIDDEN: CRM Leads]
     @if ($crmLeadEnabled)
         @include('components.crm-lead-modal')
     @endif
+    --}}
 
     {{-- ===== FOOTER ===== --}}
     @include('components.footer')
@@ -194,10 +198,14 @@
             'resources/js/navbar/navbar-dropdown.js',
             'resources/js/ruang-perawatan/ruang-perawatan.js',
         ];
+    @endphp
+    {{-- [TEMP HIDDEN: CRM Leads]
+    @php
         if ($crmLeadEnabled) {
             $pageScripts[] = 'resources/js/components/crm-lead-modal.js';
         }
     @endphp
+    --}}
     @vite($pageScripts)
     @include('components.json-ld')
     </body>

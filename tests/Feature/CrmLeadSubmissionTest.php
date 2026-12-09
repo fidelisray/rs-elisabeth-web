@@ -204,7 +204,7 @@ class CrmLeadSubmissionTest extends TestCase
         });
     }
 
-    public function test_public_pages_preserve_whatsapp_cta_and_render_crm_lead_triggers_and_modal(): void
+    public function test_public_pages_hide_crm_lead_triggers_and_modal_while_preserving_whatsapp_ctas(): void
     {
         Http::fake([
             'http://cms.local.test/api/v1/cms/promotions*' => Http::response([
@@ -245,43 +245,42 @@ class CrmLeadSubmissionTest extends TestCase
             ], 200),
         ]);
 
-        $promoHtml = $this->get('/promotions')
+        $this->get('/promotions')
             ->assertOk()
             ->assertSee('wa.me')
             ->assertSee('data-promo-card', false)
-            ->assertSee('data-crm-lead-trigger', false)
-            ->assertSee('data-lead-source-type="promotion"', false)
             ->assertSee('data-promo-slug="paket-mcu-jantung"', false)
-            ->assertSee('id="promoModalLeadBtn"', false)
-            ->assertSee('id="crmLeadModal"', false)
             ->assertDontSee('data-bs-target="#promoModal"', false)
-            ->getContent();
-
-        $this->assertIsString($promoHtml);
-        $this->assertMatchesRegularExpression(
-            '/<button[^>]*onclick="event\.stopPropagation\(\)"[^>]*data-crm-lead-trigger/s',
-            $promoHtml
-        );
+            ->assertDontSee('data-crm-lead-trigger', false)
+            ->assertDontSee('id="promoModalLeadBtn"', false)
+            ->assertDontSee('id="crmLeadModal"', false)
+            ->assertDontSee('crm-lead-modal.js', false)
+            ->assertDontSee('TEMP HIDDEN: CRM Leads', false);
 
         $this->get('/fasilitas')
             ->assertOk()
             ->assertSee('wa.me')
-            ->assertSee('data-crm-lead-trigger', false)
-            ->assertSee('data-lead-source-type="facility_service"', false)
-            ->assertSee('id="crmLeadModal"', false);
+            ->assertDontSee('data-crm-lead-trigger', false)
+            ->assertDontSee('id="crmLeadModal"', false)
+            ->assertDontSee('crm-lead-modal.js', false)
+            ->assertDontSee('TEMP HIDDEN: CRM Leads', false);
 
         $this->get('/ruang-perawatan/vip-anggrek')
             ->assertOk()
             ->assertSee('wa.me')
-            ->assertSee('data-crm-lead-trigger', false)
-            ->assertSee('data-lead-source-type="room_facility"', false)
-            ->assertSee('id="crmLeadModal"', false);
+            ->assertSee('regonline.rs-elisabeth.com', false)
+            ->assertDontSee('data-crm-lead-trigger', false)
+            ->assertDontSee('id="crmLeadModal"', false)
+            ->assertDontSee('crm-lead-modal.js', false)
+            ->assertDontSee('TEMP HIDDEN: CRM Leads', false);
 
         $this->get('/informasi-pelanggan')
             ->assertOk()
-            ->assertSee('data-crm-lead-trigger', false)
-            ->assertSee('data-lead-source-type="general"', false)
-            ->assertSee('id="crmLeadModal"', false);
+            ->assertSee('wa.me')
+            ->assertDontSee('data-crm-lead-trigger', false)
+            ->assertDontSee('id="crmLeadModal"', false)
+            ->assertDontSee('crm-lead-modal.js', false)
+            ->assertDontSee('TEMP HIDDEN: CRM Leads', false);
     }
 
     public function test_global_feature_flag_disables_all_triggers_modals_and_submission_endpoint(): void
@@ -397,27 +396,14 @@ class CrmLeadSubmissionTest extends TestCase
             ], 201),
         ]);
 
-        $this->get('/promotions')
-            ->assertOk()
-            ->assertSee('data-crm-lead-trigger', false)
-            ->assertSee('id="crmLeadModal"', false);
-
-        $this->get('/ruang-perawatan/vip-anggrek')
-            ->assertOk()
-            ->assertSee('data-crm-lead-trigger', false)
-            ->assertSee('id="crmLeadModal"', false);
-
-        $this->get('/fasilitas')
-            ->assertOk()
-            ->assertSee('wa.me')
-            ->assertDontSee('data-crm-lead-trigger', false)
-            ->assertDontSee('id="crmLeadModal"', false);
-
-        $this->get('/informasi-pelanggan')
-            ->assertOk()
-            ->assertSee('wa.me')
-            ->assertDontSee('data-crm-lead-trigger', false)
-            ->assertDontSee('id="crmLeadModal"', false);
+        foreach (['/promotions', '/ruang-perawatan/vip-anggrek', '/fasilitas', '/informasi-pelanggan'] as $path) {
+            $this->get($path)
+                ->assertOk()
+                ->assertSee('wa.me')
+                ->assertDontSee('data-crm-lead-trigger', false)
+                ->assertDontSee('id="crmLeadModal"', false)
+                ->assertDontSee('crm-lead-modal.js', false);
+        }
 
         $this->postJson('/permintaan-informasi', [
             'full_name' => 'Siti Aminah',
@@ -448,7 +434,7 @@ class CrmLeadSubmissionTest extends TestCase
             ->assertJsonPath('data.lead_code', 'LD-20261205-PILOT1');
     }
 
-    public function test_customer_information_page_renders_dynamic_lead_topics_and_forwards_lead_topic_id(): void
+    public function test_customer_information_page_hides_lead_modal_while_endpoint_forwards_lead_topic_id(): void
     {
         Http::fake([
             'http://cms.local.test/api/v1/cms/lead-topics*' => Http::response([
@@ -469,9 +455,10 @@ class CrmLeadSubmissionTest extends TestCase
 
         $this->get('/informasi-pelanggan')
             ->assertOk()
-            ->assertSee('id="crmLeadTopicId"', false)
-            ->assertSee('Pendaftaran &amp; Jadwal Dokter', false)
-            ->assertSee('BPJS &amp; Asuransi Rekanan', false);
+            ->assertSee('wa.me')
+            ->assertDontSee('id="crmLeadTopicId"', false)
+            ->assertDontSee('id="crmLeadModal"', false)
+            ->assertDontSee('crm-lead-modal.js', false);
 
         $this->postJson('/permintaan-informasi', [
             'full_name' => 'Andi Wijaya',
@@ -502,7 +489,8 @@ class CrmLeadSubmissionTest extends TestCase
 
         $this->get('/informasi-pelanggan')
             ->assertOk()
-            ->assertSee('id="crmLeadModal"', false)
-            ->assertSee('Permintaan Informasi Umum');
+            ->assertSee('wa.me')
+            ->assertDontSee('id="crmLeadModal"', false)
+            ->assertDontSee('crm-lead-modal.js', false);
     }
 }

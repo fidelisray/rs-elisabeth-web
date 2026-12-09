@@ -221,6 +221,7 @@
                                         </a>
                                         @endif
 
+                                        {{-- [TEMP HIDDEN: CRM Leads]
                                         @if ($crmLeadEnabled)
                                         <button
                                             type="button"
@@ -234,6 +235,7 @@
                                             <span>{{ __('Tanya Informasi Layanan') }}</span>
                                         </button>
                                         @endif
+                                        --}}
                                     </div>
                                 </div>
                             </article>
@@ -285,9 +287,11 @@
 
     </main>
 
+    {{-- [TEMP HIDDEN: CRM Leads]
     @if ($crmLeadEnabled)
         @include('components.crm-lead-modal')
     @endif
+    --}}
 
     {{-- ===== FOOTER ===== --}}
     @include('components.footer')
@@ -301,10 +305,14 @@
             'resources/js/navbar/navbar-dropdown.js',
             'resources/js/facilities-and-services/facilities.js',
         ];
+    @endphp
+    {{-- [TEMP HIDDEN: CRM Leads]
+    @php
         if ($crmLeadEnabled) {
             $pageScripts[] = 'resources/js/components/crm-lead-modal.js';
         }
     @endphp
+    --}}
     @vite($pageScripts)
     @include('components.json-ld')
     </body>
