@@ -240,11 +240,12 @@
                         <div class="doctor-card">
                             <!-- HEADER -->
                             <div class="profile-header">
-                                <button 
+                                <button
                                     type="button"
                                     class="btn-close mb-2 float-end close-btn"
-                                    data-bs-dismiss="modal">
-                                    <i class="fa-solid fa-xmark" style="color: #fff"></i>
+                                    data-bs-dismiss="modal"
+                                    aria-label="{{ __('Tutup') }}">
+                                    <i class="fa-solid fa-xmark" style="color: #fff" aria-hidden="true"></i>
                                 </button>
                                 <div class="d-flex align-items-center gap-3">
                                     <div id="foto-dokter" class="doctor-photo">
@@ -292,55 +293,41 @@
                                         id="tentang-pane">
     
                                         <div class="section-tentang col-lg">
-                                            <div class="section-header row">
-                                                <div class="col-12">
-                                                    <div class="section-title">
-                                                        {{ __('Tentang Dokter') }}
-                                                    </div>
-                                                    <p id="doctor-profile-status" class="text-secondary" role="status" aria-live="polite"></p>
-                                                    <p id="doctor-profile-bio" class="text-secondary" style="white-space: pre-line;"></p>
-                                                </div>
+                                            <p id="doctor-profile-status" class="doctor-profile-status" role="status" aria-live="polite"></p>
+
+                                            <div id="doctor-profile-sections" class="doctor-profile-sections" hidden>
+                                                <section id="doctor-section-bio" class="doctor-profile-section" hidden>
+                                                    <h6 class="doctor-profile-section-title">
+                                                        <i class="bi bi-person-lines-fill" aria-hidden="true"></i>
+                                                        <span>{{ __('Tentang Dokter') }}</span>
+                                                    </h6>
+                                                    <p id="doctor-profile-bio" class="doctor-profile-bio mb-0"></p>
+                                                </section>
+
+                                                <section id="doctor-section-specializations" class="doctor-profile-section" hidden>
+                                                    <h6 class="doctor-profile-section-title">
+                                                        <i class="bi bi-heart-pulse" aria-hidden="true"></i>
+                                                        <span>{{ __('Fokus Keahlian') }}</span>
+                                                    </h6>
+                                                    <ul id="doctor-profile-specializations" class="doctor-skill-chips"></ul>
+                                                </section>
+
+                                                <section id="doctor-section-education" class="doctor-profile-section" hidden>
+                                                    <h6 class="doctor-profile-section-title">
+                                                        <i class="bi bi-mortarboard" aria-hidden="true"></i>
+                                                        <span>{{ __('Riwayat Pendidikan') }}</span>
+                                                    </h6>
+                                                    <ol id="doctor-profile-education" class="doctor-timeline"></ol>
+                                                </section>
+
+                                                <section id="doctor-section-certifications" class="doctor-profile-section" hidden>
+                                                    <h6 class="doctor-profile-section-title">
+                                                        <i class="bi bi-award" aria-hidden="true"></i>
+                                                        <span>{{ __('Sertifikat & Penghargaan') }}</span>
+                                                    </h6>
+                                                    <ul id="doctor-profile-certifications" class="doctor-cert-list"></ul>
+                                                </section>
                                             </div>
-                                            {{-- 
-                                            <div class="dokter-info row gx-3 gy-3">
-                                                <!-- Location -->
-                                                <div class="col-12 col-lg-4">
-                                                    <div class="info-box">
-                                                        <div class="info-icon">
-                                                            <i class="bi bi-geo-alt"></i>
-                                                        </div>
-                                                        <div>
-                                                            <div class="info-label">{{ __('Lokasi') }}</div>
-                                                            <div id="doctor-profile-location" style="white-space: pre-line;"></div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <!-- Experience -->
-                                                <div class="col-12 col-lg-4">
-                                                    <div class="info-box">
-                                                        <div class="info-icon">
-                                                            <i class="bi bi-briefcase"></i>
-                                                        </div>
-                                                        <div>
-                                                            <div class="info-label">{{ __('Pengalaman') }}</div>
-                                                            <strong id="doctor-profile-experience" style="white-space: pre-line;"></strong>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <!-- Education -->
-                                                <div class="col-12 col-lg-4">
-                                                    <div class="info-box">
-                                                        <div class="info-icon">
-                                                            <i class="bi bi-mortarboard"></i>
-                                                        </div>
-                                                        <div>
-                                                            <div class="info-label">{{ __('Pendidikan') }}</div>
-                                                            <strong id="doctor-profile-education" style="white-space: pre-line;"></strong>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                             --}}
                                             <!-- CTA -->
                                             <div class="info-button row">
                                                 <div class="button-group col-lg-12">

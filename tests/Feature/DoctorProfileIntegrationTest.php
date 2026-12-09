@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-/** Disiapkan offline, BELUM DIJALANKAN. Semua HTTP menggunakan fake. */
 class DoctorProfileIntegrationTest extends TestCase
 {
     protected function setUp(): void
@@ -24,17 +23,52 @@ class DoctorProfileIntegrationTest extends TestCase
         Http::preventStrayRequests();
     }
 
-    public function test_profile_proxy_uses_paramedic_code_and_effective_language(): void
+    public function test_profile_proxy_uses_paramedic_code_effective_language_and_projects_structured_fields(): void
     {
         Http::fake(['https://cms.invalid/api/v1/cms/doctors/DOC-1*' => Http::response(['data' => $this->profile()], 200)]);
-        $this->getJson('/dokter/profil/DOC-1?lang=en')->assertOk()
+
+        $this->getJson('/dokter/profil/DOC-1?lang=en')
+            ->assertOk()
             ->assertJsonPath('data.paramedic_code', 'DOC-1')
-            ->assertJsonPath('data.education', null);
+            ->assertJsonPath('data.bio', 'Bio awal')
+            ->assertJsonPath('data.specializations.0', 'Coronary Intervention')
+            ->assertJsonPath('data.education.0.degree', 'Cardiology Specialist')
+            ->assertJsonPath('data.education.0.institution', 'Diponegoro University')
+            ->assertJsonPath('data.education.0.year', '2016')
+            ->assertJsonPath('data.certifications.0.title', 'Interventional Fellowship')
+            ->assertJsonPath('data.certifications.0.issuer', 'PERKI')
+            ->assertJsonMissingPath('data.location')
+            ->assertJsonMissingPath('data.experience');
+
         Http::assertSent(function ($request) {
             $timestamp = $request->header('X-Timestamp')[0];
             $signature = base64_encode(hash_hmac('sha256', $timestamp.'TEST-READER', 'test-secret', true));
+
             return str_contains($request->url(), 'lang=en') && $request->hasHeader('X-Signature', $signature);
         });
+    }
+
+    public function test_profile_proxy_normalizes_empty_structured_fields_to_empty_arrays(): void
+    {
+        Http::fake(['https://cms.invalid/api/v1/cms/doctors/DOC-EMPTY*' => Http::response([
+            'data' => [
+                'paramedic_code' => 'DOC-EMPTY',
+                'name' => 'Dokter Kosong',
+                'bio' => null,
+                'specializations' => null,
+                'education' => null,
+                'certifications' => null,
+                'is_active' => true,
+                'is_profile_complete' => false,
+            ],
+        ], 200)]);
+
+        $this->getJson('/dokter/profil/DOC-EMPTY?lang=id')
+            ->assertOk()
+            ->assertJsonPath('data.bio', null)
+            ->assertJsonPath('data.specializations', [])
+            ->assertJsonPath('data.education', [])
+            ->assertJsonPath('data.certifications', []);
     }
 
     public function test_missing_profile_and_upstream_failure_are_different_states(): void
@@ -91,6 +125,27 @@ class DoctorProfileIntegrationTest extends TestCase
 
     private function profile(): array
     {
-        return ['paramedic_code' => 'DOC-1', 'name' => 'Dokter Uji', 'bio' => 'Bio awal', 'education' => null, 'is_active' => true, 'is_profile_complete' => false];
+        return [
+            'paramedic_code' => 'DOC-1',
+            'name' => 'Dokter Uji',
+            'bio' => 'Bio awal',
+            'specializations' => ['Coronary Intervention'],
+            'education' => [
+                [
+                    'degree' => 'Cardiology Specialist',
+                    'institution' => 'Diponegoro University',
+                    'year' => '2016',
+                ],
+            ],
+            'certifications' => [
+                [
+                    'title' => 'Interventional Fellowship',
+                    'issuer' => 'PERKI',
+                    'year' => '2021',
+                ],
+            ],
+            'is_active' => true,
+            'is_profile_complete' => true,
+        ];
     }
 }

@@ -57,7 +57,7 @@ export const I18N = {
         poliNotFound: "Poliklinik tidak ditemukan.",
         poliUnavailable: "Daftar poliklinik belum tersedia.",
         profileLoading: "Memuat profil dokter...",
-        profileEmpty: "Informasi belum diisi.",
+        profileEmpty: "Informasi profil dokter belum tersedia.",
         profileNotFound: "Profil dokter belum tersedia.",
         profileUnavailable:
             "Profil belum dapat dimuat. Silakan coba lagi nanti.",
@@ -119,7 +119,7 @@ export const I18N = {
         poliNotFound: "No clinic found.",
         poliUnavailable: "Clinic list is not available yet.",
         profileLoading: "Loading doctor profile...",
-        profileEmpty: "Information has not been provided.",
+        profileEmpty: "Doctor profile information is not available yet.",
         profileNotFound: "Doctor profile is not available.",
         profileUnavailable:
             "The profile could not be loaded. Please try again later.",
@@ -376,37 +376,200 @@ export function openBookingModal(bookingData) {
 
 export function renderProfile(status, profile = null) {
     const notice = document.getElementById("doctor-profile-status");
-    if (notice) {
-        notice.textContent =
-            status === "ready"
-                ? ""
-                : t(
-                      {
-                          loading: "profileLoading",
-                          not_found: "profileNotFound",
-                          unavailable: "profileUnavailable",
-                      }[status] ?? "profileEmpty",
-                  );
-        notice.hidden = status === "ready";
+    const sectionsWrapper = document.getElementById("doctor-profile-sections");
+    const bioSection = document.getElementById("doctor-section-bio");
+    const bioEl = document.getElementById("doctor-profile-bio");
+    const specSection = document.getElementById("doctor-section-specializations");
+    const specList = document.getElementById("doctor-profile-specializations");
+    const eduSection = document.getElementById("doctor-section-education");
+    const eduList = document.getElementById("doctor-profile-education");
+    const certSection = document.getElementById("doctor-section-certifications");
+    const certList = document.getElementById("doctor-profile-certifications");
+
+    if (bioEl) bioEl.textContent = "";
+    if (specList) specList.innerHTML = "";
+    if (eduList) eduList.innerHTML = "";
+    if (certList) certList.innerHTML = "";
+
+    if (bioSection) bioSection.hidden = true;
+    if (specSection) specSection.hidden = true;
+    if (eduSection) eduSection.hidden = true;
+    if (certSection) certSection.hidden = true;
+    if (sectionsWrapper) sectionsWrapper.hidden = true;
+
+    if (status !== "ready" || !profile) {
+        if (notice) {
+            notice.textContent = t(
+                {
+                    loading: "profileLoading",
+                    not_found: "profileNotFound",
+                    unavailable: "profileUnavailable",
+                }[status] ?? "profileEmpty",
+            );
+            notice.className = `doctor-profile-status ${
+                status === "unavailable" ? "is-error" : status === "loading" ? "is-loading" : "is-empty"
+            }`;
+            notice.hidden = false;
+        }
+        return;
     }
-    for (const field of ["bio", "location", "experience", "education"]) {
-        const element = document.getElementById(`doctor-profile-${field}`);
-        if (element)
-            element.textContent =
-                status === "ready" &&
-                typeof profile?.[field] === "string" &&
-                profile[field].trim()
-                    ? profile[field]
-                    : t("profileEmpty");
+
+    const name = document.getElementById("namaDokter");
+    if (name && profile.name) name.textContent = profile.name;
+    const specialty = document.querySelector("#detailDokter .speciality-title");
+    if (specialty && profile.specialty_name) {
+        specialty.textContent = profile.specialty_name;
     }
-    if (status === "ready" && profile) {
-        const name = document.getElementById("namaDokter");
-        if (name) name.textContent = profile.name;
-        const specialty = document.querySelector(
-            "#detailDokter .speciality-title",
-        );
-        if (specialty && profile.specialty_name)
-            specialty.textContent = profile.specialty_name;
+
+    let renderedSections = 0;
+
+    // 1. Biografi / Tentang Dokter
+    const bioText = typeof profile.bio === "string" ? profile.bio.trim() : "";
+    if (bioText && bioEl && bioSection) {
+        bioEl.textContent = bioText;
+        bioSection.hidden = false;
+        renderedSections++;
+    }
+
+    // 2. Fokus Keahlian / Subspesialisasi (Chip)
+    const specializations = Array.isArray(profile.specializations)
+        ? profile.specializations.filter((item) => typeof item === "string" && item.trim() !== "")
+        : [];
+    if (specializations.length > 0 && specList && specSection) {
+        const frag = document.createDocumentFragment();
+        specializations.forEach((label) => {
+            const li = document.createElement("li");
+            li.className = "doctor-skill-chip";
+            li.textContent = label.trim();
+            frag.appendChild(li);
+        });
+        specList.appendChild(frag);
+        specSection.hidden = false;
+        renderedSections++;
+    }
+
+    // 3. Riwayat Pendidikan (Timeline vertikal)
+    const educationItems = Array.isArray(profile.education)
+        ? profile.education.filter(
+              (item) =>
+                  item &&
+                  typeof item === "object" &&
+                  ((typeof item.institution === "string" && item.institution.trim() !== "") ||
+                      (typeof item.degree === "string" && item.degree.trim() !== "")),
+          )
+        : [];
+    if (educationItems.length > 0 && eduList && eduSection) {
+        const frag = document.createDocumentFragment();
+        educationItems.forEach((item) => {
+            const degree = typeof item.degree === "string" ? item.degree.trim() : "";
+            const institution = typeof item.institution === "string" ? item.institution.trim() : "";
+            const year = typeof item.year === "string" ? item.year.trim() : "";
+
+            const li = document.createElement("li");
+            li.className = "doctor-timeline-item";
+
+            const body = document.createElement("div");
+            body.className = "doctor-timeline-body";
+
+            const header = document.createElement("div");
+            header.className = "doctor-timeline-head";
+
+            const primary = document.createElement("strong");
+            primary.className = "doctor-timeline-primary";
+            primary.textContent = degree || institution;
+            header.appendChild(primary);
+
+            if (year) {
+                const yearBadge = document.createElement("span");
+                yearBadge.className = "doctor-meta-year";
+                yearBadge.textContent = year;
+                header.appendChild(yearBadge);
+            }
+
+            body.appendChild(header);
+
+            if (degree && institution) {
+                const secondary = document.createElement("div");
+                secondary.className = "doctor-timeline-secondary";
+                secondary.textContent = institution;
+                body.appendChild(secondary);
+            }
+
+            li.appendChild(body);
+            frag.appendChild(li);
+        });
+        eduList.appendChild(frag);
+        eduSection.hidden = false;
+        renderedSections++;
+    }
+
+    // 4. Sertifikat & Penghargaan (Daftar opsional)
+    const certifications = Array.isArray(profile.certifications)
+        ? profile.certifications.filter(
+              (item) => item && typeof item === "object" && typeof item.title === "string" && item.title.trim() !== "",
+          )
+        : [];
+    if (certifications.length > 0 && certList && certSection) {
+        const frag = document.createDocumentFragment();
+        certifications.forEach((item) => {
+            const title = item.title.trim();
+            const issuer = typeof item.issuer === "string" ? item.issuer.trim() : "";
+            const year = typeof item.year === "string" ? item.year.trim() : "";
+
+            const li = document.createElement("li");
+            li.className = "doctor-cert-item";
+
+            const iconWrap = document.createElement("span");
+            iconWrap.className = "doctor-cert-icon";
+            iconWrap.setAttribute("aria-hidden", "true");
+            iconWrap.innerHTML = '<i class="bi bi-award"></i>';
+
+            const content = document.createElement("div");
+            content.className = "doctor-cert-content";
+
+            const head = document.createElement("div");
+            head.className = "doctor-cert-head";
+
+            const titleEl = document.createElement("strong");
+            titleEl.className = "doctor-cert-title";
+            titleEl.textContent = title;
+            head.appendChild(titleEl);
+
+            if (year) {
+                const yearBadge = document.createElement("span");
+                yearBadge.className = "doctor-meta-year";
+                yearBadge.textContent = year;
+                head.appendChild(yearBadge);
+            }
+
+            content.appendChild(head);
+
+            if (issuer) {
+                const issuerEl = document.createElement("div");
+                issuerEl.className = "doctor-cert-issuer";
+                issuerEl.textContent = issuer;
+                content.appendChild(issuerEl);
+            }
+
+            li.appendChild(iconWrap);
+            li.appendChild(content);
+            frag.appendChild(li);
+        });
+        certList.appendChild(frag);
+        certSection.hidden = false;
+        renderedSections++;
+    }
+
+    if (renderedSections > 0) {
+        if (sectionsWrapper) sectionsWrapper.hidden = false;
+        if (notice) {
+            notice.textContent = "";
+            notice.hidden = true;
+        }
+    } else if (notice) {
+        notice.textContent = t("profileEmpty");
+        notice.className = "doctor-profile-status is-empty";
+        notice.hidden = false;
     }
 }
 
