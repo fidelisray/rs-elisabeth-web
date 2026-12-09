@@ -1,0 +1,59 @@
+@import "./_thematic-base.css";
+
+/* Liturgical Plum and Dawn Gold preset tokens (data-theme="easter"). */
+html[data-theme="easter"] {
+    --theme-surface-deep: #321647;
+    --theme-deep-rgb: 50, 22, 71;
+    --theme-surface-mid: #401e59;
+    --theme-surface-base: #4c2669;
+    --theme-surface-rgb: 76, 38, 105;
+    --theme-surface-bright: #603282;
+    --theme-gold-light: #f5d78e;
+    --theme-gold-light-rgb: 245, 215, 142;
+    --theme-gold-champagne: #f5d78e;
+    --theme-gold-mid: #e2bd68;
+    --theme-gold-border: #c9a148;
+    --theme-gold-border-rgb: 201, 161, 72;
+    --theme-cream-bg: #faf7fc;
+    --theme-cream-mid: #f3edf8;
+    --theme-cream-deep: #ece3f4;
+    --theme-blush-soft: #f6f1fa;
+    --theme-blush-active: #eee6f5;
+    --theme-blush-pressed: #e2d4ef;
+    --theme-espresso: #241233;
+    --theme-espresso-rgb: 36, 18, 51;
+    --theme-shadow-dark-rgb: 26, 10, 38;
+    --theme-badge-accent: #5b21b6;
+    --theme-badge-accent-rgb: 91, 33, 182;
+    --theme-badge-accent-bg: #f5f3ff;
+    --theme-today-bg: #fef9eb;
+    --theme-divider-clip-path: polygon(50% 0%, 84% 50%, 50% 100%, 16% 50%);
+    --theme-divider-radius: 50%;
+    --theme-doctor-silhouette-filter: hue-rotate(74deg) saturate(0.76) brightness(0.58) contrast(1.12);
+
+    --primary-color: #4c2669;
+    --secondary-color: #401e59;
+    --secondary-darker-color: #321647;
+    --primary-darker-color: #241233;
+    --accent-color: #f5d78e;
+    --primary-lighter-color: #f5d78e;
+    --background-color: #ece3f4;
+    --bg-soft-beige: #faf7fc;
+    --bg-warm-beige: #f3edf8;
+
+    --brand-blue-dark: #321647;
+    --brand-blue: #4c2669;
+    --brand-blue-light: #603282;
+    --rp-blue-dark: #321647;
+    --rp-blue: #4c2669;
+    --rp-blue-light: #603282;
+    --mayo-primary-blue: #4c2669;
+    --mayo-hover-blue: #321647;
+
+    --bs-primary: #4c2669;
+    --bs-primary-rgb: 76, 38, 105;
+    --bs-link-color: #4c2669;
+    --bs-link-color-rgb: 76, 38, 105;
+    --bs-link-hover-color: #321647;
+    --bs-link-hover-color-rgb: 50, 22, 71;
+}

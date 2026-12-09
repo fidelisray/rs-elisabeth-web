@@ -137,6 +137,46 @@ class SiteThemeDto
         return $this->themeKey !== 'default';
     }
 
+    public function stylesheetEntry(): ?string
+    {
+        if (! $this->isThematic()) {
+            return null;
+        }
+
+        $entry = config("thematic_ui.presets.{$this->themeKey}.stylesheet");
+
+        return is_string($entry) && trim($entry) !== '' ? trim($entry) : null;
+    }
+
+    /**
+     * Returns localized particle toggle metadata for the active seasonal preset.
+     *
+     * @return array{
+     *     icon: string,
+     *     label_pause: string,
+     *     label_play: string,
+     *     text_pause: string,
+     *     text_play: string
+     * }
+     */
+    public function ambientEffect(?string $locale = null): array
+    {
+        $targetLocale = in_array($locale, ['id', 'en'], true) ? $locale : app()->getLocale();
+
+        /** @var array<string, mixed> $effect */
+        $effect = config("thematic_ui.presets.{$this->themeKey}.ambient_effect", []);
+
+        return [
+            'icon' => is_string($effect['icon'] ?? null) && trim($effect['icon']) !== ''
+                ? trim($effect['icon'])
+                : 'fa-regular fa-snowflake',
+            'label_pause' => (string) __((string) ($effect['label_pause_key'] ?? 'Jeda efek salju'), [], $targetLocale),
+            'label_play' => (string) __((string) ($effect['label_play_key'] ?? 'Aktifkan efek salju'), [], $targetLocale),
+            'text_pause' => (string) __((string) ($effect['text_pause_key'] ?? 'Efek Salju'), [], $targetLocale),
+            'text_play' => (string) __((string) ($effect['text_play_key'] ?? 'Salju Dijeda'), [], $targetLocale),
+        ];
+    }
+
     public function isWithinSchedule(?Carbon $now = null): bool
     {
         if (! $this->isThematic()) {

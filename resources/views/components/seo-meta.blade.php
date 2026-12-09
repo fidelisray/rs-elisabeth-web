@@ -18,9 +18,13 @@
 <link rel="icon" type="image/png" href="{{ Vite::asset('resources/images/web-icon.webp') }}">
 <title>{{ $title ?? 'RS St. Elisabeth Semarang' }}</title>
 @if (($activeSiteTheme ?? null)?->isThematic())
+@php
+    $themeStylesheet = $activeSiteTheme->stylesheetEntry();
+    $thematicAssets = array_values(array_filter([
+        $themeStylesheet,
+        'resources/js/components/thematic-ui.js',
+    ]));
+@endphp
 <meta name="site-theme" content="{{ $activeSiteTheme->themeKey }}">
-@vite([
-    'resources/css/themes/thematic-ui.css',
-    'resources/js/components/thematic-ui.js',
-])
+@vite($thematicAssets)
 @endif

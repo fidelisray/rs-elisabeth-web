@@ -1,0 +1,59 @@
+@import "./_thematic-base.css";
+
+/* Midnight Navy and Champagne Gold preset tokens (data-theme="new_year"). */
+html[data-theme="new_year"] {
+    --theme-surface-deep: #0b1c38;
+    --theme-deep-rgb: 11, 28, 56;
+    --theme-surface-mid: #12294d;
+    --theme-surface-base: #1b365d;
+    --theme-surface-rgb: 27, 54, 93;
+    --theme-surface-bright: #254778;
+    --theme-gold-light: #f6d98e;
+    --theme-gold-light-rgb: 246, 217, 142;
+    --theme-gold-champagne: #f6d98e;
+    --theme-gold-mid: #e8c468;
+    --theme-gold-border: #cfa443;
+    --theme-gold-border-rgb: 207, 164, 67;
+    --theme-cream-bg: #f7f9fc;
+    --theme-cream-mid: #eef3fa;
+    --theme-cream-deep: #e6eef8;
+    --theme-blush-soft: #f2f6fc;
+    --theme-blush-active: #e7effa;
+    --theme-blush-pressed: #d8e5f7;
+    --theme-espresso: #0f1f3d;
+    --theme-espresso-rgb: 15, 31, 61;
+    --theme-shadow-dark-rgb: 7, 18, 36;
+    --theme-badge-accent: #1e40af;
+    --theme-badge-accent-rgb: 30, 64, 175;
+    --theme-badge-accent-bg: #eff6ff;
+    --theme-today-bg: #fef9eb;
+    --theme-divider-clip-path: polygon(50% 0%, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0% 50%, 37% 37%);
+    --theme-divider-radius: 0;
+    --theme-doctor-silhouette-filter: hue-rotate(16deg) saturate(0.75) brightness(0.55) contrast(1.12);
+
+    --primary-color: #1b365d;
+    --secondary-color: #12294d;
+    --secondary-darker-color: #0b1c38;
+    --primary-darker-color: #0f1f3d;
+    --accent-color: #f6d98e;
+    --primary-lighter-color: #f6d98e;
+    --background-color: #eaf0f8;
+    --bg-soft-beige: #f7f9fc;
+    --bg-warm-beige: #eef3fa;
+
+    --brand-blue-dark: #0b1c38;
+    --brand-blue: #1b365d;
+    --brand-blue-light: #254778;
+    --rp-blue-dark: #0b1c38;
+    --rp-blue: #1b365d;
+    --rp-blue-light: #254778;
+    --mayo-primary-blue: #1b365d;
+    --mayo-hover-blue: #0b1c38;
+
+    --bs-primary: #1b365d;
+    --bs-primary-rgb: 27, 54, 93;
+    --bs-link-color: #1b365d;
+    --bs-link-color-rgb: 27, 54, 93;
+    --bs-link-hover-color: #0b1c38;
+    --bs-link-hover-color-rgb: 11, 28, 56;
+}

@@ -9,6 +9,7 @@
 @if ($shouldRender)
     @php
         $modal = $theme->localizedModal();
+        $effect = $theme->ambientEffect();
     @endphp
     <div
         class="modal fade thematic-greeting-modal"
@@ -27,7 +28,7 @@
                     type="button"
                     class="thematic-modal-close"
                     data-bs-dismiss="modal"
-                    aria-label="{{ __('Tutup ucapan Natal') }}"
+                    aria-label="{{ __('Tutup ucapan') }}"
                 >
                     <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
@@ -49,7 +50,7 @@
                 <div class="modal-body thematic-modal-body text-center">
                     @if ($modal['badge'] !== '')
                         <div class="thematic-modal-badge">
-                            <i class="fa-solid fa-star" aria-hidden="true"></i>
+                            <i class="{{ $effect['icon'] }}" aria-hidden="true"></i>
                             <span>{{ $modal['badge'] }}</span>
                         </div>
                     @endif

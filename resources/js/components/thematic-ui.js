@@ -17,6 +17,92 @@ function writeStorage(key, value) {
     }
 }
 
+function drawFourPointStar(ctx, x, y, radius) {
+    const inner = radius * 0.32;
+    ctx.beginPath();
+    ctx.moveTo(x, y - radius);
+    ctx.lineTo(x + inner, y - inner);
+    ctx.lineTo(x + radius, y);
+    ctx.lineTo(x + inner, y + inner);
+    ctx.lineTo(x, y + radius);
+    ctx.lineTo(x - inner, y + inner);
+    ctx.lineTo(x - radius, y);
+    ctx.lineTo(x - inner, y - inner);
+    ctx.closePath();
+    ctx.fill();
+}
+
+function drawAmbientParticle(ctx, style, p) {
+    if (style === "new_year") {
+        const twinkle = 0.65 + 0.35 * Math.sin(p.phase * 1.8);
+        ctx.fillStyle = p.variant === 0
+            ? `rgba(246, 217, 142, ${(p.alpha * twinkle).toFixed(3)})`
+            : `rgba(255, 255, 255, ${(p.alpha * twinkle).toFixed(3)})`;
+        drawFourPointStar(ctx, p.x, p.y, p.r * 1.75);
+        return;
+    }
+
+    if (style === "lunar_new_year") {
+        const glow = 0.72 + 0.28 * Math.sin(p.phase * 1.4);
+        ctx.fillStyle = p.variant === 0
+            ? `rgba(247, 208, 107, ${(p.alpha * glow).toFixed(3)})`
+            : `rgba(255, 244, 214, ${(p.alpha * glow).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.r * 0.95, p.r * 1.35, 0, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+    }
+
+    if (style === "ramadan") {
+        const glow = 0.68 + 0.32 * Math.sin(p.phase * 1.5);
+        ctx.fillStyle = `rgba(244, 213, 141, ${(p.alpha * glow).toFixed(3)})`;
+        if (p.variant === 0) {
+            drawFourPointStar(ctx, p.x, p.y, p.r * 1.6);
+        } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * 1.05, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        return;
+    }
+
+    if (style === "easter") {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.phase * 0.6);
+        ctx.fillStyle = p.variant === 0
+            ? `rgba(245, 215, 142, ${p.alpha.toFixed(3)})`
+            : `rgba(255, 255, 255, ${p.alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r * 1.4, p.r * 0.75, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        return;
+    }
+
+    if (style === "independence") {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.phase * 0.9);
+        const palette = [
+            `rgba(255, 255, 255, ${p.alpha.toFixed(3)})`,
+            `rgba(245, 208, 122, ${p.alpha.toFixed(3)})`,
+            `rgba(254, 202, 202, ${p.alpha.toFixed(3)})`,
+        ];
+        ctx.fillStyle = palette[p.variant % palette.length];
+        ctx.fillRect(-p.r * 1.2, -p.r * 0.55, p.r * 2.4, p.r * 1.1);
+        ctx.restore();
+        return;
+    }
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.variant === 0
+        ? `rgba(247, 217, 131, ${p.alpha.toFixed(3)})`
+        : `rgba(255, 255, 255, ${p.alpha.toFixed(3)})`;
+    ctx.fill();
+}
+
 function initAmbientSnow() {
     const canvases = Array.from(document.querySelectorAll("[data-thematic-snow-canvas]"));
     const toggles = Array.from(document.querySelectorAll("[data-thematic-snow-toggle]"));
@@ -33,11 +119,11 @@ function initAmbientSnow() {
         toggles.forEach((btn) => {
             btn.setAttribute("aria-pressed", effectivelyPaused ? "true" : "false");
             const label = effectivelyPaused
-                ? btn.getAttribute("data-label-play") || "Aktifkan efek salju"
-                : btn.getAttribute("data-label-pause") || "Jeda efek salju";
+                ? btn.getAttribute("data-label-play") || "Aktifkan efek"
+                : btn.getAttribute("data-label-pause") || "Jeda efek";
             const text = effectivelyPaused
-                ? btn.getAttribute("data-text-play") || "Salju Dijeda"
-                : btn.getAttribute("data-text-pause") || "Efek Salju";
+                ? btn.getAttribute("data-text-play") || "Efek Dijeda"
+                : btn.getAttribute("data-text-pause") || "Efek Aktif";
 
             btn.setAttribute("aria-label", label);
             btn.setAttribute("title", label);
@@ -50,25 +136,35 @@ function initAmbientSnow() {
 
     const instances = canvases.map((canvas) => {
         const ctx = canvas.getContext("2d");
+        const style = canvas.getAttribute("data-particle-style") || "christmas";
+        const risesUpward = style === "lunar_new_year" || style === "ramadan";
         let width = 0;
         let height = 0;
         let particles = [];
         let rafId = null;
         let inViewport = true;
 
-        const targetCount = () => (window.innerWidth < 768 ? 11 : 22);
+        const targetCount = () => {
+            if (window.innerWidth < 576) {
+                return 11;
+            }
+            if (window.innerWidth < 992) {
+                return 16;
+            }
+            return 22;
+        };
 
         const seedParticles = () => {
             const count = targetCount();
             particles = Array.from({ length: count }, (_, idx) => ({
                 x: Math.random() * Math.max(width, 320),
                 y: Math.random() * Math.max(height, 180),
-                r: 1.2 + Math.random() * 2.1,
-                speedY: 0.24 + Math.random() * 0.42,
-                driftAmp: 0.25 + Math.random() * 0.45,
+                r: 1.3 + Math.random() * 2.1,
+                speedY: 0.22 + Math.random() * 0.4,
+                driftAmp: 0.22 + Math.random() * 0.42,
                 phase: (idx * 0.7) + Math.random() * Math.PI * 2,
-                alpha: 0.28 + Math.random() * 0.42,
-                goldTint: idx % 4 === 0,
+                alpha: 0.26 + Math.random() * 0.4,
+                variant: idx % 3,
             }));
         };
 
@@ -136,26 +232,24 @@ function initAmbientSnow() {
             ctx.clearRect(0, 0, width, height);
 
             for (const p of particles) {
-                p.y += p.speedY;
+                p.y += risesUpward ? -p.speedY : p.speedY;
                 p.phase += 0.012;
                 p.x += Math.sin(p.phase) * p.driftAmp;
 
-                if (p.y > height + p.r) {
+                if (risesUpward && p.y < -p.r * 2) {
+                    p.y = height + p.r * 2;
+                    p.x = Math.random() * width;
+                } else if (!risesUpward && p.y > height + p.r * 2) {
                     p.y = -p.r * 2;
                     p.x = Math.random() * width;
                 }
-                if (p.x > width + p.r) {
-                    p.x = -p.r;
-                } else if (p.x < -p.r) {
-                    p.x = width + p.r;
+                if (p.x > width + p.r * 2) {
+                    p.x = -p.r * 2;
+                } else if (p.x < -p.r * 2) {
+                    p.x = width + p.r * 2;
                 }
 
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                ctx.fillStyle = p.goldTint
-                    ? `rgba(247, 217, 131, ${p.alpha})`
-                    : `rgba(255, 255, 255, ${p.alpha})`;
-                ctx.fill();
+                drawAmbientParticle(ctx, style, p);
             }
 
             rafId = window.requestAnimationFrame(tick);

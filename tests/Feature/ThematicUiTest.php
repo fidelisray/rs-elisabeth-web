@@ -524,4 +524,69 @@ class ThematicUiTest extends TestCase
             ->assertSee('data-target="facility-3-tesla-mri"', false)
             ->assertSee('data-alt-slugs="3-tesla-mri|mri-3-tesla"', false);
     }
+
+    public function test_all_six_curated_presets_render_dedicated_bundle_svg_ornaments_particles_and_bilingual_modal(): void
+    {
+        config(['thematic_ui.cms_enabled' => false]);
+
+        $expectedPresets = [
+            'christmas' => [
+                'stylesheet' => 'resources/css/themes/theme-christmas.css',
+                'particle_label_id' => 'Efek Salju',
+                'svg_id' => 'rsesXmasBg',
+                'title_id' => 'Damai Natal Menyertai Anda dan Keluarga',
+            ],
+            'new_year' => [
+                'stylesheet' => 'resources/css/themes/theme-new-year.css',
+                'particle_label_id' => 'Efek Kilau',
+                'svg_id' => 'rsesNyBg',
+                'title_id' => 'Menyambut Tahun Baru dengan Kesehatan dan Harapan',
+            ],
+            'lunar_new_year' => [
+                'stylesheet' => 'resources/css/themes/theme-lunar-new-year.css',
+                'particle_label_id' => 'Efek Lampion',
+                'svg_id' => 'rsesLnyBg',
+                'title_id' => 'Gong Xi Fa Cai, Sehat dan Sejahtera Bersama',
+            ],
+            'ramadan' => [
+                'stylesheet' => 'resources/css/themes/theme-ramadan.css',
+                'particle_label_id' => 'Efek Lentera',
+                'svg_id' => 'rsesRamBg',
+                'title_id' => 'Salam Hangat di Bulan Penuh Berkah',
+            ],
+            'easter' => [
+                'stylesheet' => 'resources/css/themes/theme-easter.css',
+                'particle_label_id' => 'Efek Fajar',
+                'svg_id' => 'rsesEasBg',
+                'title_id' => 'Damai dan Pengharapan Paskah bagi Anda',
+            ],
+            'independence' => [
+                'stylesheet' => 'resources/css/themes/theme-independence.css',
+                'particle_label_id' => 'Efek Perayaan',
+                'svg_id' => 'rsesIndBg',
+                'title_id' => 'Dirgahayu Kemerdekaan Republik Indonesia',
+            ],
+        ];
+
+        $this->assertNull(SiteThemeDto::defaultTheme()->stylesheetEntry());
+
+        foreach ($expectedPresets as $themeKey => $meta) {
+            $dto = SiteThemeDto::fromPreset($themeKey, true);
+            $this->assertSame($meta['stylesheet'], $dto->stylesheetEntry());
+
+            $enModal = $dto->localizedModal('en');
+            $this->assertNotSame('', $enModal['title']);
+            $this->assertNotSame('', $enModal['message']);
+
+            $response = $this->get("/?theme_preview={$themeKey}");
+            $response->assertOk()
+                ->assertSee("data-theme=\"{$themeKey}\"", false)
+                ->assertSee("<meta name=\"site-theme\" content=\"{$themeKey}\">", false)
+                ->assertSee("data-particle-style=\"{$themeKey}\"", false)
+                ->assertSee($meta['particle_label_id'])
+                ->assertSee($meta['svg_id'], false)
+                ->assertSee($meta['title_id'])
+                ->assertSee('aria-label="Tutup ucapan"', false);
+        }
+    }
 }
