@@ -6,12 +6,22 @@
     /** @var \App\DTOs\Cms\PromotionDto $promotion */
     $priceItems = $promotion->featuredPriceItems(3);
     $categorySlug = $promotion->category_slug ?? '';
+    $categoryName = $promotion->category_name ?? '';
+    $modalDesc = !empty($promotion->description) ? $promotion->description : '<p>' . e($promotion->shortSummary()) . '</p>';
 @endphp
 
 <article
     class="promo-featured-card"
     data-promo-featured
+    data-promo-card
+    data-promo-id="{{ $promotion->id }}"
     data-category="{{ $categorySlug }}"
+    data-category-name="{{ $categoryName }}"
+    data-title="{{ $promotion->title }}"
+    data-desc="{{ $modalDesc }}"
+    data-img="{{ $promotion->posterUrl() }}"
+    data-wa-url="{{ $promotion->whatsappUrl() }}"
+    data-detail-url="{{ $promotion->detailUrl() }}"
     aria-labelledby="promo-featured-title-{{ $promotion->id }}"
 >
     <div class="promo-featured-media promo-skeleton" data-promo-skeleton>

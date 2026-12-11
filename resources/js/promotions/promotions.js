@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     initPosterSkeletons();
     initPromotionCatalogFilter();
+    initPromoQuickViewModal();
 });
 
 function initPosterSkeletons() {
@@ -162,4 +163,94 @@ function initPromotionCatalogFilter() {
         : (root.getAttribute('data-initial-category') || '');
 
     applyFilter(initialCategory, false);
+}
+
+function initPromoQuickViewModal() {
+    const promoModal = document.getElementById('promoModal');
+    if (!promoModal) return;
+
+    const modalImg = promoModal.querySelector('#promoModalImg');
+    const modalCategory = promoModal.querySelector('#promoModalCategory');
+    const modalTitle = promoModal.querySelector('#promoModalTitle');
+    const modalDesc = promoModal.querySelector('#promoModalDesc');
+    const modalWaBtn = promoModal.querySelector('#promoModalWaBtn');
+    const modalDetailBtn = promoModal.querySelector('#promoModalDetailBtn');
+    const modalLeadBtn = promoModal.querySelector('#promoModalLeadBtn');
+    const defaultCategoryLabel = modalCategory
+        ? (modalCategory.getAttribute('data-default-label') || 'Info Spesial')
+        : 'Info Spesial';
+
+    function hasOtherOpenModal() {
+        return Boolean(document.querySelector('.modal.show:not(#promoModal)'));
+    }
+
+    function populatePromoModal(card) {
+        if (!card) return;
+
+        const title = card.getAttribute('data-title') || '';
+        const desc = card.getAttribute('data-desc') || '';
+        const img = card.getAttribute('data-img') || '';
+        const categoryName = (card.getAttribute('data-category-name') || '').trim();
+        const waUrl = card.getAttribute('data-wa-url') || '';
+        const detailUrl = card.getAttribute('data-detail-url') || '';
+        const promoId = card.getAttribute('data-promo-id') || '';
+
+        if (modalTitle) {
+            modalTitle.textContent = title;
+        }
+        if (modalCategory) {
+            modalCategory.textContent = categoryName || defaultCategoryLabel;
+        }
+        if (modalDesc) {
+            modalDesc.innerHTML = desc;
+        }
+        if (modalImg) {
+            modalImg.src = img;
+            modalImg.alt = title || 'Promo';
+        }
+        if (modalWaBtn && waUrl) {
+            modalWaBtn.href = waUrl;
+        }
+        if (modalDetailBtn && detailUrl) {
+            modalDetailBtn.href = detailUrl;
+        }
+        if (modalLeadBtn) {
+            modalLeadBtn.setAttribute('data-lead-source-id', promoId);
+            modalLeadBtn.setAttribute('data-lead-context-title', title);
+        }
+    }
+
+    promoModal.addEventListener('show.bs.modal', (event) => {
+        if (hasOtherOpenModal()) {
+            event.preventDefault();
+            return;
+        }
+
+        const trigger = event.relatedTarget;
+        if (trigger && trigger.hasAttribute('data-promo-card')) {
+            populatePromoModal(trigger);
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+
+        const interactive = event.target.closest('a, button, [data-crm-lead-trigger]');
+        if (interactive) {
+            return;
+        }
+
+        const card = event.target.closest('[data-promo-card]');
+        if (!card || hasOtherOpenModal()) {
+            return;
+        }
+
+        populatePromoModal(card);
+
+        if (window.bootstrap && window.bootstrap.Modal) {
+            window.bootstrap.Modal.getOrCreateInstance(promoModal).show(card);
+        }
+    });
 }

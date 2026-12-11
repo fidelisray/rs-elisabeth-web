@@ -1571,27 +1571,33 @@ html[data-theme]:not([data-theme="default"]) .inpatient-room-card .room-tags .ta
     border-color: rgba(var(--theme-surface-rgb), 0.2);
 }
 
-html[data-theme]:not([data-theme="default"]) .inpatient-room-card .room-card-cta {
+html[data-theme]:not([data-theme="default"]) .inpatient-room-card .room-card-cta,
+html[data-theme]:not([data-theme="default"]) .promo-card .promo-card-cta {
     border-top-color: rgba(var(--theme-surface-rgb), 0.1);
 }
 
-html[data-theme]:not([data-theme="default"]) .inpatient-room-card .btn-detail {
+html[data-theme]:not([data-theme="default"]) .inpatient-room-card .btn-detail,
+html[data-theme]:not([data-theme="default"]) .promo-card .btn-promo-detail {
     color: var(--theme-surface-base);
     border-color: var(--theme-surface-base);
 }
 
-html[data-theme]:not([data-theme="default"]) .inpatient-room-card .btn-detail:hover {
+html[data-theme]:not([data-theme="default"]) .inpatient-room-card .btn-detail:hover,
+html[data-theme]:not([data-theme="default"]) .promo-card .btn-promo-detail:hover {
     background: var(--theme-surface-base);
     color: #ffffff;
     box-shadow: 0 6px 16px rgba(var(--theme-surface-rgb), 0.24);
 }
 
 html[data-theme]:not([data-theme="default"]) .inpatient-room-card .btn-detail:focus-visible,
-html[data-theme]:not([data-theme="default"]) .inpatient-room-card .btn-wa-icon:focus-visible {
+html[data-theme]:not([data-theme="default"]) .inpatient-room-card .btn-wa-icon:focus-visible,
+html[data-theme]:not([data-theme="default"]) .promo-card .btn-promo-detail:focus-visible,
+html[data-theme]:not([data-theme="default"]) .promo-card .btn-promo-wa-icon:focus-visible {
     outline-color: var(--theme-surface-deep);
 }
 
-html[data-theme]:not([data-theme="default"]) .room-cta-card {
+html[data-theme]:not([data-theme="default"]) .room-cta-card,
+html[data-theme]:not([data-theme="default"]) .promo-cta-card {
     background: linear-gradient(
         135deg,
         var(--theme-surface-deep) 0%,
@@ -1602,7 +1608,8 @@ html[data-theme]:not([data-theme="default"]) .room-cta-card {
     box-shadow: 0 18px 44px rgba(var(--theme-deep-rgb), 0.22);
 }
 
-html[data-theme]:not([data-theme="default"]) .room-cta-card::after {
+html[data-theme]:not([data-theme="default"]) .room-cta-card::after,
+html[data-theme]:not([data-theme="default"]) .promo-cta-card::after {
     background: radial-gradient(
         circle,
         rgba(var(--theme-gold-light-rgb), 0.22) 0%,
@@ -1611,12 +1618,16 @@ html[data-theme]:not([data-theme="default"]) .room-cta-card::after {
 }
 
 html[data-theme]:not([data-theme="default"]) .room-cta-card .btn-cta-white,
-html[data-theme]:not([data-theme="default"]) .room-cta-card .btn-cta-white:hover {
+html[data-theme]:not([data-theme="default"]) .room-cta-card .btn-cta-white:hover,
+html[data-theme]:not([data-theme="default"]) .promo-cta-card .btn-cta-white,
+html[data-theme]:not([data-theme="default"]) .promo-cta-card .btn-cta-white:hover {
     color: var(--theme-surface-deep);
 }
 
 html[data-theme]:not([data-theme="default"]) .room-cta-card .btn-cta-white:focus-visible,
-html[data-theme]:not([data-theme="default"]) .room-cta-card .btn-cta-outline:focus-visible {
+html[data-theme]:not([data-theme="default"]) .room-cta-card .btn-cta-outline:focus-visible,
+html[data-theme]:not([data-theme="default"]) .promo-cta-card .btn-cta-white:focus-visible,
+html[data-theme]:not([data-theme="default"]) .promo-cta-card .btn-cta-outline:focus-visible {
     outline-color: var(--theme-gold-light);
 }
 
@@ -1833,11 +1844,6 @@ html[data-theme]:not([data-theme="default"]) .facility-cta .btn-outline-facility
 }
 
 /* Supporting pages: promotions, news/articles detail, about, customer info, library, feedback, forms */
-html[data-theme]:not([data-theme="default"]) .promo-hero,
-html[data-theme]:not([data-theme="default"]) .promo-detail-hero {
-    background: linear-gradient(120deg, var(--theme-surface-deep) 0%, var(--theme-surface-base) 56%, var(--theme-surface-bright) 100%);
-}
-
 html[data-theme]:not([data-theme="default"]) .promo-chip.is-active,
 html[data-theme]:not([data-theme="default"]) .promo-btn-primary {
     background: var(--theme-surface-base);
@@ -1855,11 +1861,7 @@ html[data-theme]:not([data-theme="default"]) .promo-detail-category-chip {
     color: var(--theme-surface-base);
 }
 
-html[data-theme]:not([data-theme="default"]) .promo-page {
-    background-color: var(--theme-cream-bg);
-}
-
-/* Medical Safety Guard: WhatsApp CTA tetap hijau #15803D pada seluruh tema musiman */
+/* Medical Safety Guard: WhatsApp CTA tetap hijau (#15803D teks, #25D366 ikon original) pada seluruh tema musiman */
 html[data-theme]:not([data-theme="default"]) .promo-btn-wa {
     background-color: #15803d !important;
     color: #ffffff !important;
@@ -1867,6 +1869,16 @@ html[data-theme]:not([data-theme="default"]) .promo-btn-wa {
 
 html[data-theme]:not([data-theme="default"]) .promo-btn-wa:hover {
     background-color: #166534 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme]:not([data-theme="default"]) .btn-promo-wa-icon {
+    background-color: #25d366 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme]:not([data-theme="default"]) .btn-promo-wa-icon:hover {
+    background-color: #1ebe5d !important;
     color: #ffffff !important;
 }
 

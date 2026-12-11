@@ -12,10 +12,12 @@ body.promo-body {
     --promo-wa: #15803d;
     --promo-wa-hover: #166534;
     --promo-wa-active: #14532d;
+    --promo-wa-original: #25d366;
+    --promo-wa-original-hover: #1ebe5d;
+    --promo-wa-original-active: #189d4c;
     --promo-ink: #0f172a;
     --promo-ink-secondary: #475569;
     --promo-ink-muted: #64748b;
-    --promo-bg: #f5f8fc;
     --promo-surface: #ffffff;
     --promo-media-bg: #f1f5f9;
     --promo-border: #e8eef5;
@@ -33,7 +35,7 @@ body.promo-body {
     font-size: 14px;
     line-height: 1.55;
     color: var(--promo-ink);
-    background-color: var(--promo-bg);
+    background: transparent;
     overflow-x: clip;
 }
 
@@ -52,55 +54,24 @@ body.promo-body {
     cursor: not-allowed;
 }
 
-.promo-container {
+.promo-container,
+section#hero-section.promo-hero-section .hero-inner-container,
+section#hero-section.promo-detail-hero-section .hero-inner-container {
     width: 100%;
     max-width: 1200px;
     margin-inline: auto;
     padding-inline: 20px;
 }
 
-/* 1. Hero section (full-bleed gradient, konten terpusat dalam max-width 1200px) */
-.promo-hero {
-    background: linear-gradient(120deg, var(--promo-primary) 0%, var(--promo-primary-dark) 52%, var(--promo-cyan) 100%);
-    color: #ffffff;
-    padding: 40px 0 72px;
+/* 1. Penyesuaian ruang bawah pada hero global agar bar filter melayang tidak menumpuk teks hero */
+section#hero-section.promo-hero-section {
+    padding-bottom: 4.75rem;
 }
 
-.promo-hero-eyebrow {
-    display: inline-block;
-    background: rgba(255, 255, 255, 0.16);
-    color: #ffffff;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 6px 14px;
-    border-radius: 999px;
-    margin-bottom: 16px;
-}
-
-.promo-hero-title {
-    font-family: "Poppins", sans-serif;
-    font-size: clamp(1.75rem, 6vw, 2.5rem);
-    font-weight: 700;
-    line-height: 1.18;
-    letter-spacing: -0.02em;
-    color: #ffffff;
-    max-width: 720px;
-    margin: 0 0 14px;
-}
-
-.promo-hero-subtitle {
-    font-size: clamp(0.9375rem, 1.4vw, 1rem);
-    line-height: 1.6;
-    color: #e6f2fd;
-    max-width: 600px;
-    margin: 0;
-}
-
-/* 2. Floating category filter bar (-34px overlap) */
+/* 2. Floating category filter bar (-35px overlap di dalam #promotions-list) */
 .promo-filter-wrap {
-    margin-top: -34px;
+    margin-top: -35px;
+    margin-bottom: 28px;
     position: relative;
     z-index: 5;
 }
@@ -175,15 +146,18 @@ body.promo-body {
 
 .promo-chip:focus-visible,
 .promo-btn:focus-visible,
-.promo-detail-category-chip:focus-visible,
-.promo-breadcrumb a:focus-visible {
+.promo-detail-category-chip:focus-visible {
     outline: 3px solid var(--promo-primary);
     outline-offset: 2px;
 }
 
-/* 3. Main catalog section */
+/* 3. Main catalog section (padding-top 1px mencegah margin-collapse dari .promo-filter-wrap) */
 .promo-catalog-section {
-    padding: 28px 0 64px;
+    padding: 1px 0 64px;
+}
+
+.promo-catalog-body {
+    padding-top: 0;
 }
 
 .promo-catalog-section--empty {
@@ -407,6 +381,22 @@ body.promo-body {
     color: var(--promo-primary);
 }
 
+.promo-btn-dismiss {
+    background-color: #f1f5f9;
+    color: var(--promo-ink);
+    border-color: var(--promo-border-strong);
+}
+
+.promo-btn-dismiss:hover {
+    background-color: #e2e8f0;
+    color: var(--promo-ink);
+}
+
+.promo-card[data-promo-card],
+.promo-featured-card[data-promo-card] {
+    cursor: pointer;
+}
+
 /* 5. Section Heading + Live Count */
 .promo-grid-section {
     margin-bottom: 36px;
@@ -467,32 +457,11 @@ body.promo-body {
     position: relative;
 }
 
-.promo-card-category {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    z-index: 3;
-    display: inline-flex;
-    align-items: center;
-    background: #ffffff;
-    color: var(--promo-ink);
-    font-size: 11.5px;
-    font-weight: 600;
-    line-height: 1.2;
-    padding: 6px 10px;
-    border-radius: var(--promo-radius-chip);
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
-    max-width: calc(100% - 24px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
 .promo-card-body {
     display: flex;
     flex-direction: column;
     flex: 1;
-    padding: 18px;
+    padding: 16px 18px 18px;
     min-width: 0;
 }
 
@@ -502,7 +471,7 @@ body.promo-body {
     font-weight: 600;
     line-height: 1.38;
     color: var(--promo-ink);
-    margin: 0 0 8px;
+    margin: 0 0 16px;
     min-height: 44px;
     display: -webkit-box;
     -webkit-line-clamp: 3;
@@ -510,38 +479,85 @@ body.promo-body {
     overflow: hidden;
 }
 
-.promo-card-desc {
-    font-size: 13px;
-    line-height: 1.55;
-    color: var(--promo-ink-secondary);
-    margin: 0 0 18px;
-    flex: 1;
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.promo-card-actions {
-    display: flex;
-    align-items: stretch;
-    gap: 8px;
+.promo-card .promo-card-cta {
     margin-top: auto;
+    padding-top: 0.95rem;
+    border-top: 1px solid rgba(2, 97, 153, 0.1);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.625rem;
 }
 
-.promo-btn-card-detail {
-    flex: 1 1 0;
+.promo-card .btn-promo-detail {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    flex: 1 1 auto;
     min-width: 0;
-    padding: 8px 10px;
-    font-size: 13px;
+    min-height: 44px;
+    padding: 0.55rem 0.9rem;
+    border-radius: 999px;
+    font-family: "Poppins", sans-serif;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    white-space: nowrap;
+    color: #026199;
+    border: 2px solid #026199;
+    background: #ffffff;
+    text-decoration: none;
+    transition: background-color 0.22s ease, color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
 }
 
-.promo-btn-card-wa {
-    flex: 1.4 1 0;
-    min-width: 0;
-    padding: 8px 10px;
-    font-size: 12.5px;
-    gap: 6px;
+.promo-card .btn-promo-detail:hover {
+    background: #026199;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(2, 97, 153, 0.22);
+}
+
+.promo-card .btn-promo-detail:focus-visible {
+    outline: 2.5px solid #124f8c;
+    outline-offset: 2px;
+}
+
+.promo-card .btn-promo-wa-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    flex: 0 0 44px;
+    padding: 0;
+    border-radius: 50%;
+    background-color: var(--promo-wa-original);
+    color: #ffffff;
+    border: none;
+    font-size: 1.2rem;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.28);
+    transition: background-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.promo-card .btn-promo-wa-icon:hover {
+    background-color: var(--promo-wa-original-hover);
+    color: #ffffff;
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 8px 18px rgba(37, 211, 102, 0.38);
+}
+
+.promo-card .btn-promo-wa-icon:active {
+    background-color: var(--promo-wa-original-active);
+    color: #ffffff;
+}
+
+.promo-card .btn-promo-wa-icon:focus-visible {
+    outline: 2.5px solid #124f8c;
+    outline-offset: 2px;
 }
 
 /* 7. Empty State saat Filter Tidak Ada Hasil */
@@ -561,70 +577,143 @@ body.promo-body {
     margin: 0 0 18px;
 }
 
-/* 8. Banner CTA Gelap (#0F172A) */
-.promo-cta-banner {
-    background: var(--promo-ink);
-    color: #ffffff;
-    border-radius: var(--promo-radius-featured);
-    padding: 28px 20px;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: space-between;
-    gap: 20px;
+/* 8. Banner CTA Dinamis (mengadopsi struktur dan adaptasi tema .room-cta-card) */
+.promo-cta-card {
+    position: relative;
+    background: linear-gradient(135deg, #124f8c 0%, #026199 65%, #0275b8 100%);
+    border-radius: 18px;
+    padding: 1.75rem 1.25rem;
+    text-align: center;
+    overflow: hidden;
+    box-shadow: 0 18px 44px rgba(18, 79, 140, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     margin-bottom: 56px;
 }
 
-.promo-cta-title {
-    font-family: "Poppins", sans-serif;
-    font-size: clamp(1.25rem, 2vw, 1.5rem);
-    font-weight: 700;
-    line-height: 1.28;
+.promo-cta-card::before {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 70%);
+    top: -95px;
+    right: -50px;
+    pointer-events: none;
+}
+
+.promo-cta-card::after {
+    content: "";
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(183, 228, 229, 0.14) 0%, rgba(183, 228, 229, 0) 70%);
+    bottom: -85px;
+    left: -45px;
+    pointer-events: none;
+}
+
+.promo-cta-content {
+    position: relative;
+    z-index: 1;
+}
+
+.promo-cta-card .cta-title {
+    font-family: var(--font-primary, "Montserrat", "Poppins", sans-serif);
+    font-size: clamp(1.35rem, 4.5vw, 1.5rem);
+    font-weight: 800;
     color: #ffffff;
-    margin: 0 0 6px;
+    letter-spacing: -0.02em;
+    line-height: 1.28;
+    margin: 0 0 0.75rem;
 }
 
-.promo-cta-desc {
-    font-size: 14px;
-    line-height: 1.55;
-    color: #cbd5e1;
-    margin: 0;
+.promo-cta-card .cta-subtitle {
+    font-size: 0.9rem;
+    color: #f1f5f9;
+    max-width: 560px;
+    margin: 0 auto 1.35rem;
+    line-height: 1.7;
 }
 
-.promo-cta-btn {
+.promo-cta-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0.65rem;
+}
+
+.promo-cta-card .btn-cta-white {
+    background: #ffffff;
+    color: #124f8c;
+    border: 2px solid #ffffff;
     width: 100%;
-    padding: 12px 24px;
-    font-size: 14px;
+    min-width: 0;
+    min-height: 46px;
+    padding: 0.65rem 1.25rem;
+    border-radius: 999px;
+    font-family: "Poppins", sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    line-height: 1.25;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+}
+
+.promo-cta-card .btn-cta-white:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+    color: #124f8c;
+    background: #f8fafc;
+}
+
+.promo-cta-card .btn-cta-white:focus-visible {
+    outline: 2.5px solid #fff000;
+    outline-offset: 2px;
+}
+
+.promo-cta-card .btn-cta-outline {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 0.65rem 1.25rem;
+    border-radius: 999px;
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    font-size: 0.9rem;
+    line-height: 1.25;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+}
+
+.promo-cta-card .btn-cta-outline:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: #ffffff;
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+.promo-cta-card .btn-cta-outline:focus-visible {
+    outline: 2.5px solid #fff000;
+    outline-offset: 2px;
 }
 
 /* 9. Halaman Detail Promo (/promotions/{slug}) */
-.promo-detail-hero {
-    background: linear-gradient(120deg, var(--promo-primary) 0%, var(--promo-primary-dark) 52%, var(--promo-cyan) 100%);
-    color: #ffffff;
-    padding: 22px 0;
-}
-
-.promo-breadcrumb {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    color: #e6f2fd;
-}
-
-.promo-breadcrumb a {
-    color: #ffffff;
-    text-decoration: none;
-    font-weight: 500;
-}
-
-.promo-breadcrumb a:hover {
-    text-decoration: underline;
-}
-
 .promo-detail-section {
-    padding: 32px 0 72px;
+    padding: 36px 0 72px;
 }
 
 .promo-detail-card {
@@ -770,16 +859,28 @@ body.promo-body {
         flex-wrap: wrap;
         align-items: center;
     }
+
+    .promo-cta-card {
+        padding: 2rem 1.5rem;
+        border-radius: 20px;
+    }
+
+    .promo-cta-actions {
+        max-width: 360px;
+        margin-inline: auto;
+    }
 }
 
 /* ===== Breakpoint 3: Tablet Portrait (640px - 1023px, uji 768x1024) ===== */
 @media (min-width: 640px) {
-    .promo-container {
+    .promo-container,
+    section#hero-section.promo-hero-section .hero-inner-container,
+    section#hero-section.promo-detail-hero-section .hero-inner-container {
         padding-inline: 32px;
     }
 
-    .promo-hero {
-        padding: 48px 0 76px;
+    section#hero-section.promo-hero-section {
+        padding-bottom: 5.25rem;
     }
 
     .promo-featured-media {
@@ -804,6 +905,16 @@ body.promo-body {
     .promo-detail-card {
         padding: 28px;
     }
+
+    .promo-cta-card {
+        padding: 2.5rem 1.75rem;
+        border-radius: 22px;
+    }
+
+    .promo-cta-card .cta-subtitle {
+        font-size: 0.95rem;
+        margin-bottom: 1.65rem;
+    }
 }
 
 @media (min-width: 768px) {
@@ -822,28 +933,54 @@ body.promo-body {
         gap: 10px;
     }
 
-    .promo-cta-banner {
-        flex-direction: row;
-        align-items: center;
-        padding: 32px 28px;
-        gap: 24px;
+    .promo-card .promo-card-cta {
+        padding-top: 1.05rem;
+        gap: 0.7rem;
+    }
+
+    .promo-card .btn-promo-detail {
+        min-height: 46px;
+    }
+
+    .promo-card .btn-promo-wa-icon {
+        width: 46px;
+        height: 46px;
+        min-width: 46px;
+        min-height: 46px;
+        flex: 0 0 46px;
+        font-size: 1.3rem;
+    }
+
+    .promo-cta-card {
         margin-bottom: 24px;
     }
 
-    .promo-cta-btn {
+    .promo-cta-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        max-width: none;
+        gap: 0.75rem;
+    }
+
+    .promo-cta-card .btn-cta-white,
+    .promo-cta-card .btn-cta-outline {
         width: auto;
-        flex-shrink: 0;
+        padding: 0.68rem 1.5rem;
+        font-size: 0.92rem;
     }
 }
 
 /* ===== Breakpoint 4: Medium Viewport (1024px - 1279px, uji 1024x768) ===== */
 @media (min-width: 1024px) {
-    .promo-container {
+    .promo-container,
+    section#hero-section.promo-hero-section .hero-inner-container,
+    section#hero-section.promo-detail-hero-section .hero-inner-container {
         padding-inline: 48px;
     }
 
-    .promo-hero {
-        padding: 52px 0 78px;
+    section#hero-section.promo-hero-section {
+        padding-bottom: 5.5rem;
     }
 
     .promo-featured-card {
@@ -869,8 +1006,44 @@ body.promo-body {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .promo-cta-banner {
-        padding: 36px 36px;
+    .promo-cta-card {
+        padding: 3rem 2.25rem;
+        border-radius: 24px;
+    }
+
+    .promo-cta-card::before {
+        width: 380px;
+        height: 380px;
+        top: -160px;
+        right: -80px;
+    }
+
+    .promo-cta-card::after {
+        width: 320px;
+        height: 320px;
+        bottom: -140px;
+        left: -60px;
+    }
+
+    .promo-cta-card .cta-title {
+        font-size: clamp(1.65rem, 2.4vw, 2rem);
+        margin-bottom: 0.85rem;
+    }
+
+    .promo-cta-card .cta-subtitle {
+        font-size: 1rem;
+        margin-bottom: 1.85rem;
+        line-height: 1.75;
+    }
+
+    .promo-cta-actions {
+        gap: 0.85rem;
+    }
+
+    .promo-cta-card .btn-cta-white,
+    .promo-cta-card .btn-cta-outline {
+        padding: 0.7rem 1.75rem;
+        font-size: 0.94rem;
     }
 
     .promo-detail-card {
@@ -890,12 +1063,14 @@ body.promo-body {
 
 /* ===== Breakpoint 5: Desktop (1280px - 1535px) & Large Monitor (>= 1536px) ===== */
 @media (min-width: 1280px) {
-    .promo-container {
+    .promo-container,
+    section#hero-section.promo-hero-section .hero-inner-container,
+    section#hero-section.promo-detail-hero-section .hero-inner-container {
         padding-inline: 40px;
     }
 
-    .promo-hero {
-        padding: 56px 0 80px;
+    section#hero-section.promo-hero-section {
+        padding-bottom: 5.75rem;
     }
 
     .promo-featured-media {
@@ -915,15 +1090,26 @@ body.promo-body {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .promo-cta-banner {
-        padding: 36px 44px;
+    .promo-card .promo-card-cta {
+        gap: 0.65rem;
+    }
+
+    .promo-card .btn-promo-detail {
+        padding: 0.55rem 0.85rem;
+        font-size: 0.875rem;
+    }
+
+    .promo-cta-card {
+        padding: 3.25rem 2.5rem;
     }
 }
 
 @media (min-width: 1440px) {
     /* 1200px terpusat di dalam 1440px menghasilkan tepat 120px padding kiri-kanan;
        pada monitor 1920px-2560px konten tetap terpusat rapi pada 1200px. */
-    .promo-container {
+    .promo-container,
+    section#hero-section.promo-hero-section .hero-inner-container,
+    section#hero-section.promo-detail-hero-section .hero-inner-container {
         padding-inline: 0;
     }
 }
@@ -938,11 +1124,19 @@ body.promo-body {
     .promo-featured-card,
     .promo-chip,
     .promo-btn,
-    .promo-poster-img {
+    .promo-poster-img,
+    .promo-card .btn-promo-detail,
+    .promo-card .btn-promo-wa-icon,
+    .promo-cta-card .btn-cta-white,
+    .promo-cta-card .btn-cta-outline {
         transition: none;
     }
 
-    .promo-card:hover {
+    .promo-card:hover,
+    .promo-card .btn-promo-detail:hover,
+    .promo-card .btn-promo-wa-icon:hover,
+    .promo-cta-card .btn-cta-white:hover,
+    .promo-cta-card .btn-cta-outline:hover {
         transform: none;
     }
 }

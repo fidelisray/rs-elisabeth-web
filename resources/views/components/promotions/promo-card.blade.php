@@ -5,20 +5,25 @@
 @php
     /** @var \App\DTOs\Cms\PromotionDto $promotion */
     $categorySlug = $promotion->category_slug ?? '';
-    $categoryName = $promotion->category_name;
+    $categoryName = $promotion->category_name ?? '';
+    $modalDesc = !empty($promotion->description) ? $promotion->description : '<p>' . e($promotion->shortSummary()) . '</p>';
 @endphp
 
 <article
     class="promo-card"
     data-promo-grid-item
+    data-promo-card
+    data-promo-id="{{ $promotion->id }}"
     data-category="{{ $categorySlug }}"
+    data-category-name="{{ $categoryName }}"
+    data-title="{{ $promotion->title }}"
+    data-desc="{{ $modalDesc }}"
+    data-img="{{ $promotion->posterUrl() }}"
+    data-wa-url="{{ $promotion->whatsappUrl() }}"
+    data-detail-url="{{ $promotion->detailUrl() }}"
     aria-labelledby="promo-card-title-{{ $promotion->id }}"
 >
     <div class="promo-card-media promo-skeleton" data-promo-skeleton>
-        @if ($categoryName !== null && $categoryName !== '')
-            <span class="promo-card-category">{{ $categoryName }}</span>
-        @endif
-
         <img
             src="{{ $promotion->posterUrl() }}"
             alt="{{ $promotion->title }}"
@@ -36,26 +41,24 @@
             {{ $promotion->title }}
         </h3>
 
-        <p class="promo-card-desc">
-            {{ $promotion->shortSummary() }}
-        </p>
-
-        <div class="promo-card-actions">
+        <div class="promo-card-cta">
             <a
                 href="{{ $promotion->detailUrl() }}"
-                class="promo-btn promo-btn-outline promo-btn-card-detail"
+                class="btn-promo-detail"
             >
-                {{ __('Detail') }}
+                <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                <span>{{ __('Lihat Detail') }}</span>
             </a>
 
             <a
                 href="{{ $promotion->whatsappUrl() }}"
                 target="_blank"
                 rel="noopener"
-                class="promo-btn promo-btn-wa promo-btn-card-wa"
+                class="btn-promo-wa-icon"
+                title="{{ __('Pesan via WhatsApp') }}"
+                aria-label="{{ __('Pesan :title via WhatsApp', ['title' => $promotion->title]) }}"
             >
                 <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-                <span>{{ __('Pesan Sekarang') }}</span>
             </a>
         </div>
     </div>
