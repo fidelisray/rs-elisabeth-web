@@ -1833,6 +1833,43 @@ html[data-theme]:not([data-theme="default"]) .facility-cta .btn-outline-facility
 }
 
 /* Supporting pages: promotions, news/articles detail, about, customer info, library, feedback, forms */
+html[data-theme]:not([data-theme="default"]) .promo-hero,
+html[data-theme]:not([data-theme="default"]) .promo-detail-hero {
+    background: linear-gradient(120deg, var(--theme-surface-deep) 0%, var(--theme-surface-base) 56%, var(--theme-surface-bright) 100%);
+}
+
+html[data-theme]:not([data-theme="default"]) .promo-chip.is-active,
+html[data-theme]:not([data-theme="default"]) .promo-btn-primary {
+    background: var(--theme-surface-base);
+    color: #ffffff;
+}
+
+html[data-theme]:not([data-theme="default"]) .promo-chip.is-active:hover,
+html[data-theme]:not([data-theme="default"]) .promo-btn-primary:hover {
+    background: var(--theme-surface-deep);
+    color: #ffffff;
+}
+
+html[data-theme]:not([data-theme="default"]) .promo-price-value,
+html[data-theme]:not([data-theme="default"]) .promo-detail-category-chip {
+    color: var(--theme-surface-base);
+}
+
+html[data-theme]:not([data-theme="default"]) .promo-page {
+    background-color: var(--theme-cream-bg);
+}
+
+/* Medical Safety Guard: WhatsApp CTA tetap hijau #15803D pada seluruh tema musiman */
+html[data-theme]:not([data-theme="default"]) .promo-btn-wa {
+    background-color: #15803d !important;
+    color: #ffffff !important;
+}
+
+html[data-theme]:not([data-theme="default"]) .promo-btn-wa:hover {
+    background-color: #166534 !important;
+    color: #ffffff !important;
+}
+
 html[data-theme]:not([data-theme="default"]) #promotions-list,
 html[data-theme]:not([data-theme="default"]) .news-detail-section,
 html[data-theme]:not([data-theme="default"]) .article-detail-section {

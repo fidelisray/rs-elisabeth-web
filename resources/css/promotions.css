@@ -1,0 +1,948 @@
+/* Halaman Katalog & Detail Promo (/promotions & /promotions/{slug})
+ * Seluruh token dan layout terisolasi pada .promo-page agar tidak mengganggu Bootstrap 5 global. */
+
+body.promo-body {
+    overflow-x: clip;
+}
+
+.promo-page {
+    --promo-primary: #0b5fa5;
+    --promo-primary-dark: #0a4a85;
+    --promo-cyan: #0e7490;
+    --promo-wa: #15803d;
+    --promo-wa-hover: #166534;
+    --promo-wa-active: #14532d;
+    --promo-ink: #0f172a;
+    --promo-ink-secondary: #475569;
+    --promo-ink-muted: #64748b;
+    --promo-bg: #f5f8fc;
+    --promo-surface: #ffffff;
+    --promo-media-bg: #f1f5f9;
+    --promo-border: #e8eef5;
+    --promo-border-strong: #cbd5e1;
+    --promo-featured-tag-bg: #fef3c7;
+    --promo-featured-tag-text: #92400e;
+    --promo-radius-card: 20px;
+    --promo-radius-featured: 24px;
+    --promo-radius-btn: 12px;
+    --promo-radius-chip: 10px;
+    --promo-shadow-card: 0 6px 22px rgba(15, 23, 42, 0.06);
+    --promo-shadow-card-hover: 0 12px 28px rgba(15, 23, 42, 0.1);
+
+    font-family: "Poppins", sans-serif;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--promo-ink);
+    background-color: var(--promo-bg);
+    overflow-x: clip;
+}
+
+.promo-page *,
+.promo-page *::before,
+.promo-page *::after {
+    box-sizing: border-box;
+}
+
+.promo-page a[href],
+.promo-page button {
+    cursor: pointer;
+}
+
+.promo-page button:disabled {
+    cursor: not-allowed;
+}
+
+.promo-container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 20px;
+}
+
+/* 1. Hero section (full-bleed gradient, konten terpusat dalam max-width 1200px) */
+.promo-hero {
+    background: linear-gradient(120deg, var(--promo-primary) 0%, var(--promo-primary-dark) 52%, var(--promo-cyan) 100%);
+    color: #ffffff;
+    padding: 40px 0 72px;
+}
+
+.promo-hero-eyebrow {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+}
+
+.promo-hero-title {
+    font-family: "Poppins", sans-serif;
+    font-size: clamp(1.75rem, 6vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    max-width: 720px;
+    margin: 0 0 14px;
+}
+
+.promo-hero-subtitle {
+    font-size: clamp(0.9375rem, 1.4vw, 1rem);
+    line-height: 1.6;
+    color: #e6f2fd;
+    max-width: 600px;
+    margin: 0;
+}
+
+/* 2. Floating category filter bar (-34px overlap) */
+.promo-filter-wrap {
+    margin-top: -34px;
+    position: relative;
+    z-index: 5;
+}
+
+.promo-filter-shell {
+    position: relative;
+    display: block;
+    max-width: 100%;
+}
+
+.promo-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--promo-surface);
+    border: 1px solid var(--promo-border);
+    border-radius: 16px;
+    box-shadow: var(--promo-shadow-card);
+    padding: 10px 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.promo-filter-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.promo-filter-shell::after {
+    content: "";
+    position: absolute;
+    top: 1px;
+    right: 1px;
+    bottom: 1px;
+    width: 32px;
+    border-radius: 0 15px 15px 0;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.96) 85%);
+    pointer-events: none;
+}
+
+.promo-chip {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: var(--promo-radius-chip);
+    border: 1px solid transparent;
+    background: #f1f5f9;
+    color: #334155;
+    font-family: "Poppins", sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.promo-chip:hover {
+    background: #e2e8f0;
+    color: var(--promo-ink);
+}
+
+.promo-chip.is-active {
+    background: var(--promo-primary);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.promo-chip:focus-visible,
+.promo-btn:focus-visible,
+.promo-detail-category-chip:focus-visible,
+.promo-breadcrumb a:focus-visible {
+    outline: 3px solid var(--promo-primary);
+    outline-offset: 2px;
+}
+
+/* 3. Main catalog section */
+.promo-catalog-section {
+    padding: 28px 0 64px;
+}
+
+.promo-catalog-section--empty {
+    padding: 48px 0 72px;
+}
+
+.promo-featured-wrap {
+    margin-bottom: 36px;
+}
+
+.promo-featured-wrap.is-filtering-out,
+.promo-card.is-filtering-out {
+    opacity: 0;
+    transform: translateY(4px);
+}
+
+/* Skeleton shimmer untuk gambar sebelum selesai dimuat */
+.promo-skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--promo-media-bg);
+}
+
+.promo-skeleton::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        105deg,
+        rgba(226, 232, 240, 0.25) 20%,
+        rgba(255, 255, 255, 0.72) 50%,
+        rgba(226, 232, 240, 0.25) 80%
+    );
+    background-size: 220% 100%;
+    animation: promoShimmer 1.35s linear infinite;
+    z-index: 1;
+    transition: opacity 220ms ease;
+}
+
+.promo-skeleton.is-loaded::before {
+    opacity: 0;
+    pointer-events: none;
+    animation: none;
+}
+
+@keyframes promoShimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.promo-poster-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    position: relative;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 220ms ease;
+}
+
+.promo-skeleton.is-loaded .promo-poster-img {
+    opacity: 1;
+}
+
+/* 4. Featured Promo Card (1 col < 1024px, 2 col 1fr / 1.1fr >= 1024px) */
+.promo-featured-card {
+    display: grid;
+    grid-template-columns: 1fr;
+    background: var(--promo-surface);
+    border: 1px solid var(--promo-border);
+    border-radius: var(--promo-radius-featured);
+    box-shadow: var(--promo-shadow-card);
+    overflow: hidden;
+    transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.promo-featured-media {
+    background: var(--promo-media-bg);
+    min-height: 220px;
+    max-height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.promo-featured-body {
+    padding: 24px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+}
+
+.promo-featured-tag {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    background: var(--promo-featured-tag-bg);
+    color: var(--promo-featured-tag-text);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+}
+
+.promo-featured-title {
+    font-family: "Poppins", sans-serif;
+    font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+    font-weight: 700;
+    line-height: 1.28;
+    color: var(--promo-ink);
+    margin: 0 0 12px;
+}
+
+.promo-featured-desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--promo-ink-secondary);
+    margin: 0;
+}
+
+.promo-featured-prices {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px 18px;
+    border-top: 1px solid var(--promo-border);
+    border-bottom: 1px solid var(--promo-border);
+    padding: 16px 0;
+    margin: 20px 0 0;
+}
+
+.promo-price-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.promo-price-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--promo-ink-muted);
+    line-height: 1.35;
+}
+
+.promo-price-value {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--promo-primary);
+    line-height: 1.25;
+}
+
+.promo-featured-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+/* Buttons */
+.promo-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 20px;
+    border-radius: var(--promo-radius-btn);
+    font-family: "Poppins", sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+    text-align: center;
+    border: 1.5px solid transparent;
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.promo-btn-wa {
+    background-color: var(--promo-wa);
+    color: #ffffff;
+}
+
+.promo-btn-wa:hover {
+    background-color: var(--promo-wa-hover);
+    color: #ffffff;
+}
+
+.promo-btn-wa:active {
+    background-color: var(--promo-wa-active);
+    color: #ffffff;
+}
+
+.promo-btn-primary {
+    background-color: var(--promo-primary);
+    color: #ffffff;
+}
+
+.promo-btn-primary:hover {
+    background-color: var(--promo-primary-dark);
+    color: #ffffff;
+}
+
+.promo-btn-outline {
+    background-color: var(--promo-surface);
+    color: var(--promo-ink);
+    border-color: var(--promo-border-strong);
+}
+
+.promo-btn-outline:hover {
+    background-color: #f8fafc;
+    border-color: var(--promo-primary);
+    color: var(--promo-primary);
+}
+
+/* 5. Section Heading + Live Count */
+.promo-grid-section {
+    margin-bottom: 36px;
+}
+
+.promo-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+    margin-bottom: 20px;
+}
+
+.promo-section-title {
+    font-family: "Poppins", sans-serif;
+    font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--promo-ink);
+    margin: 0;
+}
+
+.promo-section-count {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--promo-ink-secondary);
+}
+
+/* 6. Promo Grid (1 -> 2 -> 3 -> 4 cols) */
+.promo-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+
+.promo-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--promo-surface);
+    border: 1px solid var(--promo-border);
+    border-radius: var(--promo-radius-card);
+    box-shadow: var(--promo-shadow-card);
+    overflow: hidden;
+    min-width: 0;
+    transition: transform 200ms ease, box-shadow 200ms ease, opacity 200ms ease;
+}
+
+.promo-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--promo-shadow-card-hover);
+}
+
+.promo-card-media {
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    background: var(--promo-media-bg);
+    position: relative;
+}
+
+.promo-card-category {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    background: #ffffff;
+    color: var(--promo-ink);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 6px 10px;
+    border-radius: var(--promo-radius-chip);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+    max-width: calc(100% - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.promo-card-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 18px;
+    min-width: 0;
+}
+
+.promo-card-title {
+    font-family: "Poppins", sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.38;
+    color: var(--promo-ink);
+    margin: 0 0 8px;
+    min-height: 44px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.promo-card-desc {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--promo-ink-secondary);
+    margin: 0 0 18px;
+    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.promo-card-actions {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.promo-btn-card-detail {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: 13px;
+}
+
+.promo-btn-card-wa {
+    flex: 1.4 1 0;
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    gap: 6px;
+}
+
+/* 7. Empty State saat Filter Tidak Ada Hasil */
+.promo-filter-empty {
+    background: var(--promo-surface);
+    border: 2px dashed var(--promo-border-strong);
+    border-radius: var(--promo-radius-card);
+    padding: 48px 24px;
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+.promo-filter-empty-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--promo-ink-secondary);
+    margin: 0 0 18px;
+}
+
+/* 8. Banner CTA Gelap (#0F172A) */
+.promo-cta-banner {
+    background: var(--promo-ink);
+    color: #ffffff;
+    border-radius: var(--promo-radius-featured);
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 56px;
+}
+
+.promo-cta-title {
+    font-family: "Poppins", sans-serif;
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.28;
+    color: #ffffff;
+    margin: 0 0 6px;
+}
+
+.promo-cta-desc {
+    font-size: 14px;
+    line-height: 1.55;
+    color: #cbd5e1;
+    margin: 0;
+}
+
+.promo-cta-btn {
+    width: 100%;
+    padding: 12px 24px;
+    font-size: 14px;
+}
+
+/* 9. Halaman Detail Promo (/promotions/{slug}) */
+.promo-detail-hero {
+    background: linear-gradient(120deg, var(--promo-primary) 0%, var(--promo-primary-dark) 52%, var(--promo-cyan) 100%);
+    color: #ffffff;
+    padding: 22px 0;
+}
+
+.promo-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #e6f2fd;
+}
+
+.promo-breadcrumb a {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.promo-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.promo-detail-section {
+    padding: 32px 0 72px;
+}
+
+.promo-detail-card {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    background: var(--promo-surface);
+    border: 1px solid var(--promo-border);
+    border-radius: var(--promo-radius-featured);
+    box-shadow: var(--promo-shadow-card);
+    padding: 20px;
+    margin-bottom: 44px;
+}
+
+.promo-detail-media {
+    border-radius: 16px;
+    background: var(--promo-media-bg);
+    min-height: 260px;
+    max-height: 440px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.promo-detail-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.promo-detail-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.promo-detail-badges .promo-featured-tag {
+    margin-bottom: 0;
+}
+
+.promo-detail-category-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 5px 12px;
+    border-radius: var(--promo-radius-chip);
+    background: #eff6ff;
+    color: var(--promo-primary);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.promo-detail-category-chip:hover {
+    background: #dbeafe;
+    color: var(--promo-primary-dark);
+}
+
+.promo-detail-title {
+    font-family: "Poppins", sans-serif;
+    font-size: clamp(1.5rem, 2.8vw, 2rem);
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--promo-ink);
+    margin: 0 0 12px;
+}
+
+.promo-detail-period {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--promo-ink-secondary);
+    margin-bottom: 16px;
+}
+
+.promo-detail-excerpt {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--promo-ink-secondary);
+    margin: 0 0 20px;
+}
+
+.promo-detail-prices-box {
+    border-top: 1px solid var(--promo-border);
+    border-bottom: 1px solid var(--promo-border);
+    padding: 18px 0;
+    margin-bottom: 22px;
+}
+
+.promo-detail-subhead {
+    font-family: "Poppins", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--promo-ink);
+    margin: 0 0 12px;
+}
+
+.promo-detail-prices-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px 20px;
+}
+
+.promo-detail-description {
+    margin-bottom: 24px;
+}
+
+.promo-detail-richtext {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--promo-ink-secondary);
+}
+
+.promo-detail-richtext p:last-child {
+    margin-bottom: 0;
+}
+
+.promo-detail-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+}
+
+.promo-related-section {
+    margin-top: 12px;
+}
+
+/* ===== Breakpoint 2: Large Mobile (>= 480px) ===== */
+@media (min-width: 480px) {
+    .promo-featured-prices,
+    .promo-detail-prices-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .promo-featured-actions,
+    .promo-detail-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+}
+
+/* ===== Breakpoint 3: Tablet Portrait (640px - 1023px, uji 768x1024) ===== */
+@media (min-width: 640px) {
+    .promo-container {
+        padding-inline: 32px;
+    }
+
+    .promo-hero {
+        padding: 48px 0 76px;
+    }
+
+    .promo-featured-media {
+        min-height: 280px;
+        max-height: 340px;
+    }
+
+    .promo-featured-body {
+        padding: 28px 32px;
+    }
+
+    .promo-featured-prices,
+    .promo-detail-prices-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .promo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .promo-detail-card {
+        padding: 28px;
+    }
+}
+
+@media (min-width: 768px) {
+    .promo-filter-shell {
+        display: inline-block;
+    }
+
+    .promo-filter-shell::after {
+        display: none;
+    }
+
+    .promo-filter-bar {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        padding: 12px 14px;
+        gap: 10px;
+    }
+
+    .promo-cta-banner {
+        flex-direction: row;
+        align-items: center;
+        padding: 32px 28px;
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+
+    .promo-cta-btn {
+        width: auto;
+        flex-shrink: 0;
+    }
+}
+
+/* ===== Breakpoint 4: Medium Viewport (1024px - 1279px, uji 1024x768) ===== */
+@media (min-width: 1024px) {
+    .promo-container {
+        padding-inline: 48px;
+    }
+
+    .promo-hero {
+        padding: 52px 0 78px;
+    }
+
+    .promo-featured-card {
+        grid-template-columns: 1fr 1.1fr;
+    }
+
+    .promo-featured-media {
+        min-height: 340px;
+        max-height: none;
+        height: 100%;
+    }
+
+    .promo-featured-body {
+        padding: 32px 36px;
+    }
+
+    .promo-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .promo-grid--related {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .promo-cta-banner {
+        padding: 36px 36px;
+    }
+
+    .promo-detail-card {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        align-items: start;
+        gap: 36px;
+        padding: 32px;
+    }
+
+    .promo-detail-media {
+        position: sticky;
+        top: 104px;
+        min-height: 380px;
+        max-height: 540px;
+    }
+}
+
+/* ===== Breakpoint 5: Desktop (1280px - 1535px) & Large Monitor (>= 1536px) ===== */
+@media (min-width: 1280px) {
+    .promo-container {
+        padding-inline: 40px;
+    }
+
+    .promo-hero {
+        padding: 56px 0 80px;
+    }
+
+    .promo-featured-media {
+        min-height: 380px;
+    }
+
+    .promo-featured-body {
+        padding: 36px 40px;
+    }
+
+    .promo-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    .promo-grid--related {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .promo-cta-banner {
+        padding: 36px 44px;
+    }
+}
+
+@media (min-width: 1440px) {
+    /* 1200px terpusat di dalam 1440px menghasilkan tepat 120px padding kiri-kanan;
+       pada monitor 1920px-2560px konten tetap terpusat rapi pada 1200px. */
+    .promo-container {
+        padding-inline: 0;
+    }
+}
+
+/* ===== Reduced Motion (R-39) ===== */
+@media (prefers-reduced-motion: reduce) {
+    .promo-skeleton::before {
+        animation: none;
+    }
+
+    .promo-card,
+    .promo-featured-card,
+    .promo-chip,
+    .promo-btn,
+    .promo-poster-img {
+        transition: none;
+    }
+
+    .promo-card:hover {
+        transform: none;
+    }
+}

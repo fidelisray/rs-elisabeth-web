@@ -48,9 +48,10 @@ Route::prefix('dokter')->name('dokter.')->group(function () {
     //      ->where('id', '[0-9]+');
 });
 
-// Halmaan Promotions
+// Halaman Promotions
 Route::prefix('promotions')->name('promotions.')->group(function () {
     Route::get('/', [PromotionsController::class, 'index'])->name('index');
+    Route::get('/{slug}', [PromotionsController::class, 'show'])->name('show');
 });
 
 // Halaman Fasilitas dan Layanan

@@ -514,9 +514,7 @@ class ThematicUiTest extends TestCase
 
         $this->withSession(['locale' => 'en'])
             ->get('/promotions?promo=paket-mcu-natal')
-            ->assertOk()
-            ->assertSee('data-promo-slug="christmas-mcu-package"', false)
-            ->assertSee('data-promo-alt-slugs="christmas-mcu-package|paket-mcu-natal"', false);
+            ->assertRedirect(route('promotions.show', ['slug' => 'christmas-mcu-package']));
 
         $this->withSession(['locale' => 'en'])
             ->get('/fasilitas?facility=mri-3-tesla')

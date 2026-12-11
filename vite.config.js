@@ -52,6 +52,7 @@ export default defineConfig(({ mode }) => {
                     'resources/css/dynamic-form.css',
                     'resources/css/top-bar.css',
                     'resources/css/promo-banner.css',
+                    'resources/css/promotions.css',
                     'resources/css/footer.css',
                     'resources/css/themes/theme-christmas.css',
                     'resources/css/themes/theme-new-year.css',

@@ -39,7 +39,7 @@ return [
         'default' => (int) env('CMS_CACHE_TTL_DEFAULT', 600),
         'news' => (int) env('CMS_CACHE_TTL_NEWS', 600),
         'articles' => (int) env('CMS_CACHE_TTL_ARTICLES', 600),
-        'promotions' => (int) env('CMS_CACHE_TTL_PROMOTIONS', 600),
+        'promotions' => (int) env('CMS_CACHE_TTL_PROMOTIONS', 300),
         'facilities' => (int) env('CMS_CACHE_TTL_FACILITIES', 600),
         'room_facilities' => (int) env('CMS_CACHE_TTL_ROOM_FACILITIES', 600),
         'banner_promotions' => (int) env('CMS_CACHE_TTL_BANNER_PROMOTIONS', 600),

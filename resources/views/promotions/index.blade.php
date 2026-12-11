@@ -10,146 +10,132 @@
         'resources/js/components/back-to-top.js',
         'resources/css/style.css',
         'resources/css/btn-accent.css',
-        'resources/css/glossarium.css',
         'resources/css/navbar-dropdown.css',
         'resources/css/search-and-quick-access.css',
-        'resources/css/top-bar.css'
+        'resources/css/top-bar.css',
+        'resources/css/promotions.css',
     ])
 </head>
-<body>
+<body class="promo-body">
 
     @include('components.navbar')
 
-<main>
-        @include('components.hero-section', [
-            'badgeIcon' => 'fa-solid fa-tag',
-            'badgeText' => __('Penawaran & Promo'),
-            'title' => __('Promo & Penawaran Spesial'),
-            'subtitle' => __('Temukan penawaran menarik layanan kesehatan unggulan dari RS St. Elisabeth Semarang.'),
-            'breadcrumbs' => [
-                ['label' => __('Beranda'), 'url' => url('/')],
-                ['label' => __('Promo dan Penawaran')],
-            ],
-        ])
-
-        <section id="promotions-list" style="background: radial-gradient(circle 360px at 12% 20%, rgba(0, 143, 215, 0.08), rgba(0, 143, 215, 0) 70%), linear-gradient(180deg, #ffffff 0%, #ecf4fb 100%);">
-            @php
-                $crmLeadEnabled = \App\Support\CrmLeadFeature::isSourceEnabled('promotion');
-            @endphp
-            <div class="container py-5">
-                <div class="row cards">
-                    @forelse ($promotions as $promo)
-                        @php
-                            $imgSrc = !empty($promo->image_url) ? $promo->image_url : asset('images/placeholder.jpg');
-                            $promoTitle = $promo->title ?? __('Promo');
-                            $promoDesc = $promo->description ?? __('Info spesial dari RS St. Elisabeth Semarang.');
-                            $waText = __('Halo, saya ingin memesan promo :title', ['title' => $promoTitle]);
-                            $waUrl = 'https://wa.me/' . config('services.whatsapp.number') . '?text=' . urlencode($waText);
-                        @endphp
-                        <div class="col-md-4 mb-4">
-                            <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden"
-                                 data-promo-card
-                                 data-promo-id="{{ $promo->id }}"
-                                 data-promo-slug="{{ $promo->slug ?? '' }}"
-                                 data-promo-alt-slugs="{{ implode('|', $promo->matchableSlugs()) }}"
-                                 data-title="{{ $promoTitle }}"
-                                 data-desc="{{ $promoDesc }}"
-                                 data-img="{{ $imgSrc }}"
-                                 data-wa-url="{{ $waUrl }}"
-                                 style="cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 .125rem .25rem rgba(0,0,0,.075)';">
-                                <img src="{{ $imgSrc }}" class="card-img-top" alt="{{ $promoTitle }}" style="height: 300px; object-fit: contain; background-color: #f8f9fa;">
-                                <div class="card-body d-flex flex-column">
-                                    <h5 class="card-title fw-bold text-primary mb-3" style="text-transform: capitalize">{{ $promoTitle }}</h5>
-                                    <p class="card-text text-muted flex-grow-1">{{ Str::limit($promo->excerpt ?? strip_tags($promoDesc), 120) }}</p>
-                                    <div class="mt-4 d-grid gap-2">
-                                        <a href="{{ $waUrl }}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="btn btn-success w-100 rounded-pill fw-bold shadow-sm d-flex justify-content-center align-items-center" style="min-height: 44px;">
-                                            <i class="fa-brands fa-whatsapp fs-5 me-2"></i> {{ __('Pesan Sekarang') }}
-                                        </a>
-                                        {{-- [TEMP HIDDEN: CRM Leads]
-                                        @if ($crmLeadEnabled)
-                                            <button
-                                                type="button"
-                                                onclick="event.stopPropagation()"
-                                                class="btn btn-outline-primary w-100 rounded-pill fw-semibold d-flex justify-content-center align-items-center"
-                                                style="min-height: 44px;"
-                                                data-crm-lead-trigger
-                                                data-lead-source-type="promotion"
-                                                data-lead-source-id="{{ $promo->id }}"
-                                                data-lead-context-title="{{ $promoTitle }}"
-                                            >
-                                                <i class="fa-regular fa-envelope me-2" aria-hidden="true"></i> {{ __('Minta Info') }}
-                                            </button>
-                                        @endif
-                                        --}}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    @empty
-                    <div class="col-12">
-                        <x-empty-state
-                            icon="fa-solid fa-tags"
-                            :title="__('Belum Ada Paket & Promo')"
-                            :description="__('Saat ini belum ada penawaran spesial terbaru. Silakan periksa kembali nanti untuk promo menarik dari kami.')"
-                            heading-tag="h2"
-                        />
-                    </div>
-                    @endforelse
-                </div>
-            </div>
-
-            <!-- Modal Promotion -->
-            <div class="modal fade" id="promoModal" tabindex="-1" aria-labelledby="promoModalLabel" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered modal-xl">
-                    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-                        <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-3 bg-white p-2 rounded-circle shadow-sm" data-bs-dismiss="modal" aria-label="{{ __('Tutup') }}" style="opacity: 0.9;"></button>
-                        <div class="modal-body p-0">
-                            <div class="row g-0">
-                                <!-- Bagian Kiri: Gambar Promo -->
-                                <div class="col-md-6 d-flex align-items-center justify-content-center bg-light">
-                                    <img src="" id="promoModalImg" class="img-fluid w-100 h-100" style="object-fit: contain; max-height: 85vh;" alt="{{ __('Promo') }}">
-                                </div>
-                                <!-- Bagian Kanan: Detail Promo -->
-                                <div class="col-md-6 p-4 p-md-5 d-flex flex-column justify-content-center bg-white">
-                                    <h6 class="text-uppercase fw-bold mb-2" style="color: var(--secondary-color); letter-spacing: 1px;">{{ __('Info Spesial') }}</h6>
-                                    <h2 id="promoModalTitle" class="fw-bold mb-4" style="color: var(--primary-color);"></h2>
-                                    <div id="promoModalDesc" class="text-secondary fs-5 lh-base mb-5"></div>
-                                    
-                                    <div class="mt-auto border-top pt-4">
-                                        <p class="text-muted fw-semibold mb-3">{{ __('Dapatkan penawaran ini sekarang!') }}</p>
-                                        <div class="d-flex flex-wrap gap-2">
-                                            <a id="promoModalWaBtn" href="https://wa.me/{{ config('services.whatsapp.number') }}" target="_blank" rel="noopener" class="btn btn-success px-4 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center flex-grow-1 justify-content-center" style="min-height: 44px;">
-                                                <i class="fa-brands fa-whatsapp fs-5 me-2"></i> {{ __('Hubungi Kami') }}
-                                            </a>
-                                            {{-- [TEMP HIDDEN: CRM Leads]
-                                            @if ($crmLeadEnabled)
-                                                <button
-                                                    type="button"
-                                                    id="promoModalLeadBtn"
-                                                    class="btn btn-outline-primary px-4 py-2 rounded-pill fw-semibold d-flex align-items-center flex-grow-1 justify-content-center"
-                                                    style="min-height: 44px;"
-                                                    data-crm-lead-trigger
-                                                    data-lead-source-type="promotion"
-                                                    data-lead-source-id=""
-                                                    data-lead-context-title=""
-                                                >
-                                                    <i class="fa-regular fa-envelope me-2" aria-hidden="true"></i> {{ __('Minta Info') }}
-                                                </button>
-                                            @endif
-                                            --}}
-                                            <button type="button" class="btn btn-light px-4 py-2 rounded-pill fw-semibold flex-grow-0" style="min-height: 44px;" data-bs-dismiss="modal">{{ __('Tutup') }}</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+    <main class="promo-page" data-promo-catalog data-initial-category="{{ $initialCategory ?? '' }}">
+        <section class="promo-hero" aria-labelledby="promoHeroHeading">
+            <div class="promo-container">
+                <span class="promo-hero-eyebrow">{{ __('PROMO & PAKET LAYANAN') }}</span>
+                <h1 class="promo-hero-title" id="promoHeroHeading">
+                    {{ __('Paket kesehatan pilihan untuk Anda dan keluarga') }}
+                </h1>
+                <p class="promo-hero-subtitle">
+                    {{ __('Temukan promo vaksinasi, medical check-up, laboratorium, dan rehabilitasi medik. Pesan langsung lewat WhatsApp, tim kami siap membantu.') }}
+                </p>
             </div>
         </section>
+
+        @if ($promotions->isNotEmpty())
+            <x-promotions.filter-bar
+                :categories="$categories"
+                :total-count="$promotions->count()"
+                :active-category="$initialCategory ?? ''"
+            />
+
+            <section id="promotions-list" class="promo-catalog-section" aria-label="{{ __('Daftar Promo & Paket Layanan') }}">
+                <div class="promo-container">
+                    @if ($featuredPromotion !== null)
+                        <div class="promo-featured-wrap" data-promo-featured-wrap>
+                            <x-promotions.featured-card :promotion="$featuredPromotion" />
+                        </div>
+                    @endif
+
+                    <div class="promo-grid-section" data-promo-grid-section @if($otherPromotions->isEmpty()) hidden @endif>
+                        <div class="promo-section-head">
+                            <h2 class="promo-section-title">{{ __('Paket Layanan Lainnya') }}</h2>
+                            <span
+                                class="promo-section-count"
+                                data-promo-count
+                                data-count-template="{{ __(':count paket tersedia') }}"
+                                aria-live="polite"
+                            >
+                                {{ __(':count paket tersedia', ['count' => $otherPromotions->count()]) }}
+                            </span>
+                        </div>
+
+                        <div class="promo-grid" data-promo-grid>
+                            @foreach ($otherPromotions as $promo)
+                                <x-promotions.promo-card :promotion="$promo" />
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div
+                        class="promo-filter-empty"
+                        id="promoFilterEmpty"
+                        data-promo-filter-empty
+                        role="status"
+                        aria-live="polite"
+                        hidden
+                    >
+                        <p class="promo-filter-empty-text">{{ __('Belum ada promo di kategori ini') }}</p>
+                        <button
+                            type="button"
+                            class="promo-btn promo-btn-primary"
+                            data-promo-reset-filter
+                        >
+                            {{ __('Lihat semua promo') }}
+                        </button>
+                    </div>
+
+                    <aside class="promo-cta-banner" aria-labelledby="promoCtaHeading">
+                        <div class="promo-cta-copy">
+                            <h2 class="promo-cta-title" id="promoCtaHeading">
+                                {{ __('Bingung memilih paket yang tepat?') }}
+                            </h2>
+                            <p class="promo-cta-desc">
+                                {{ __('Konsultasikan kebutuhan Anda dengan tim kami, gratis dan tanpa komitmen.') }}
+                            </p>
+                        </div>
+
+                        <a
+                            href="{{ $generalWaUrl }}"
+                            target="_blank"
+                            rel="noopener"
+                            class="promo-btn promo-btn-wa promo-cta-btn"
+                        >
+                            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                            <span>{{ __('Tanya via WhatsApp') }}</span>
+                        </a>
+                    </aside>
+                </div>
+            </section>
+        @else
+            <section id="promotions-list" class="promo-catalog-section promo-catalog-section--empty">
+                <div class="promo-container">
+                    <x-empty-state
+                        icon="fa-solid fa-tags"
+                        :title="__('Belum Ada Paket & Promo')"
+                        :description="__('Saat ini belum ada penawaran spesial terbaru. Silakan periksa kembali nanti untuk promo menarik dari kami.')"
+                        heading-tag="h2"
+                    >
+                        <a
+                            href="{{ $generalWaUrl }}"
+                            target="_blank"
+                            rel="noopener"
+                            class="empty-state-btn empty-state-btn--whatsapp"
+                        >
+                            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+                            <span>{{ __('Tanya via WhatsApp') }}</span>
+                        </a>
+                    </x-empty-state>
+                </div>
+            </section>
+        @endif
     </main>
 
     {{-- [TEMP HIDDEN: CRM Leads]
+    @php
+        $crmLeadEnabled = \App\Support\CrmLeadFeature::isSourceEnabled('promotion');
+    @endphp
     @if ($crmLeadEnabled)
         @include('components.crm-lead-modal')
     @endif
@@ -167,12 +153,12 @@
     @endphp
     {{-- [TEMP HIDDEN: CRM Leads]
     @php
-        if ($crmLeadEnabled) {
+        if ($crmLeadEnabled ?? false) {
             $pageScripts[] = 'resources/js/components/crm-lead-modal.js';
         }
     @endphp
     --}}
     @vite($pageScripts)
     @include('components.json-ld')
-    </body>
+</body>
 </html>

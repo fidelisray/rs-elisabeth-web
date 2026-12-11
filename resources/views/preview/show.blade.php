@@ -55,9 +55,18 @@
                                 <img src="{{ $imgSrc }}" alt="{{ $promotion->title }}" class="img-fluid rounded-3" style="max-height: 460px; object-fit: contain;">
                             </div>
                             <div class="col-lg-7 p-4 p-md-5 d-flex flex-column">
-                                <span class="text-uppercase fw-bold small mb-2" style="color: var(--secondary-color, #008fd7); letter-spacing: 0.06em;">
-                                    {{ __('Info Spesial') }}
-                                </span>
+                                <div class="d-flex flex-wrap gap-2 mb-2">
+                                    @if($promotion->is_featured)
+                                        <span class="badge rounded-pill px-3 py-1 fw-bold" style="background-color: #FEF3C7; color: #92400E;">
+                                            {{ __('PROMO UNGGULAN') }}
+                                        </span>
+                                    @endif
+                                    @if($promotion->category_name)
+                                        <span class="badge rounded-pill px-3 py-1 fw-semibold" style="background-color: #EFF6FF; color: #0B5FA5;">
+                                            {{ $promotion->category_name }}
+                                        </span>
+                                    @endif
+                                </div>
                                 <h2 class="fw-bold mb-3" style="color: var(--primary-color, #026199);">{{ $promotion->title }}</h2>
 
                                 @if(!empty($promotion->start_date) || !empty($promotion->end_date))
@@ -76,12 +85,23 @@
                                     <p class="lead text-secondary mb-3">{{ $promotion->excerpt }}</p>
                                 @endif
 
+                                @if(count($promotion->price_items) > 0)
+                                    <div class="row g-3 py-3 my-3 border-top border-bottom">
+                                        @foreach($promotion->price_items as $item)
+                                            <div class="col-sm-4">
+                                                <div class="small text-muted">{{ $item['label'] }}</div>
+                                                <div class="fw-bold" style="color: #0B5FA5;">{{ $item['price'] }}</div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @endif
+
                                 <div class="text-secondary lh-lg mb-4">
                                     {!! $promotion->description !!}
                                 </div>
 
                                 <div class="mt-auto pt-3 border-top d-flex flex-wrap gap-2">
-                                    <a href="https://wa.me/{{ config('services.whatsapp.number') }}?text={{ urlencode($waText) }}" target="_blank" rel="noopener" class="btn btn-success rounded-pill px-4 py-2 fw-bold">
+                                    <a href="{{ $promotion->whatsappUrl() }}" target="_blank" rel="noopener" class="btn btn-success rounded-pill px-4 py-2 fw-bold">
                                         <i class="fa-brands fa-whatsapp me-2" aria-hidden="true"></i> {{ __('Pesan Sekarang') }}
                                     </a>
                                     <a href="{{ route('promotions.index') }}" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold">
