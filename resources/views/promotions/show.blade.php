@@ -57,7 +57,7 @@
             class="promo-detail-section"
             style="background: radial-gradient(circle 360px at 12% 20%, rgba(0, 143, 215, 0.08), rgba(0, 143, 215, 0) 70%), linear-gradient(180deg, #ffffff 0%, #ecf4fb 100%);"
         >
-            <div class="promo-container">
+            <div class="container">
                 <div class="promo-detail-card">
                     <div class="promo-detail-media promo-skeleton" data-promo-skeleton>
                         <img

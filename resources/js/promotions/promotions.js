@@ -34,6 +34,7 @@ function initPromotionCatalogFilter() {
     const gridSection = root.querySelector('[data-promo-grid-section]');
     const gridItems = Array.from(root.querySelectorAll('[data-promo-grid-item]'));
     const countEl = root.querySelector('[data-promo-count]');
+    const totalCountEl = root.querySelector('[data-promo-total-count]');
     const emptyEl = root.querySelector('[data-promo-filter-empty]');
     const resetBtn = root.querySelector('[data-promo-reset-filter]');
 
@@ -41,9 +42,10 @@ function initPromotionCatalogFilter() {
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const countTemplate = countEl ? (countEl.getAttribute('data-count-template') || ':count paket tersedia') : ':count paket tersedia';
+    const totalCountTemplate = totalCountEl ? (totalCountEl.getAttribute('data-count-template') || countTemplate) : countTemplate;
 
-    function formatCount(count) {
-        return countTemplate.replace(':count', String(count));
+    function formatCount(count, template = countTemplate) {
+        return template.replace(':count', String(count));
     }
 
     function updateUrlCategory(categorySlug) {
@@ -97,6 +99,10 @@ function initPromotionCatalogFilter() {
         }
 
         const totalVisible = visibleGridCount + (featuredVisible ? 1 : 0);
+
+        if (totalCountEl) {
+            totalCountEl.textContent = formatCount(totalVisible, totalCountTemplate);
+        }
 
         if (gridSection) {
             gridSection.hidden = visibleGridCount === 0;

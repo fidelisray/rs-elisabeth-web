@@ -1502,14 +1502,17 @@ html[data-theme]:not([data-theme="default"]) .room-search-clear:focus-visible {
     outline-color: var(--theme-surface-base);
 }
 
-html[data-theme]:not([data-theme="default"]) .room-counter-pill {
+html[data-theme]:not([data-theme="default"]) .room-counter-pill,
+html[data-theme]:not([data-theme="default"]) .promo-counter-pill {
     background-color: var(--theme-blush-soft);
     color: var(--theme-surface-deep);
     border-color: rgba(var(--theme-surface-rgb), 0.2);
 }
 
 html[data-theme]:not([data-theme="default"]) .room-counter-pill i,
-html[data-theme]:not([data-theme="default"]) .room-counter-pill strong {
+html[data-theme]:not([data-theme="default"]) .room-counter-pill strong,
+html[data-theme]:not([data-theme="default"]) .promo-counter-pill i,
+html[data-theme]:not([data-theme="default"]) .promo-counter-pill strong {
     color: var(--theme-surface-base);
 }
 

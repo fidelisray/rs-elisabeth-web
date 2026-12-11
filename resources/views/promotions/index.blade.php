@@ -47,7 +47,7 @@
                     :active-category="$initialCategory ?? ''"
                 />
 
-                <div class="promo-container promo-catalog-body">
+                <div class="container promo-catalog-body">
                     @if ($featuredPromotion !== null)
                         <div class="promo-featured-wrap" data-promo-featured-wrap>
                             <x-promotions.featured-card :promotion="$featuredPromotion" />
@@ -188,7 +188,7 @@
                 class="promo-catalog-section promo-catalog-section--empty"
                 style="background: radial-gradient(circle 360px at 12% 20%, rgba(0, 143, 215, 0.08), rgba(0, 143, 215, 0) 70%), linear-gradient(180deg, #ffffff 0%, #ecf4fb 100%);"
             >
-                <div class="promo-container">
+                <div class="container">
                     <x-empty-state
                         icon="fa-solid fa-tags"
                         :title="__('Belum Ada Paket & Promo')"
