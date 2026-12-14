@@ -31,6 +31,7 @@ class StoreQuestionnaireRequest extends FormRequest
         $rules = [
             'hp_website' => ['nullable', 'size:0'],
             'questionnaire_type' => ['nullable', 'string', Rule::in([$type])],
+            'source' => ['nullable', 'string', Rule::in(['qr_barcode', 'web_public'])],
             'age_group' => ['required', Rule::in(['< 15 tahun', '15 - 64 tahun', '> 64 tahun'])],
             'gender' => ['required', Rule::in(['Laki-laki', 'Perempuan'])],
             'payment_method' => ['required', Rule::in(['Tunai', 'BPJS Kesehatan', 'Asuransi', 'Jaminan Perusahaan'])],

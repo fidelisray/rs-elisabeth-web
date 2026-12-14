@@ -159,6 +159,7 @@
                                     <label for="hp_website">Leave this empty</label>
                                     <input type="text" name="hp_website" id="hp_website" tabindex="-1" autocomplete="off">
                                     <input type="hidden" name="questionnaire_type" value="{{ $type }}">
+                                    <input type="hidden" name="source" value="{{ old('source', $submissionSource ?? 'web_public') }}">
                                 </div>
 
                                 <!-- BAGIAN 1: PROFIL RESPONDEN -->

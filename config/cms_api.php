@@ -49,6 +49,7 @@ return [
         'dynamic_forms_quota_ttl' => (int) env('CMS_CACHE_TTL_DYNAMIC_FORMS_QUOTA', 60),
         'site_themes' => (int) env('CMS_CACHE_TTL_SITE_THEMES', 600),
         'lead_topics' => (int) env('CMS_CACHE_TTL_LEAD_TOPICS', 600),
+        'questionnaires' => (int) env('CMS_CACHE_TTL_QUESTIONNAIRES', 3600),
     ],
 
     /*

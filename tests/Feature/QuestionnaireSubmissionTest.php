@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Services\CmsApiService;
+use App\Support\QuestionnaireDefinition;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Http;
@@ -399,5 +401,90 @@ class QuestionnaireSubmissionTest extends TestCase
         $enHtml->assertSee('Click an item below to jump directly to the incomplete question:');
         $enHtml->assertSee('Question A (What is your age?) - Please select your age group.');
         $enHtml->assertSee('Question 1 (How quickly were you attended to by ER staff upon arrival?) - Please select a rating for this question.');
+    }
+
+    /**
+     * Test 18: Mengambil skema kuesioner dari CMS API dengan fallback aman lokal saat CMS offline.
+     */
+    public function test_questionnaire_loads_schema_from_cms_api_and_falls_back_when_offline(): void
+    {
+        Http::fake([
+            '*/api/v1/cms/questionnaires/schema' => Http::sequence()
+                ->push([
+                    'success' => true,
+                    'data' => [
+                        'version_hash' => 'abc1234567890def',
+                        'scales' => QuestionnaireDefinition::SCALES,
+                        'demographics' => [
+                            'age_groups' => ['< 15 tahun', '15 - 64 tahun', '> 64 tahun'],
+                            'genders' => ['Laki-laki', 'Perempuan'],
+                            'payments' => ['Tunai', 'BPJS Kesehatan', 'Asuransi', 'Jaminan Perusahaan'],
+                        ],
+                        'units' => [
+                            'igd' => [
+                                'type' => 'igd',
+                                'is_suggestion_required' => false,
+                                'suggestion_prompt' => 'Saran khusus dari skema CMS API.',
+                                'questions' => [
+                                    [
+                                        'code' => 'speed_triage_arrival',
+                                        'scale' => 'puas',
+                                        'text' => 'Pertanyaan dari CMS API untuk triase IGD?',
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ], 200)
+                ->push(['message' => 'Unavailable'], 500),
+        ]);
+
+        $response = $this->get('/kuesioner/igd');
+        $response->assertOk();
+        $response->assertSee('Pertanyaan dari CMS API untuk triase IGD?');
+        $response->assertSee('Saran khusus dari skema CMS API.');
+
+        // Saat cache dibersihkan dan CMS mengembalikan 500, halaman tetap 200 menggunakan fallback lokal.
+        app(CmsApiService::class)->invalidateCache('questionnaires');
+
+        $fallbackResponse = $this->get('/kuesioner/igd');
+        $fallbackResponse->assertOk();
+        $fallbackResponse->assertSee('Seberapa cepat Anda ditangani oleh petugas IGD setelah tiba?');
+    }
+
+    /**
+     * Test 19: Pelacakan kanal pengisian (qr_barcode vs web_public) dan stempel waktu ISO-8601 WIB.
+     */
+    public function test_questionnaire_tracks_submission_channel_and_sends_iso8601_wib_timestamp(): void
+    {
+        Http::fake([
+            '*/api/v1/cms/questionnaires/schema' => Http::response(['message' => 'Offline'], 500),
+            '*/api/v1/cms/questionnaires/igd' => Http::response(['success' => true], 201),
+        ]);
+
+        // Kunjungan langsung (tanpa ?source=qr_barcode) -> hidden input bernilai web_public.
+        $this->get('/kuesioner/igd')
+            ->assertOk()
+            ->assertSee('<input type="hidden" name="source" value="web_public">', false);
+
+        // Kunjungan dari QR Code (?source=qr_barcode) -> hidden input bernilai qr_barcode.
+        $this->get('/kuesioner/igd?source=qr_barcode')
+            ->assertOk()
+            ->assertSee('<input type="hidden" name="source" value="qr_barcode">', false);
+
+        // Submit dengan source=qr_barcode -> payload CMS menerima source=qr_barcode & submitted_at ber-offset +07:00.
+        $payload = array_merge($this->validIgdPayload(), ['source' => 'qr_barcode']);
+        $this->post('/kuesioner/igd', $payload)->assertStatus(302)->assertSessionHas('questionnaire_success', true);
+
+        Http::assertSent(function (Request $request) {
+            if (! str_ends_with($request->url(), '/questionnaires/igd')) {
+                return false;
+            }
+            $json = json_decode($request->body(), true);
+
+            return ($json['source'] ?? null) === 'qr_barcode'
+                && is_string($json['submitted_at'] ?? null)
+                && str_ends_with((string) $json['submitted_at'], '+07:00');
+        });
     }
 }

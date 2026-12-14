@@ -229,6 +229,7 @@ class CmsApiService
             'dynamic_forms',
             'site_themes',
             'lead_topics',
+            'questionnaires',
         ];
 
         if ($module !== 'all' && ! in_array($module, $supportedModules, true)) {
@@ -1537,5 +1538,49 @@ class CmsApiService
     protected function siteThemeFallbackCacheKey(): string
     {
         return "cms_site_theme_last_good:{$this->scopeKey()}";
+    }
+
+    /**
+     * Ambil skema definisi kuesioner kepuasan pasien (Single Source of Truth dari CMS).
+     * Mengembalikan null secara fail-safe apabila CMS tidak dapat dijangkau agar Web dapat fallback lokal.
+     *
+     * @return ?array<string, mixed>
+     */
+    public function getQuestionnaireSchema(): ?array
+    {
+        if (trim($this->baseUrl) === '') {
+            return null;
+        }
+
+        $cacheKey = 'cms_questionnaire_schema_v1';
+        $cached = $this->getTaggedCache('questionnaires', $cacheKey);
+        if (is_array($cached) && ! empty($cached['units'])) {
+            return $cached;
+        }
+
+        try {
+            $response = $this->apiRequest()
+                ->timeout(min($this->timeout, 5))
+                ->get("{$this->baseUrl}/questionnaires/schema");
+
+            if ($response->successful()) {
+                $data = $response->json('data');
+                if (is_array($data) && ! empty($data['units'])) {
+                    $this->putTaggedCache('questionnaires', $cacheKey, $data, $this->cacheTtl('questionnaires'));
+
+                    return $data;
+                }
+            }
+
+            Log::warning('CMS API - Gagal mengambil skema kuesioner kepuasan', [
+                'http_code' => $response->status(),
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('CMS API - Skema kuesioner sementara tidak tersedia', [
+                'exception_type' => get_class($e),
+            ]);
+        }
+
+        return null;
     }
 }

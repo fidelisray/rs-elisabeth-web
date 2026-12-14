@@ -2,8 +2,9 @@
 
 namespace App\Services;
 
-use App\Support\QuestionnaireDefinition;
 use App\Support\PatientFormErrors;
+use App\Support\QuestionnaireDefinition;
+
 /**
  * Mengirim kuesioner kepuasan pasien ke CMS API.
  *
@@ -16,6 +17,82 @@ class QuestionnaireService
     public function __construct(?CmsApiService $cmsApi = null)
     {
         $this->cmsApi = $cmsApi ?? app(CmsApiService::class);
+    }
+
+    /**
+     * Selesaikan skema pertanyaan, skala, dan demografi per unit dari CMS API
+     * dengan fallback aman ke QuestionnaireDefinition lokal jika CMS sedang offline.
+     *
+     * @return array{
+     *     questions: list<array{name: string, text: string, scale: string}>,
+     *     scales: array<string, list<string>>,
+     *     demographics: array{age_groups: list<string>, genders: list<string>, payments: list<string>},
+     *     suggestion_prompt: string,
+     *     is_suggestion_required: bool,
+     *     source_mode: string
+     * }
+     */
+    public function resolveUnitSchema(string $type): array
+    {
+        $remote = $this->cmsApi->getQuestionnaireSchema();
+        $remoteUnit = is_array($remote['units'][$type] ?? null) ? $remote['units'][$type] : null;
+        $remoteScales = is_array($remote['scales'] ?? null) ? $remote['scales'] : null;
+        $remoteDemo = is_array($remote['demographics'] ?? null) ? $remote['demographics'] : null;
+
+        if ($remoteUnit !== null && ! empty($remoteUnit['questions']) && is_array($remoteUnit['questions'])) {
+            $questions = [];
+            foreach ($remoteUnit['questions'] as $item) {
+                $code = is_string($item['code'] ?? null) ? $item['code'] : '';
+                $text = is_string($item['text'] ?? null) ? $item['text'] : '';
+                $scale = is_string($item['scale'] ?? null) ? $item['scale'] : 'puas';
+                if ($code !== '' && $text !== '') {
+                    $questions[] = [
+                        'name' => $code,
+                        'text' => $text,
+                        'scale' => $scale,
+                    ];
+                }
+            }
+
+            if ($questions !== []) {
+                return [
+                    'questions' => $questions,
+                    'scales' => $remoteScales ?: QuestionnaireDefinition::SCALES,
+                    'demographics' => [
+                        'age_groups' => $remoteDemo['age_groups'] ?? ['< 15 tahun', '15 - 64 tahun', '> 64 tahun'],
+                        'genders' => $remoteDemo['genders'] ?? ['Laki-laki', 'Perempuan'],
+                        'payments' => $remoteDemo['payments'] ?? ['Tunai', 'BPJS Kesehatan', 'Asuransi', 'Jaminan Perusahaan'],
+                    ],
+                    'suggestion_prompt' => is_string($remoteUnit['suggestion_prompt'] ?? null) && $remoteUnit['suggestion_prompt'] !== ''
+                        ? $remoteUnit['suggestion_prompt']
+                        : $this->defaultSuggestionPrompt($type),
+                    'is_suggestion_required' => (bool) ($remoteUnit['is_suggestion_required'] ?? ($type === 'rawat-jalan')),
+                    'source_mode' => 'cms_api',
+                ];
+            }
+        }
+
+        $fallbackQuestions = [];
+        foreach (QuestionnaireDefinition::QUESTIONS[$type] ?? [] as $code => $scale) {
+            $fallbackQuestions[] = [
+                'name' => $code,
+                'text' => QuestionnaireDefinition::QUESTION_TEXTS[$type][$code] ?? $code,
+                'scale' => $scale,
+            ];
+        }
+
+        return [
+            'questions' => $fallbackQuestions,
+            'scales' => QuestionnaireDefinition::SCALES,
+            'demographics' => [
+                'age_groups' => ['< 15 tahun', '15 - 64 tahun', '> 64 tahun'],
+                'genders' => ['Laki-laki', 'Perempuan'],
+                'payments' => ['Tunai', 'BPJS Kesehatan', 'Asuransi', 'Jaminan Perusahaan'],
+            ],
+            'suggestion_prompt' => $this->defaultSuggestionPrompt($type),
+            'is_suggestion_required' => $type === 'rawat-jalan',
+            'source_mode' => 'local_fallback',
+        ];
     }
 
     /**
@@ -34,14 +111,20 @@ class QuestionnaireService
         // Allowlist per layanan: hidden fields atau metadata tidak menjadi jawaban.
         $ratings = array_intersect_key($data, QuestionnaireDefinition::QUESTIONS[$type] ?? []);
 
+        $source = in_array($data['source'] ?? null, ['qr_barcode', 'web_public'], true)
+            ? (string) $data['source']
+            : 'web_public';
+
+        $timezone = (string) config('app.timezone', 'Asia/Jakarta');
+
         $payload = [
             'questionnaire_type' => $type,
             'demographics' => $demographics,
             'ratings' => $ratings,
             'suggestions' => $data['suggestions'] ?? null,
             'locale' => app()->getLocale(),
-            'source' => 'qr_barcode',
-            'submitted_at' => now()->toDateTimeString(),
+            'source' => $source,
+            'submitted_at' => now($timezone)->toIso8601String(),
         ];
 
         $response = $this->cmsApi->submitQuestionnaire($type, $payload);
@@ -60,5 +143,14 @@ class QuestionnaireService
             'retry_after' => $response['retry_after'] ?? null,
             'message' => $response['message'] ?? __('Terjadi kesalahan saat memproses data kuesioner Anda. Silakan coba beberapa saat lagi.'),
         ];
+    }
+
+    protected function defaultSuggestionPrompt(string $type): string
+    {
+        return match ($type) {
+            'rawat-jalan' => 'Apakah ada saran atau masukan yang Anda miliki untuk meningkatkan layanan rawat jalan di rumah sakit kami?',
+            'rawat-inap' => 'Apakah ada saran atau masukan yang Anda miliki untuk meningkatkan layanan rawat inap di rumah sakit kami?',
+            default => 'Apakah ada saran atau masukan yang Anda miliki untuk meningkatkan layanan di Unit Gawat Darurat kami?',
+        };
     }
 }
