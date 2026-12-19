@@ -23,6 +23,8 @@ class HomeController extends Controller
 
     public const HOME_PROMOTIONS_LIMIT = 3;
 
+    public const HOME_BANNERS_LIMIT = 8;
+
     public function index()
     {
         return view('home.index', $this->buildHomeViewData());
@@ -68,6 +70,8 @@ class HomeController extends Controller
         $rawBanners = $this->cmsApiService->getBannerPromotions();
         $banners = collect($rawBanners)
             ->map(fn ($item) => BannerPromotionDto::fromArray($item))
+            ->take(self::HOME_BANNERS_LIMIT)
+            ->values()
             ->toArray();
 
         // 6. Ambil data Facility Services (dari Headless CMS)

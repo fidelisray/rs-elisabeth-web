@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\HomeController;
 use App\Http\Middleware\ResolveSiteTheme;
 use App\Services\CmsApiService;
 use Illuminate\Routing\Router;
@@ -114,5 +115,36 @@ class HomeResilienceTest extends TestCase
         $response->assertOk()
             ->assertSee('sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI', false)
             ->assertDontSee('+Fk5b5Fk5b5', false);
+    }
+
+    public function test_home_controller_caps_banner_slides_at_home_banners_limit(): void
+    {
+        config(['rsapi.enabled' => false]);
+
+        $bannersPayload = [];
+        for ($i = 1; $i <= 15; $i++) {
+            $bannersPayload[] = [
+                'id' => $i,
+                'title' => "Banner Promo {$i}",
+                'slug' => "banner-promo-{$i}",
+                'image_url' => "https://cdn.example.test/banners/b{$i}.webp",
+                'sort_order' => $i,
+            ];
+        }
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/articles*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/api/v1/cms/news*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/api/v1/cms/promotions*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/api/v1/cms/banner-promotions*' => Http::response(['data' => $bannersPayload], 200),
+            'http://cms.local.test/api/v1/cms/facilities*' => Http::response(['data' => []], 200),
+        ]);
+
+        $data = $this->app->make(HomeController::class)->buildHomeViewData();
+
+        $this->assertCount(HomeController::HOME_BANNERS_LIMIT, $data['banners']);
+        $this->assertSame('Banner Promo 1', $data['banners'][0]->title);
+        $this->assertSame('Banner Promo 8', $data['banners'][7]->title);
     }
 }
