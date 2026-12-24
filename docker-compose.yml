@@ -1,3 +1,9 @@
+x-default-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
 services:
   # ---------------------------------------------------------
   # 1. WEB APPLICATION (PHP-FPM)
@@ -8,11 +14,16 @@ services:
       dockerfile: Dockerfile
       target: fpm_app
     # image: fidelisray/rs-elisabeth-web:latest
-    image: 172.17.12.17:5051/fidelisray/rs-elisabeth-web/rs-elisabeth-web-app:83f7be2
+    image: 172.17.12.17:5051/fidelisray/rs-elisabeth-web/rs-elisabeth-web-app:${WEB_IMAGE_TAG:-latest}
+    # image: 172.17.12.17:5051/fidelisray/rs-elisabeth-web/rs-elisabeth-web-app:83f7be2
     # image: 172.17.12.17:5051/fidelisray/rs-elisabeth-web/rs-elisabeth-web-app:afa1b01
     # image: 172.17.12.17:5051/fidelisray/rs-elisabeth-web/rs-elisabeth-web-app:2b46bc6
     container_name: rses_web_app
     restart: unless-stopped
+    mem_limit: 1024m
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
     env_file:
       - .env
     environment:
@@ -58,6 +69,12 @@ services:
     image: nginx:alpine
     container_name: rses_web_nginx
     restart: unless-stopped
+    mem_limit: 128m
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
+    environment:
+      - TZ=Asia/Jakarta
     ports:
       - "2301:80"
     volumes:
@@ -84,6 +101,12 @@ services:
     image: postgres:15-alpine
     container_name: rses_web_db
     restart: unless-stopped
+    mem_limit: 512m
+    shm_size: 128m
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
+    stop_grace_period: 60s
     # SECURITY: Port 5432 TIDAK di-expose ke host di production.
     # web_app bisa connect via nama service 'web_db' dalam Docker network.
     # Uncomment baris di bawah HANYA untuk debugging lokal (misal: akses DBeaver):
@@ -112,6 +135,10 @@ services:
     image: redis:7-alpine
     container_name: rses_web_redis
     restart: unless-stopped
+    mem_limit: 384m
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
     command:
       [
         "redis-server",

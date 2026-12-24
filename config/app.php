@@ -43,6 +43,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Staging / WIP Search Engine Noindex Guard
+    |--------------------------------------------------------------------------
+    | Aktifkan (true) pada domain pra-peluncuran seperti wipsite.rs-elisabeth.com
+    | agar header X-Robots-Tag, meta robots, dan robots.txt memblokir crawler.
+    */
+
+    'noindex' => filter_var(env('APP_NOINDEX', false), FILTER_VALIDATE_BOOLEAN),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application URL
     |--------------------------------------------------------------------------
     |

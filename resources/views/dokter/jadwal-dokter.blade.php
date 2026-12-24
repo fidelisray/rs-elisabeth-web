@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   @include('components.seo-meta', ['title' => __('Jadwal Dokter') . ' - RS St. Elisabeth Semarang'])
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  @vite(['resources/css/vendor.css'])
   <style>
     /* =====================
        Jadwal Dokter Styles
@@ -302,7 +302,7 @@
   </div>{{-- end jadwal-wrapper --}}
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@vite(['resources/js/vendor.js'])
     @include('components.json-ld')
     </body>
 </html>

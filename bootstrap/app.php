@@ -1,8 +1,10 @@
 <?php
 
 use App\Console\Commands\RefreshGlossaryCache;
+use App\Http\Middleware\ApplyStagingNoindexHeaders;
 use App\Http\Middleware\Localization;
 use App\Http\Middleware\ResolveSiteTheme;
+use App\Http\Middleware\SynchronizeForwardedHttps;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,6 +21,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append([
+            SynchronizeForwardedHttps::class,
+            ApplyStagingNoindexHeaders::class,
+        ]);
+
         $middleware->web(append: [
             Localization::class,
             ResolveSiteTheme::class,

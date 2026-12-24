@@ -44,6 +44,7 @@ fi
 
 echo "[8/8] Syncing public assets to shared volume for Nginx..."
 mkdir -p /var/www/html/public_shared
+rm -rf /var/www/html/public_shared/build /var/www/html/public_shared/robots.txt
 cp -rp /var/www/html/public/. /var/www/html/public_shared/
 
 chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache

@@ -28,6 +28,7 @@ export default defineConfig(({ mode }) => {
         plugins: [
             laravel({
                 input: [
+                    'resources/css/vendor.css',
                     'resources/css/style.css',
                     'resources/css/btn-accent.css',
                     'resources/css/navbar-dropdown.css',
@@ -60,6 +61,7 @@ export default defineConfig(({ mode }) => {
                     'resources/css/themes/theme-ramadan.css',
                     'resources/css/themes/theme-easter.css',
                     'resources/css/themes/theme-independence.css',
+                    'resources/js/vendor.js',
                     'resources/js/app.js',
                     'resources/js/dynamic-form-renderer.js',
                     'resources/js/navbar/navbar.js',

@@ -9,6 +9,7 @@ use App\Services\HospitalApiService;
 use App\Services\SiteThemeService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -39,7 +40,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Rate limiter 'api' — membatasi jumlah request per menit per IP.
+        DB::prohibitDestructiveCommands((bool) config('database.prohibit_destructive', false));
+
+        // Rate limiter 'api': membatasi jumlah request per menit per IP.
         // Dipakai oleh middleware throttle:api yang aktif pada seluruh route /api/*,
         // termasuk endpoint internal webhook cache invalidation.
         RateLimiter::for('api', function (Request $request) {

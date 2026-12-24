@@ -21,6 +21,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Prohibit Destructive Database Commands
+    |--------------------------------------------------------------------------
+    | Set true di produksi (Schema Freeze) untuk memblokir db:wipe,
+    | migrate:fresh, migrate:refresh, migrate:reset, dan migrate:rollback.
+    */
+
+    'prohibit_destructive' => filter_var(env('DB_PROHIBIT_DESTRUCTIVE', false), FILTER_VALIDATE_BOOLEAN),
+
+    /*
+    |--------------------------------------------------------------------------
     | Database Connections
     |--------------------------------------------------------------------------
     |
@@ -113,7 +123,7 @@ return [
             'encrypt' => env('DB_SQLSRV_ENCRYPT', 'yes'),
             'trust_server_certificate' => env('DB_SQLSRV_TRUST_SERVER_CERTIFICATE', 'true'),
             'login_timeout' => (int) env('DB_SQLSRV_TIMEOUT', 5),
-            'appname' => env('APP_NAME', 'rs-elisabeth') . '-readonly',
+            'appname' => env('APP_NAME', 'rs-elisabeth').'-readonly',
         ],
 
     ],

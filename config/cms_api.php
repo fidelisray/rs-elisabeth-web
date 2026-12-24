@@ -74,7 +74,7 @@ return [
     | secara global maupun per halaman sumber tanpa perlu ubah kode.
     */
     'crm_leads' => [
-        'enabled' => filter_var(env('CRM_LEADS_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+        'enabled' => filter_var(env('CRM_LEADS_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
         'sources' => array_values(array_filter(array_map(
             static fn (string $source): string => strtolower(trim($source)),
             explode(',', (string) env('CRM_LEADS_SOURCES', 'promotion,facility_service,room_facility,general'))

@@ -108,12 +108,14 @@ class HomeResilienceTest extends TestCase
         Http::assertSentCount(6);
     }
 
-    public function test_questionnaire_pages_render_valid_bootstrap_sri_integrity_hash(): void
+    public function test_questionnaire_pages_render_self_hosted_vendor_assets_without_external_cdn(): void
     {
         $response = $this->get('/kuesioner');
 
         $response->assertOk()
-            ->assertSee('sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI', false)
+            ->assertSee('/build/assets/vendor-', false)
+            ->assertDontSee('cdn.jsdelivr.net', false)
+            ->assertDontSee('cdnjs.cloudflare.com', false)
             ->assertDontSee('+Fk5b5Fk5b5', false);
     }
 

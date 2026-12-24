@@ -15,6 +15,7 @@ use App\Http\Controllers\OnlineLibraryController;
 use App\Http\Controllers\PromotionsController;
 use App\Http\Controllers\QuestionnaireController;
 use App\Http\Controllers\RoomController;
+use App\Http\Controllers\SitemapController;
 use App\Services\CmsApiService;
 use App\Support\CrmLeadFeature;
 use Illuminate\Support\Facades\Route;
@@ -24,6 +25,8 @@ use Illuminate\Support\Facades\Session;
 //     return view('welcome');
 // });
 Route::get('/', [HomeController::class, 'index'])->name('home.index');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('seo.robots');
+Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('seo.sitemap');
 
 // Route::get('/dokter', function() {
 //     return view('dokter');

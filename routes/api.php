@@ -2,12 +2,7 @@
 
 use App\Http\Controllers\Api\CmsWebhookController;
 use App\Http\Middleware\VerifyCmsWebhookSignature;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
 
 /*
 |--------------------------------------------------------------------------
