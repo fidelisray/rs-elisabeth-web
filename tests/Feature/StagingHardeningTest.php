@@ -75,11 +75,11 @@ class StagingHardeningTest extends TestCase
 
         Http::preventStrayRequests();
         Http::fake([
-            '*/forms/form-tidak-ada-uji-staging*' => Http::response(['message' => 'Not found'], 404),
+            '*/forms/MissingFormToken20261224*' => Http::response(['message' => 'Not found'], 404),
         ]);
 
         $enResponse = $this->withSession(['locale' => 'en'])
-            ->get('/formulir/form-tidak-ada-uji-staging');
+            ->get('/forms/MissingFormToken20261224');
 
         $enResponse->assertNotFound()
             ->assertSee('RS St. Elisabeth Semarang')

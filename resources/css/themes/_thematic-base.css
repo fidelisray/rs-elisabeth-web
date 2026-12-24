@@ -2096,34 +2096,38 @@ html[data-theme]:not([data-theme="default"]) .btn-submit-questionnaire:hover {
     box-shadow: 0 8px 25px rgba(var(--theme-deep-rgb), 0.4);
 }
 
-/* Dynamic forms (/formulir and /formulir/*) */
+/* Dynamic forms (/forms/{token}) - automatically mirrors Static Questionnaire across all 6 seasonal themes */
 html[data-theme]:not([data-theme="default"]) .dynamic-form-page {
-    background: linear-gradient(180deg, #ffffff 0%, var(--theme-cream-bg) 45%, var(--theme-cream-mid) 100%);
+    background:
+        radial-gradient(circle 600px at 92% 6%, rgba(var(--theme-gold-light-rgb), 0.22), rgba(var(--theme-gold-light-rgb), 0) 70%),
+        radial-gradient(circle 700px at 6% 22%, rgba(var(--theme-surface-rgb), 0.055), rgba(var(--theme-surface-rgb), 0) 70%),
+        linear-gradient(180deg, #ffffff 0%, var(--theme-cream-bg) 25%, var(--theme-cream-mid) 65%, var(--theme-cream-bg) 100%);
 }
 
-html[data-theme]:not([data-theme="default"]) .df-filter-link:hover,
-html[data-theme]:not([data-theme="default"]) .df-choice-option:hover,
-html[data-theme]:not([data-theme="default"]) .df-choice-option.is-selected,
-html[data-theme]:not([data-theme="default"]) .df-scale-label:hover .df-scale-pill,
-html[data-theme]:not([data-theme="default"]) .df-matrix-cell-label:hover {
-    background-color: var(--theme-blush-active);
-    border-color: var(--theme-surface-base);
+html[data-theme]:not([data-theme="default"]) .df-sheet-card {
+    border-color: rgba(var(--theme-surface-rgb), 0.12);
+    box-shadow: 0 12px 35px rgba(var(--theme-deep-rgb), 0.08);
+}
+
+html[data-theme]:not([data-theme="default"]) .df-section-header {
+    border-bottom-color: rgba(var(--theme-surface-rgb), 0.16);
+}
+
+html[data-theme]:not([data-theme="default"]) .df-step-number {
+    background-color: var(--theme-surface-base);
+    color: #ffffff;
+}
+
+html[data-theme]:not([data-theme="default"]) .df-section-title,
+html[data-theme]:not([data-theme="default"]) .df-state-heading,
+html[data-theme]:not([data-theme="default"]) .df-schedule-note,
+html[data-theme]:not([data-theme="default"]) .df-info-block-title,
+html[data-theme]:not([data-theme="default"]) .df-ticket-code {
     color: var(--theme-surface-deep);
 }
 
-html[data-theme]:not([data-theme="default"]) .df-catalog-card:hover {
-    box-shadow: 0 12px 28px rgba(var(--theme-surface-rgb), 0.12);
-}
-
-html[data-theme]:not([data-theme="default"]) .df-mode-label.is-questionnaire,
-html[data-theme]:not([data-theme="default"]) .df-state-icon.is-empty,
-html[data-theme]:not([data-theme="default"]) .df-lang-notice {
-    background-color: var(--theme-blush-active);
-    color: var(--theme-surface-deep);
-    border-color: rgba(var(--theme-surface-rgb), 0.35);
-}
-
-html[data-theme]:not([data-theme="default"]) .df-progress-step-text,
+html[data-theme]:not([data-theme="default"]) .df-progress-icon,
+html[data-theme]:not([data-theme="default"]) .df-privacy-icon,
 html[data-theme]:not([data-theme="default"]) .df-rating-summary,
 html[data-theme]:not([data-theme="default"]) .df-matrix-table thead th,
 html[data-theme]:not([data-theme="default"]) .df-rich-text a {
@@ -2134,12 +2138,100 @@ html[data-theme]:not([data-theme="default"]) .df-rich-text a:hover {
     color: var(--theme-surface-deep);
 }
 
-html[data-theme]:not([data-theme="default"]) .df-sheet-card {
-    border-top-color: var(--theme-gold-border);
+html[data-theme]:not([data-theme="default"]) .df-rich-text blockquote {
+    border-left-color: var(--theme-surface-base);
+    background-color: var(--theme-blush-soft);
 }
 
-html[data-theme]:not([data-theme="default"]) .dynamic-form-page p[style*="#124f8c"] {
-    color: var(--theme-surface-deep) !important;
+html[data-theme]:not([data-theme="default"]) .df-progress-badge,
+html[data-theme]:not([data-theme="default"]) .df-question-number-badge {
+    background-color: rgba(var(--theme-surface-rgb), 0.1);
+    color: var(--theme-surface-base);
+}
+
+html[data-theme]:not([data-theme="default"]) .df-progress-fill {
+    background: linear-gradient(90deg, var(--theme-surface-base), var(--theme-gold-border));
+}
+
+html[data-theme]:not([data-theme="default"]) .df-upload-progress-bar {
+    background-color: var(--theme-surface-base);
+}
+
+html[data-theme]:not([data-theme="default"]) .df-field-card.is-answered {
+    border-color: rgba(var(--theme-surface-rgb), 0.34);
+    background-color: rgba(var(--theme-surface-rgb), 0.02);
+}
+
+html[data-theme]:not([data-theme="default"]) .df-input:focus,
+html[data-theme]:not([data-theme="default"]) .df-select:focus,
+html[data-theme]:not([data-theme="default"]) .df-textarea:focus {
+    border-color: var(--theme-surface-base);
+    box-shadow: 0 0 0 3.5px rgba(var(--theme-surface-rgb), 0.16);
+}
+
+html[data-theme]:not([data-theme="default"]) .df-choice-option:hover,
+html[data-theme]:not([data-theme="default"]) .df-scale-label:hover .df-scale-pill,
+html[data-theme]:not([data-theme="default"]) .df-rating-label:hover .df-rating-btn,
+html[data-theme]:not([data-theme="default"]) .df-matrix-cell-label:hover {
+    background-color: var(--theme-blush-soft);
+    border-color: var(--theme-surface-base);
+    color: var(--theme-surface-deep);
+}
+
+html[data-theme]:not([data-theme="default"]) .df-choice-option.is-selected,
+html[data-theme]:not([data-theme="default"]) .df-choice-option.is-selected:hover,
+html[data-theme]:not([data-theme="default"]) .df-scale-input:checked + .df-scale-pill,
+html[data-theme]:not([data-theme="default"]) .df-rating-btn.is-active,
+html[data-theme]:not([data-theme="default"]) .df-btn-primary {
+    background: linear-gradient(135deg, var(--theme-surface-base) 0%, var(--theme-surface-deep) 100%);
+    border-color: var(--theme-surface-base);
+    color: #ffffff;
+    box-shadow: 0 4px 15px rgba(var(--theme-surface-rgb), 0.3);
+}
+
+html[data-theme]:not([data-theme="default"]) .df-btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--theme-surface-mid) 0%, var(--theme-surface-deep) 100%);
+    border-color: var(--theme-surface-deep);
+    color: #ffffff;
+    box-shadow: 0 8px 25px rgba(var(--theme-deep-rgb), 0.4);
+}
+
+html[data-theme]:not([data-theme="default"]) .df-btn-secondary:hover:not(:disabled) {
+    background-color: var(--theme-blush-soft);
+    border-color: var(--theme-surface-base);
+    color: var(--theme-surface-deep);
+}
+
+html[data-theme]:not([data-theme="default"]) .df-choice-input,
+html[data-theme]:not([data-theme="default"]) .df-matrix-cell-label input {
+    accent-color: var(--theme-surface-base);
+}
+
+html[data-theme]:not([data-theme="default"]) .df-choice-option.is-selected .df-choice-input {
+    accent-color: #ffffff;
+}
+
+html[data-theme]:not([data-theme="default"]) .df-lang-notice,
+html[data-theme]:not([data-theme="default"]) .df-privacy-notice {
+    background-color: rgba(var(--theme-surface-rgb), 0.04);
+    border-color: rgba(var(--theme-surface-rgb), 0.16);
+}
+
+html[data-theme]:not([data-theme="default"]) .df-lang-notice {
+    color: var(--theme-surface-deep);
+}
+
+html[data-theme]:not([data-theme="default"]) .df-btn-primary:focus-visible,
+html[data-theme]:not([data-theme="default"]) .df-btn-secondary:focus-visible,
+html[data-theme]:not([data-theme="default"]) .df-input:focus-visible,
+html[data-theme]:not([data-theme="default"]) .df-select:focus-visible,
+html[data-theme]:not([data-theme="default"]) .df-textarea:focus-visible,
+html[data-theme]:not([data-theme="default"]) .df-choice-input:focus-visible,
+html[data-theme]:not([data-theme="default"]) .df-scale-input:focus-visible + .df-scale-pill,
+html[data-theme]:not([data-theme="default"]) .df-rating-input:focus-visible + .df-rating-btn,
+html[data-theme]:not([data-theme="default"]) .df-matrix-cell-label input:focus-visible,
+html[data-theme]:not([data-theme="default"]) .df-upload-input-native:focus-visible + label {
+    outline-color: var(--theme-surface-base);
 }
 
 /* Three-state responsive layout: Tablet (576px - 991.98px), Small Tablet, and Narrow Mobile (< 576px) */

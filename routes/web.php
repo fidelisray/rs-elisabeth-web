@@ -87,14 +87,17 @@ Route::post('/permintaan-informasi', [CrmLeadController::class, 'store'])
     ->name('crm-leads.store')
     ->middleware('throttle:15,1');
 
-// Halaman Formulir Dinamis (Katalog Publik & Renderer Multi-Step)
-Route::prefix('formulir')->name('dynamic-forms.')->group(function () {
-    Route::get('/', [DynamicFormController::class, 'index'])->name('index');
-    Route::get('/{slug}', [DynamicFormController::class, 'show'])->name('show');
-    Route::post('/{slug}/uploads', [DynamicFormController::class, 'upload'])
+// Halaman Formulir Kustom Dinamis Multi-User (Akses privat via token unik 24 karakter, tanpa halaman katalog)
+Route::prefix('forms')->name('dynamic-forms.')->group(function () {
+    Route::get('/{token}', [DynamicFormController::class, 'show'])
+        ->where('token', '[A-Za-z0-9]{16,64}')
+        ->name('show');
+    Route::post('/{token}/uploads', [DynamicFormController::class, 'upload'])
+        ->where('token', '[A-Za-z0-9]{16,64}')
         ->name('upload')
         ->middleware('throttle:20,1');
-    Route::post('/{slug}/submit', [DynamicFormController::class, 'submit'])
+    Route::post('/{token}/submit', [DynamicFormController::class, 'submit'])
+        ->where('token', '[A-Za-z0-9]{16,64}')
         ->name('submit')
         ->middleware('throttle:15,1');
 });

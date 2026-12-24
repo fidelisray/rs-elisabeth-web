@@ -4,6 +4,7 @@ const SUBMIT_SENTINEL = '__submit__';
 const UI_STRINGS = {
     id: {
         stepProgress: 'Bagian {current} dari {total}',
+        answeredProgress: 'Pertanyaan Terjawab:',
         previous: 'Kembali',
         next: 'Lanjutkan',
         submit: 'Kirim Jawaban',
@@ -23,9 +24,10 @@ const UI_STRINGS = {
         ticketCopied: 'Nomor tiket disalin.',
         ticketLabel: 'Nomor Tiket Tindak Lanjut',
         ticketHint: 'Simpan nomor tiket ini sebagai referensi tindak lanjut.',
+        privacyNotice: 'Data dan jawaban yang Anda sampaikan dilindungi kerahasiaannya dan hanya dipergunakan untuk keperluan resmi RS St. Elisabeth Semarang.',
         successHeading: 'Terima Kasih, Jawaban Anda Terkirim',
         submitAnother: 'Isi Formulir Lagi',
-        backToCatalog: 'Lihat Daftar Formulir',
+        hospitalWebsite: 'Website RS St. Elisabeth Semarang',
         backToHome: 'Kembali ke Beranda',
         reloadPage: 'Muat Ulang Halaman',
         summaryErrorTitle: 'Periksa kembali isian formulir berikut:',
@@ -76,6 +78,7 @@ const UI_STRINGS = {
     },
     en: {
         stepProgress: 'Section {current} of {total}',
+        answeredProgress: 'Questions Answered:',
         previous: 'Back',
         next: 'Continue',
         submit: 'Submit Response',
@@ -95,9 +98,10 @@ const UI_STRINGS = {
         ticketCopied: 'Ticket number copied.',
         ticketLabel: 'Follow-up Ticket Number',
         ticketHint: 'Save this ticket number for follow-up reference.',
+        privacyNotice: 'The information and responses you submit are kept confidential and used solely for official RS St. Elisabeth Semarang purposes.',
         successHeading: 'Thank You, Your Response Has Been Recorded',
         submitAnother: 'Submit Another Response',
-        backToCatalog: 'Browse Public Forms',
+        hospitalWebsite: 'RS St. Elisabeth Semarang Website',
         backToHome: 'Back to Home',
         reloadPage: 'Reload Page',
         summaryErrorTitle: 'Please check the following form fields:',
@@ -509,6 +513,14 @@ function buildSvgIcon(kind) {
         path.setAttribute('d', 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z');
     } else if (kind === 'thumb') {
         path.setAttribute('d', 'M2 20h2c.55 0 1-.45 1-1v-9c0-.55-.45-1-1-1H2v11zm19.83-7.12c.11-.25.17-.52.17-.8V11c0-1.1-.9-2-2-2h-5.5l.92-4.65c.05-.22.02-.46-.08-.66a4.8 4.8 0 0 0-.88-1.22L14 2 7.59 8.41C7.21 8.79 7 9.3 7 9.83v7.84C7 18.95 8.05 20 9.34 20h8.11c.7 0 1.36-.37 1.72-.97l2.66-6.15z');
+    } else if (kind === 'checkCircle') {
+        path.setAttribute('d', 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1.2 14.2-3.5-3.5 1.41-1.41 2.09 2.09 4.79-4.79 1.41 1.41-6.2 6.2z');
+    } else if (kind === 'lock') {
+        path.setAttribute('d', 'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zM9 8V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9z');
+    } else if (kind === 'paperPlane') {
+        path.setAttribute('d', 'M2.01 21 23 12 2.01 3 2 10l15 2-15 2z');
+    } else if (kind === 'heartPulse') {
+        path.setAttribute('d', 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35zm-1.1-8.85H8.5v-1.5h1.68l1.02-2.55 1.76 4.4 1.04-1.85H16v1.5h-1.1l-1.96 3.48-1.74-4.35-.3.87z');
     } else {
         path.setAttribute('d', 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z');
     }
@@ -1215,6 +1227,7 @@ class DynamicFormWizard {
                 this.fieldErrors[key] = [String(msg)];
             }
             this.refreshUploadFieldInPlace(field);
+            this.refreshVisibilityInPlace();
         };
 
         xhr.onerror = () => {
@@ -1223,6 +1236,7 @@ class DynamicFormWizard {
             this.uploads[key] = (this.uploads[key] || []).filter((u) => u.localId !== entry.localId);
             this.fieldErrors[key] = [this.t.errUploadFailed];
             this.refreshUploadFieldInPlace(field);
+            this.refreshVisibilityInPlace();
         };
 
         xhr.send(formData);
@@ -1247,6 +1261,7 @@ class DynamicFormWizard {
         delete this.fieldErrors[fieldKey];
         if (typeof field === 'object' && field !== null) {
             this.refreshUploadFieldInPlace(field);
+            this.refreshVisibilityInPlace();
         } else {
             this.render();
         }
@@ -1471,52 +1486,137 @@ class DynamicFormWizard {
         card.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
-    // Re-evaluate conditional visibility in the current section without tearing down active input focus
+    isFieldAnswered(field) {
+        if (!field || field.type === 'info_block') return false;
+        const payloadVal = this.getFieldPayloadValue(field);
+        if (payloadVal === undefined || payloadVal === null) return false;
+        if (field.type === 'radio') {
+            const selected = typeof payloadVal === 'object' ? String(payloadVal.selected ?? '').trim() : String(payloadVal).trim();
+            if (!selected) return false;
+            if (selected === OTHER_CHOICE_KEY) {
+                return String(payloadVal.other_text ?? '').trim() !== '';
+            }
+            return true;
+        }
+        if (field.type === 'checkbox') {
+            const selected = typeof payloadVal === 'object' && Array.isArray(payloadVal.selected) ? payloadVal.selected.filter(Boolean) : [];
+            return selected.length > 0;
+        }
+        if (field.type === 'matrix_grid') {
+            return typeof payloadVal === 'object' && Object.keys(payloadVal).length > 0;
+        }
+        return !isValueEmpty(payloadVal);
+    }
+
+    computeProgressStats(evalState) {
+        let totalInput = 0;
+        let answeredInput = 0;
+
+        evalState.activeSectionKeys.forEach((secKey) => {
+            const fields = evalState.visibleBySection.get(secKey) || [];
+            fields.forEach((field) => {
+                if (field.type === 'info_block') return;
+                totalInput += 1;
+                if (this.isFieldAnswered(field)) {
+                    answeredInput += 1;
+                }
+            });
+        });
+
+        const pct = totalInput > 0 ? Math.min(100, Math.round((answeredInput / totalInput) * 100)) : 0;
+        const currentPos = Math.max(1, this.sectionHistory.length);
+        const estTotal = Math.max(currentPos, evalState.activeSectionKeys.length);
+
+        return {
+            totalInput,
+            answeredInput,
+            pct,
+            currentPos,
+            estTotal,
+            isMultiSection: this.sections.length > 1,
+        };
+    }
+
+    updatePrimaryActionButton(nextBtn, isFinal) {
+        nextBtn.innerHTML = '';
+        if (this.isSubmitting) {
+            nextBtn.textContent = this.t.submitting;
+            return;
+        }
+        if (isFinal) {
+            nextBtn.appendChild(buildSvgIcon('paperPlane'));
+            const span = document.createElement('span');
+            span.textContent = this.t.submit;
+            nextBtn.appendChild(span);
+            return;
+        }
+        const span = document.createElement('span');
+        span.textContent = this.t.next;
+        nextBtn.appendChild(span);
+    }
+
+    // Re-evaluate conditional visibility, answered highlight, and progress in place without losing input focus
     refreshVisibilityInPlace() {
         const current = this.currentSection();
         if (!current) return;
 
         const evalState = this.evaluateEffectiveState();
-        const visibleSet = new Set((evalState.visibleBySection.get(current.section_key) || []).map((f) => f.field_key));
+        const visibleFields = evalState.visibleBySection.get(current.section_key) || [];
+        const visibleSet = new Set(visibleFields.map((f) => f.field_key));
 
+        let visibleQuestionNum = 0;
         current.fields.forEach((field) => {
             const card = this.root.querySelector(`[data-field-key="${field.field_key}"]`);
             if (!card) return;
             const shouldShow = visibleSet.has(field.field_key);
             card.classList.toggle('d-none', !shouldShow);
             if (!shouldShow) {
+                card.classList.remove('is-answered');
                 delete this.fieldErrors[field.field_key];
                 card.classList.remove('has-error');
                 const errNode = card.querySelector('.df-field-error');
                 if (errNode) errNode.remove();
                 card.querySelectorAll('[aria-invalid="true"]').forEach((el) => el.removeAttribute('aria-invalid'));
+            } else if (field.type !== 'info_block') {
+                visibleQuestionNum += 1;
+                const badgeEl = card.querySelector('.df-question-number-badge');
+                if (badgeEl) {
+                    badgeEl.textContent = String(visibleQuestionNum);
+                }
+                card.classList.toggle('is-answered', this.isFieldAnswered(field));
             }
         });
 
-        const currentPos = Math.max(1, this.sectionHistory.length);
-        const estTotal = Math.max(currentPos, evalState.activeSectionKeys.length);
-        const pct = Math.min(100, Math.round((currentPos / estTotal) * 100));
+        const stats = this.computeProgressStats(evalState);
         const stepSpan = this.root.querySelector('.df-progress-step-text');
         if (stepSpan) {
-            stepSpan.textContent = formatMsg(this.t.stepProgress, { current: currentPos, total: estTotal });
+            stepSpan.textContent = stats.isMultiSection
+                ? formatMsg(this.t.stepProgress, { current: stats.currentPos, total: stats.estTotal })
+                : this.t.answeredProgress;
+        }
+        const badgeSpan = this.root.querySelector('.df-progress-badge');
+        if (badgeSpan) {
+            badgeSpan.textContent = `${stats.answeredInput} / ${stats.totalInput}`;
         }
         const track = this.root.querySelector('.df-progress-track');
         if (track) {
-            track.setAttribute('aria-valuemax', String(estTotal));
-            track.setAttribute('aria-valuenow', String(currentPos));
+            track.setAttribute('aria-valuemax', String(Math.max(1, stats.totalInput)));
+            track.setAttribute('aria-valuenow', String(stats.answeredInput));
         }
         const fill = this.root.querySelector('.df-progress-fill');
         if (fill) {
-            fill.style.width = `${pct}%`;
+            fill.style.width = `${stats.pct}%`;
+        }
+
+        const isFinal = this.isFinalStep(current, visibleFields);
+        const privacyBox = this.root.querySelector('[data-privacy-notice]');
+        if (privacyBox) {
+            privacyBox.classList.toggle('d-none', !isFinal);
         }
 
         const nextBtn = this.root.querySelector('[data-action="next-submit"]');
         if (nextBtn) {
-            const visibleFields = evalState.visibleBySection.get(current.section_key) || [];
-            const finalStep = this.isFinalStep(current, visibleFields);
-            nextBtn.textContent = this.isSubmitting
-                ? this.t.submitting
-                : (finalStep ? this.t.submit : this.t.next);
+            this.updatePrimaryActionButton(nextBtn, isFinal);
         }
     }
 
@@ -1546,6 +1646,7 @@ class DynamicFormWizard {
         const evalState = this.evaluateEffectiveState();
         const visibleFields = evalState.visibleBySection.get(current.section_key) || [];
         const visibleSet = new Set(visibleFields.map((f) => f.field_key));
+        const stats = this.computeProgressStats(evalState);
 
         const formEl = document.createElement('form');
         formEl.noValidate = true;
@@ -1569,44 +1670,6 @@ class DynamicFormWizard {
         hpInput.autocomplete = 'off';
         hpWrap.append(hpLabel, hpInput);
         formEl.appendChild(hpWrap);
-
-        // Step progress bar
-        if (this.sections.length > 1) {
-            const currentPos = Math.max(1, this.sectionHistory.length);
-            const estTotal = Math.max(currentPos, evalState.activeSectionKeys.length);
-            const pct = Math.min(100, Math.round((currentPos / estTotal) * 100));
-
-            const progressBox = document.createElement('div');
-            progressBox.className = 'df-progress-box';
-
-            const progHeader = document.createElement('div');
-            progHeader.className = 'df-progress-header';
-
-            const stepSpan = document.createElement('span');
-            stepSpan.className = 'df-progress-step-text';
-            stepSpan.textContent = formatMsg(this.t.stepProgress, { current: currentPos, total: estTotal });
-
-            const nameSpan = document.createElement('span');
-            nameSpan.className = 'df-progress-section-name';
-            nameSpan.textContent = current.title || '';
-
-            progHeader.append(stepSpan, nameSpan);
-
-            const track = document.createElement('div');
-            track.className = 'df-progress-track';
-            track.setAttribute('role', 'progressbar');
-            track.setAttribute('aria-valuemin', '1');
-            track.setAttribute('aria-valuemax', String(estTotal));
-            track.setAttribute('aria-valuenow', String(currentPos));
-
-            const fill = document.createElement('div');
-            fill.className = 'df-progress-fill';
-            fill.style.width = `${pct}%`;
-
-            track.appendChild(fill);
-            progressBox.append(progHeader, track);
-            formEl.appendChild(progressBox);
-        }
 
         // Top-level server/network error banner
         if (this.bannerError) {
@@ -1641,14 +1704,62 @@ class DynamicFormWizard {
             formEl.appendChild(summaryBanner);
         }
 
-        // Section heading
+        // Horizontal progress tracker matching Static Questionnaire (.questionnaire-progress-tracker)
+        const progressBox = document.createElement('div');
+        progressBox.className = 'df-progress-box';
+
+        const progMeta = document.createElement('div');
+        progMeta.className = 'df-progress-meta';
+
+        const progIcon = document.createElement('span');
+        progIcon.className = 'df-progress-icon';
+        progIcon.appendChild(buildSvgIcon('checkCircle'));
+
+        const stepSpan = document.createElement('span');
+        stepSpan.className = 'df-progress-step-text';
+        stepSpan.textContent = stats.isMultiSection
+            ? formatMsg(this.t.stepProgress, { current: stats.currentPos, total: stats.estTotal })
+            : this.t.answeredProgress;
+
+        const badgeSpan = document.createElement('span');
+        badgeSpan.className = 'df-progress-badge';
+        badgeSpan.textContent = `${stats.answeredInput} / ${stats.totalInput}`;
+
+        progMeta.append(progIcon, stepSpan, badgeSpan);
+
+        const track = document.createElement('div');
+        track.className = 'df-progress-track';
+        track.setAttribute('role', 'progressbar');
+        track.setAttribute('aria-valuemin', '0');
+        track.setAttribute('aria-valuemax', String(Math.max(1, stats.totalInput)));
+        track.setAttribute('aria-valuenow', String(stats.answeredInput));
+
+        const fill = document.createElement('div');
+        fill.className = 'df-progress-fill';
+        fill.style.width = `${stats.pct}%`;
+
+        track.appendChild(fill);
+        progressBox.append(progMeta, track);
+        formEl.appendChild(progressBox);
+
+        // Section heading with circular step number matching .questionnaire-step-header
         const secHeader = document.createElement('div');
         secHeader.className = 'df-section-header';
+
+        const secTitleRow = document.createElement('div');
+        secTitleRow.className = 'df-section-title-row';
+
+        const stepNum = document.createElement('span');
+        stepNum.className = 'df-step-number';
+        stepNum.setAttribute('aria-hidden', 'true');
+        stepNum.textContent = String(stats.currentPos);
 
         const secTitle = document.createElement('h2');
         secTitle.className = 'df-section-title';
         secTitle.textContent = current.title || '';
-        secHeader.appendChild(secTitle);
+
+        secTitleRow.append(stepNum, secTitle);
+        secHeader.appendChild(secTitleRow);
 
         if (current.description) {
             const secDesc = document.createElement('div');
@@ -1664,20 +1775,45 @@ class DynamicFormWizard {
         const stack = document.createElement('div');
         stack.className = 'df-fields-stack';
 
+        let questionNumber = 0;
         current.fields.forEach((field) => {
-            const node = this.renderField(field);
-            if (!visibleSet.has(field.field_key)) {
+            const isVisible = visibleSet.has(field.field_key);
+            let displayNum = null;
+            if (field.type !== 'info_block' && isVisible) {
+                questionNumber += 1;
+                displayNum = questionNumber;
+            }
+            const node = this.renderField(field, displayNum);
+            if (!isVisible) {
                 node.classList.add('d-none');
             }
             stack.appendChild(node);
         });
         formEl.appendChild(stack);
 
-        // Actions bar
-        const actions = document.createElement('div');
-        actions.className = 'df-wizard-actions';
+        const isFinal = this.isFinalStep(current, visibleFields);
 
-        if (this.sectionHistory.length > 1) {
+        // Privacy reassurance box on final step matching Static Questionnaire
+        const privacyNotice = document.createElement('div');
+        privacyNotice.className = isFinal ? 'df-privacy-notice' : 'df-privacy-notice d-none';
+        privacyNotice.setAttribute('data-privacy-notice', '1');
+
+        const lockIcon = document.createElement('span');
+        lockIcon.className = 'df-privacy-icon';
+        lockIcon.appendChild(buildSvgIcon('lock'));
+
+        const privacyText = document.createElement('span');
+        privacyText.textContent = this.t.privacyNotice;
+
+        privacyNotice.append(lockIcon, privacyText);
+        formEl.appendChild(privacyNotice);
+
+        // Actions bar
+        const hasBackBtn = this.sectionHistory.length > 1;
+        const actions = document.createElement('div');
+        actions.className = hasBackBtn ? 'df-wizard-actions' : 'df-wizard-actions is-single-action';
+
+        if (hasBackBtn) {
             const backBtn = document.createElement('button');
             backBtn.type = 'button';
             backBtn.className = 'df-btn-secondary';
@@ -1685,33 +1821,33 @@ class DynamicFormWizard {
             backBtn.disabled = this.isSubmitting;
             backBtn.addEventListener('click', () => this.handlePrevious());
             actions.appendChild(backBtn);
-        } else {
-            const spacer = document.createElement('div');
-            actions.appendChild(spacer);
         }
 
-        const isFinal = this.isFinalStep(current, visibleFields);
         const nextBtn = document.createElement('button');
         nextBtn.type = 'submit';
         nextBtn.className = 'df-btn-primary';
         nextBtn.setAttribute('data-action', 'next-submit');
         nextBtn.disabled = this.isSubmitting;
-        nextBtn.textContent = this.isSubmitting ? this.t.submitting : (isFinal ? this.t.submit : this.t.next);
+        this.updatePrimaryActionButton(nextBtn, isFinal);
         actions.appendChild(nextBtn);
 
         formEl.appendChild(actions);
         this.root.appendChild(formEl);
     }
 
-    renderField(field) {
+    renderField(field, questionNumber = null) {
         if (field.type === 'info_block') {
             return this.renderInfoBlock(field);
         }
 
         const key = field.field_key;
         const errors = this.fieldErrors[key] || [];
+        const answered = this.isFieldAnswered(field);
         const card = document.createElement('div');
-        card.className = errors.length > 0 ? 'df-field-card has-error' : 'df-field-card';
+        const classes = ['df-field-card'];
+        if (answered) classes.push('is-answered');
+        if (errors.length > 0) classes.push('has-error');
+        card.className = classes.join(' ');
         card.setAttribute('data-field-key', key);
 
         const labelId = `df_lbl_${key}`;
@@ -1726,16 +1862,26 @@ class DynamicFormWizard {
         if (!isGroupControl) {
             labelEl.setAttribute('for', `df_input_${key}`);
         }
-        labelEl.textContent = field.label || key;
+
+        const numBadge = document.createElement('span');
+        numBadge.className = 'df-question-number-badge';
+        numBadge.setAttribute('aria-hidden', 'true');
+        numBadge.textContent = questionNumber !== null ? String(questionNumber) : '';
+        labelEl.appendChild(numBadge);
+
+        const labelTextWrap = document.createElement('span');
+        labelTextWrap.className = 'df-field-label-text';
+        labelTextWrap.textContent = field.label || key;
 
         if (field.is_required) {
             const reqSpan = document.createElement('span');
             reqSpan.className = 'df-required-mark';
             reqSpan.setAttribute('aria-hidden', 'true');
             reqSpan.textContent = '*';
-            labelEl.appendChild(reqSpan);
+            labelTextWrap.appendChild(reqSpan);
         }
 
+        labelEl.appendChild(labelTextWrap);
         card.appendChild(labelEl);
 
         if (field.help_text) {
@@ -1936,6 +2082,7 @@ class DynamicFormWizard {
                 otherInput.addEventListener('input', (e) => {
                     this.answers[key] = { selected: OTHER_CHOICE_KEY, other_text: e.target.value };
                     this.clearFieldErrorIfValid(field);
+                    this.refreshVisibilityInPlace();
                 });
 
                 otherWrap.appendChild(otherInput);
@@ -2021,6 +2168,7 @@ class DynamicFormWizard {
                     const arr = Array.from(selectedSet);
                     this.answers[key] = { selected: arr, other_text: e.target.value };
                     this.clearFieldErrorIfValid(field);
+                    this.refreshVisibilityInPlace();
                 });
 
                 otherWrap.appendChild(otherInput);
@@ -2418,36 +2566,61 @@ class DynamicFormWizard {
 
     renderSuccessView() {
         const card = document.createElement('div');
-        card.className = 'df-state-card';
+        card.className = 'df-state-card df-success-card';
         card.setAttribute('role', 'status');
 
         const badge = document.createElement('div');
-        badge.className = 'df-state-icon is-success';
+        badge.className = 'df-success-badge';
         badge.setAttribute('aria-hidden', 'true');
-        const checkSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        checkSvg.setAttribute('viewBox', '0 0 24 24');
-        checkSvg.setAttribute('width', '28');
-        checkSvg.setAttribute('height', '28');
-        checkSvg.setAttribute('fill', 'currentColor');
-        const checkPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        checkPath.setAttribute('d', 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z');
-        checkSvg.appendChild(checkPath);
-        badge.appendChild(checkSvg);
+        badge.appendChild(buildSvgIcon('heartPulse'));
 
         const heading = document.createElement('h2');
-        heading.className = 'fw-bold mb-2';
-        heading.style.color = 'var(--secondary-darker-color, #124f8c)';
+        heading.className = 'fw-bold mb-2 df-state-heading';
         heading.setAttribute('tabindex', '-1');
         heading.setAttribute('data-success-focus', '1');
         heading.textContent = this.t.successHeading;
 
         const message = document.createElement('p');
-        message.className = 'mb-3 mx-auto';
-        message.style.maxWidth = '580px';
-        message.style.color = '#475569';
+        message.className = 'mb-3 mx-auto df-state-copy';
         message.textContent = this.submissionResult.confirmation_message || this.schema.confirmation_message || '';
 
         card.append(badge, heading, message);
+
+        if (this.submissionResult.ticket_number) {
+            const ticketBox = document.createElement('div');
+            ticketBox.className = 'df-ticket-box';
+
+            const ticketLbl = document.createElement('div');
+            ticketLbl.className = 'df-ticket-label';
+            ticketLbl.textContent = this.t.ticketLabel;
+
+            const ticketCode = document.createElement('div');
+            ticketCode.className = 'df-ticket-code';
+            ticketCode.textContent = String(this.submissionResult.ticket_number);
+
+            const ticketHint = document.createElement('p');
+            ticketHint.className = 'df-ticket-hint';
+            ticketHint.textContent = this.t.ticketHint;
+
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button';
+            copyBtn.className = 'df-btn-secondary';
+            copyBtn.textContent = this.t.copyTicket;
+            copyBtn.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(String(this.submissionResult.ticket_number));
+                    copyBtn.textContent = this.t.ticketCopied;
+                    setTimeout(() => {
+                        copyBtn.textContent = this.t.copyTicket;
+                    }, 2200);
+                } catch {
+                    // ignore clipboard rejection
+                }
+            });
+
+            ticketBox.append(ticketLbl, ticketCode, ticketHint, copyBtn);
+            card.appendChild(ticketBox);
+        }
 
         const actions = document.createElement('div');
         actions.className = 'd-flex flex-wrap justify-content-center gap-3 mt-4';
@@ -2470,16 +2643,22 @@ class DynamicFormWizard {
             actions.appendChild(againBtn);
         }
 
-        const catLink = document.createElement('a');
-        catLink.href = this.config.catalogUrl;
-        catLink.className = 'df-btn-secondary';
-        catLink.textContent = this.t.backToCatalog;
-        actions.appendChild(catLink);
-
         const homeLink = document.createElement('a');
-        homeLink.href = this.config.homeUrl;
+        homeLink.href = this.config.homeUrl || '/';
         homeLink.className = 'df-btn-primary';
-        homeLink.textContent = this.t.backToHome;
+        if (this.config.hospitalIconUrl) {
+            const iconImg = document.createElement('img');
+            iconImg.src = this.config.hospitalIconUrl;
+            iconImg.alt = '';
+            iconImg.width = 22;
+            iconImg.height = 22;
+            iconImg.setAttribute('aria-hidden', 'true');
+            iconImg.className = 'df-hospital-icon';
+            homeLink.appendChild(iconImg);
+        }
+        const homeSpan = document.createElement('span');
+        homeSpan.textContent = this.config.hospitalIconUrl ? this.t.hospitalWebsite : this.t.backToHome;
+        homeLink.appendChild(homeSpan);
         actions.appendChild(homeLink);
 
         card.appendChild(actions);

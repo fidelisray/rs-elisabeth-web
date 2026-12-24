@@ -228,19 +228,19 @@ class QuestionnaireController extends Controller
 
     protected function renderLegacyFormIfConfigured(Request $request, string $type, string $submitUrl, string $badge): ?Response
     {
-        $legacySlug = config("cms_api.legacy_form_slugs.{$type}");
-        if (! is_string($legacySlug) || trim($legacySlug) === '') {
+        $legacyToken = config("cms_api.legacy_form_slugs.{$type}");
+        if (! is_string($legacyToken) || trim($legacyToken) === '') {
             return null;
         }
 
-        $slug = trim($legacySlug);
+        $token = trim($legacyToken);
 
-        return app(DynamicFormController::class)->renderSlug(
+        return app(DynamicFormController::class)->renderToken(
             request: $request,
-            slug: $slug,
+            token: $token,
             source: 'qr_barcode',
             submitUrl: $submitUrl,
-            uploadUrl: route('dynamic-forms.upload', ['slug' => $slug]),
+            uploadUrl: route('dynamic-forms.upload', ['token' => $token]),
             breadcrumbs: [
                 ['label' => __('Beranda'), 'url' => url('/')],
                 ['label' => __('Kuesioner'), 'url' => route('questionnaire.index')],
@@ -251,13 +251,13 @@ class QuestionnaireController extends Controller
 
     protected function handleStoreOrDelegate(string $type, Request $request): JsonResponse|RedirectResponse
     {
-        $legacySlug = config("cms_api.legacy_form_slugs.{$type}");
-        if (is_string($legacySlug) && trim($legacySlug) !== '') {
+        $legacyToken = config("cms_api.legacy_form_slugs.{$type}");
+        if (is_string($legacyToken) && trim($legacyToken) !== '') {
             $dynamicRequest = app(SubmitDynamicFormWebRequest::class);
 
-            return app(DynamicFormController::class)->submitSlug(
+            return app(DynamicFormController::class)->submitToken(
                 $dynamicRequest,
-                trim($legacySlug),
+                trim($legacyToken),
                 forcedSource: 'qr_barcode'
             );
         }

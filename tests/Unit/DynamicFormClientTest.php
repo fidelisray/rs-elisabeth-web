@@ -142,11 +142,13 @@ class DynamicFormClientTest extends TestCase
         $this->assertSame(429, $err429['http_code']);
         $this->assertSame(45, $err429['retry_after']);
 
+        $expectedTokenHash = substr(hash('sha256', 'kritik-rs'), 0, 12);
+
         Log::shouldHaveReceived('warning')
-            ->with('CMS dynamic form submission was not confirmed', ['slug' => 'kritik-rs', 'http_code' => 422])
+            ->with('CMS dynamic form submission was not confirmed', ['token_hash' => $expectedTokenHash, 'http_code' => 422])
             ->once();
         Log::shouldHaveReceived('warning')
-            ->with('CMS dynamic form submission was not confirmed', ['slug' => 'kritik-rs', 'http_code' => 429])
+            ->with('CMS dynamic form submission was not confirmed', ['token_hash' => $expectedTokenHash, 'http_code' => 429])
             ->once();
     }
 

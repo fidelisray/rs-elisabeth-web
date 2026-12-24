@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\DTOs\Cms\DynamicFormSchemaDto;
-use App\DTOs\Cms\DynamicFormSummaryDto;
 use App\Exceptions\CmsApiException;
 use App\Http\Requests\SubmitDynamicFormWebRequest;
 use App\Http\Requests\UploadDynamicFormFileWebRequest;
@@ -12,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Str;
 
 class DynamicFormController extends Controller
@@ -22,47 +22,22 @@ class DynamicFormController extends Controller
         protected CmsApiService $cmsApiService
     ) {}
 
-    public function index(Request $request): Response
-    {
-        $rawMode = $request->query('mode');
-        $activeMode = in_array($rawMode, ['questionnaire', 'feedback'], true) ? $rawMode : 'all';
-        $filterMode = $activeMode === 'all' ? null : $activeMode;
-
-        $forms = [];
-        $loadError = false;
-
-        try {
-            $rawForms = $this->cmsApiService->getDynamicForms($filterMode);
-            $forms = array_values(array_filter(
-                array_map(fn (array $item): DynamicFormSummaryDto => DynamicFormSummaryDto::fromArray($item), $rawForms),
-                fn (DynamicFormSummaryDto $dto): bool => $dto->is_public_listed
-            ));
-        } catch (CmsApiException) {
-            $loadError = true;
-        }
-
-        return response()->view('dynamic-forms.index', [
-            'forms' => $forms,
-            'activeMode' => $activeMode,
-            'loadError' => $loadError,
-        ], $loadError ? 503 : 200);
-    }
-
-    public function show(Request $request, string $slug): Response
+    public function show(Request $request, string $token): Response
     {
         $source = $request->query('source') === 'qr_barcode' ? 'qr_barcode' : 'web_public';
 
-        return $this->renderSlug($request, $slug, source: $source);
+        return $this->renderToken($request, $token, source: $source);
     }
 
     /**
-     * Render formulir dinamis berdasarkan slug (dipakai rute /formulir/{slug} dan delegasi opsional rute lama).
+     * Render formulir kustom dinamis berdasarkan token publik unik (/forms/{token})
+     * dengan header privasi ketat (noindex, nofollow + private, no-store).
      *
      * @param  list<array{label: string, url?: string}>|null  $breadcrumbs
      */
-    public function renderSlug(
+    public function renderToken(
         Request $request,
-        string $slug,
+        string $token,
         string $source = 'web_public',
         ?string $submitUrl = null,
         ?string $uploadUrl = null,
@@ -71,9 +46,9 @@ class DynamicFormController extends Controller
         $normalizedSource = in_array($source, ['web_public', 'qr_barcode'], true) ? $source : 'web_public';
 
         try {
-            $rawForm = $this->cmsApiService->getDynamicFormBySlug($slug);
+            $rawForm = $this->cmsApiService->getDynamicFormByToken($token);
         } catch (CmsApiException) {
-            return response()->view('dynamic-forms.show', [
+            return $this->withPrivateHeaders(response()->view('dynamic-forms.show', [
                 'form' => null,
                 'availability' => null,
                 'noindex' => true,
@@ -81,7 +56,7 @@ class DynamicFormController extends Controller
                 'submitSource' => $normalizedSource,
                 'rendererConfig' => null,
                 'breadcrumbs' => $breadcrumbs,
-            ], 503);
+            ], 503));
         }
 
         if ($rawForm === null) {
@@ -90,7 +65,7 @@ class DynamicFormController extends Controller
 
         $form = DynamicFormSchemaDto::fromArray($rawForm);
         $availability = $form->availability();
-        $noindex = ! $form->is_public_listed;
+        $resolvedToken = $form->public_token !== '' ? $form->public_token : $token;
 
         if (! $form->allow_multiple_submissions) {
             $existingCookie = $request->cookie(self::RESPONDENT_COOKIE);
@@ -99,8 +74,8 @@ class DynamicFormController extends Controller
             }
         }
 
-        $resolvedUploadUrl = $uploadUrl ?? route('dynamic-forms.upload', ['slug' => $form->slug]);
-        $resolvedSubmitUrl = $submitUrl ?? route('dynamic-forms.submit', ['slug' => $form->slug]);
+        $resolvedUploadUrl = $uploadUrl ?? route('dynamic-forms.upload', ['token' => $resolvedToken]);
+        $resolvedSubmitUrl = $submitUrl ?? route('dynamic-forms.submit', ['token' => $resolvedToken]);
 
         $rendererConfig = [
             'schema' => $form->toClientSchema(),
@@ -108,25 +83,25 @@ class DynamicFormController extends Controller
             'submitUrl' => $resolvedSubmitUrl,
             'source' => $normalizedSource,
             'siteLocale' => app()->getLocale(),
-            'catalogUrl' => route('dynamic-forms.index'),
             'homeUrl' => url('/'),
+            'hospitalIconUrl' => Vite::asset('resources/images/web-icon.webp'),
         ];
 
-        return response()->view('dynamic-forms.show', [
+        return $this->withPrivateHeaders(response()->view('dynamic-forms.show', [
             'form' => $form,
             'availability' => $availability,
-            'noindex' => $noindex,
+            'noindex' => true,
             'loadError' => false,
             'submitSource' => $normalizedSource,
             'rendererConfig' => $rendererConfig,
             'breadcrumbs' => $breadcrumbs,
-        ]);
+        ]));
     }
 
-    public function upload(UploadDynamicFormFileWebRequest $request, string $slug): JsonResponse
+    public function upload(UploadDynamicFormFileWebRequest $request, string $token): JsonResponse
     {
         try {
-            $rawForm = $this->cmsApiService->getDynamicFormBySlug($slug);
+            $rawForm = $this->cmsApiService->getDynamicFormByToken($token);
         } catch (CmsApiException) {
             return response()->json([
                 'success' => false,
@@ -155,7 +130,7 @@ class DynamicFormController extends Controller
         }
 
         $result = $this->cmsApiService->uploadDynamicFormFile(
-            $slug,
+            $token,
             (string) $request->validated('field_key'),
             $request->file('file')
         );
@@ -183,18 +158,18 @@ class DynamicFormController extends Controller
         ], $status, $headers);
     }
 
-    public function submit(SubmitDynamicFormWebRequest $request, string $slug): JsonResponse
+    public function submit(SubmitDynamicFormWebRequest $request, string $token): JsonResponse
     {
-        return $this->submitSlug($request, $slug);
+        return $this->submitToken($request, $token);
     }
 
-    public function submitSlug(
+    public function submitToken(
         SubmitDynamicFormWebRequest $request,
-        string $slug,
+        string $token,
         ?string $forcedSource = null
     ): JsonResponse {
         try {
-            $rawForm = $this->cmsApiService->getDynamicFormBySlug($slug);
+            $rawForm = $this->cmsApiService->getDynamicFormByToken($token);
         } catch (CmsApiException) {
             return response()->json([
                 'success' => false,
@@ -255,7 +230,7 @@ class DynamicFormController extends Controller
             $payload['respondent_key'] = $respondentKey;
         }
 
-        $result = $this->cmsApiService->submitDynamicForm($slug, $payload);
+        $result = $this->cmsApiService->submitDynamicForm($token, $payload);
 
         if (($result['status'] ?? '') === 'success') {
             $response = response()->json([
@@ -308,6 +283,14 @@ class DynamicFormController extends Controller
         }
 
         return $response;
+    }
+
+    private function withPrivateHeaders(Response $response): Response
+    {
+        return $response
+            ->header('X-Robots-Tag', 'noindex, nofollow')
+            ->header('Cache-Control', 'private, no-store, no-cache, must-revalidate')
+            ->header('Pragma', 'no-cache');
     }
 
     private function makeRespondentCookie(string $uuid, Request $request): \Symfony\Component\HttpFoundation\Cookie

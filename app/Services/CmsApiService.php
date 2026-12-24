@@ -975,12 +975,12 @@ class CmsApiService
     }
 
     /**
-     * Mengambil skema lengkap formulir dinamis berdasarkan slug.
+     * Mengambil skema lengkap formulir dinamis berdasarkan token publik unik.
      * NULL berarti 404; kegagalan upstream melempar CmsApiException dan tidak di-cache.
      */
-    public function getDynamicFormBySlug(string $slug): ?array
+    public function getDynamicFormByToken(string $token): ?array
     {
-        $cacheKey = 'cms_dynamic_form_'.hash('sha256', $slug);
+        $cacheKey = 'cms_dynamic_form_'.hash('sha256', $token);
         $cached = $this->getTaggedCache('dynamic_forms', $cacheKey);
 
         if (is_array($cached)) {
@@ -988,14 +988,15 @@ class CmsApiService
         }
 
         try {
-            $response = $this->apiRequest()->get("{$this->baseUrl}/forms/".rawurlencode($slug));
+            $response = $this->apiRequest()->get("{$this->baseUrl}/forms/".rawurlencode($token));
 
             if ($response->status() === 404) {
                 return null;
             }
 
             $row = $response->json('data');
-            if (! $response->successful() || ! is_array($row) || ! is_string($row['slug'] ?? null)) {
+            $hasIdentifier = is_array($row) && (is_string($row['public_token'] ?? null) || is_string($row['slug'] ?? null));
+            if (! $response->successful() || ! $hasIdentifier) {
                 throw new CmsApiException($response->status());
             }
 
@@ -1010,11 +1011,19 @@ class CmsApiService
             throw $e;
         } catch (\Exception $e) {
             Log::warning('CMS dynamic form detail unavailable', [
-                'slug' => $slug,
+                'token_hash' => substr(hash('sha256', $token), 0, 12),
                 'exception_type' => get_class($e),
             ]);
             throw new CmsApiException;
         }
+    }
+
+    /**
+     * Alias kompatibilitas yang meneruskan pencarian ke token publik formulir dinamis.
+     */
+    public function getDynamicFormBySlug(string $token): ?array
+    {
+        return $this->getDynamicFormByToken($token);
     }
 
     /**
@@ -1091,11 +1100,11 @@ class CmsApiService
     /**
      * Unggah berkas lampiran tahap-1 ke CMS untuk mendapatkan upload_token sementara.
      */
-    public function uploadDynamicFormFile(string $slug, string $fieldKey, UploadedFile $file): array
+    public function uploadDynamicFormFile(string $token, string $fieldKey, UploadedFile $file): array
     {
         try {
             $response = $this->postMultipartSigned(
-                "{$this->baseUrl}/forms/".rawurlencode($slug).'/uploads',
+                "{$this->baseUrl}/forms/".rawurlencode($token).'/uploads',
                 $file,
                 ['field_key' => $fieldKey]
             );
@@ -1117,7 +1126,7 @@ class CmsApiService
             }
 
             Log::warning('CMS dynamic form upload was not confirmed', [
-                'slug' => $slug,
+                'token_hash' => substr(hash('sha256', $token), 0, 12),
                 'http_code' => $response->status(),
             ]);
 
@@ -1137,7 +1146,7 @@ class CmsApiService
             ];
         } catch (\Exception $e) {
             Log::warning('CMS dynamic form upload unavailable', [
-                'slug' => $slug,
+                'token_hash' => substr(hash('sha256', $token), 0, 12),
                 'exception_type' => get_class($e),
             ]);
 
@@ -1153,14 +1162,14 @@ class CmsApiService
     /**
      * Kirim jawaban final formulir dinamis ke CMS (tanpa mencatat data pribadi ke log).
      */
-    public function submitDynamicForm(string $slug, array $payload): array
+    public function submitDynamicForm(string $token, array $payload): array
     {
         if (array_key_exists('answers', $payload) && $payload['answers'] === []) {
             $payload['answers'] = (object) [];
         }
 
         try {
-            $response = $this->postSigned("{$this->baseUrl}/forms/".rawurlencode($slug).'/submissions', $payload);
+            $response = $this->postSigned("{$this->baseUrl}/forms/".rawurlencode($token).'/submissions', $payload);
             $data = $response->json('data');
 
             if ($response->successful() && $response->json('success') === true && is_array($data)) {
@@ -1180,7 +1189,7 @@ class CmsApiService
             }
 
             Log::warning('CMS dynamic form submission was not confirmed', [
-                'slug' => $slug,
+                'token_hash' => substr(hash('sha256', $token), 0, 12),
                 'http_code' => $response->status(),
             ]);
 
@@ -1200,7 +1209,7 @@ class CmsApiService
             ];
         } catch (\Exception $e) {
             Log::warning('CMS dynamic form submission unavailable', [
-                'slug' => $slug,
+                'token_hash' => substr(hash('sha256', $token), 0, 12),
                 'exception_type' => get_class($e),
             ]);
 

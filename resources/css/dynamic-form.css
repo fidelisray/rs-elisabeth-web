@@ -1,276 +1,75 @@
-/* Dynamic forms catalog and multi-step renderer styles using RS Elisabeth palette */
+/* Unified Custom Forms (/forms/{token}) styles adopting RS St. Elisabeth Static Questionnaire UI.
+   Default Medical Blue palette with automatic seasonal overrides via _thematic-base.css. */
 
 .dynamic-form-page {
-    background: linear-gradient(180deg, #ffffff 0%, #f4f9fd 45%, #f8fafc 100%);
-    min-height: 75vh;
+    background:
+        radial-gradient(
+            circle 600px at 92% 6%,
+            rgba(183, 228, 229, 0.28),
+            rgba(183, 228, 229, 0) 70%
+        ),
+        radial-gradient(
+            circle 700px at 6% 22%,
+            rgba(0, 143, 215, 0.07),
+            rgba(0, 143, 215, 0) 70%
+        ),
+        linear-gradient(
+            180deg,
+            #ffffff 0%,
+            #f4f9fd 15%,
+            #eaf4fb 35%,
+            #edf5fc 60%,
+            #f8fafc 100%
+        );
+    min-height: 85vh;
+    position: relative;
     overflow-x: clip;
 }
 
 .dynamic-form-container {
-    margin-top: -2.25rem;
+    margin-top: -2.5rem;
     position: relative;
     z-index: 5;
-    padding-bottom: 4.5rem;
+    padding-bottom: 5rem;
 }
 
-/* Catalog toolbar and cards */
-.df-catalog-toolbar {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-radius: 1rem;
-    padding: 1rem 1.25rem;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-    margin-bottom: 2rem;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-}
-
-.df-filter-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-}
-
-.df-filter-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    min-height: 44px;
-    padding: 0.5rem 1.15rem;
-    border-radius: 999px;
-    border: 1.5px solid #64748b;
-    background-color: #f8fafc;
-    color: #1e293b;
-    font-size: 0.9rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        color 0.2s ease;
-}
-
-.df-filter-link:hover {
-    background-color: #e6f3fc;
-    border-color: var(--secondary-color, #026199);
-    color: var(--secondary-darker-color, #124f8c);
-}
-
-.df-filter-link.is-active {
-    background-color: var(--secondary-color, #026199);
-    border-color: var(--secondary-color, #026199);
-    color: #ffffff;
-}
-
-.df-catalog-count {
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: #475569;
-    margin: 0;
-}
-
-.df-catalog-card {
-    background: #ffffff;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 1rem;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    transition:
-        border-color 0.2s ease,
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
-}
-
-.df-catalog-card:hover {
-    border-color: var(--secondary-color, #026199);
-    transform: translateY(-2px);
-    box-shadow: 0 12px 28px rgba(2, 97, 153, 0.1);
-}
-
-.df-catalog-card-top {
-    padding: 1.15rem 1.35rem 0.85rem;
-    border-bottom: 1px solid #e2e8f0;
-    background-color: #f8fafc;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-}
-
-.df-mode-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.28rem 0.75rem;
-    border-radius: 0.5rem;
-    font-size: 0.82rem;
-    font-weight: 700;
-}
-
-.df-mode-label.is-feedback {
-    background-color: #fffbeb;
-    color: #92400e;
-    border: 1px solid #d97706;
-}
-
-.df-mode-label.is-questionnaire {
-    background-color: #e6f3fc;
-    color: #026199;
-    border: 1px solid #026199;
-}
-
-.df-lang-tag {
-    font-size: 0.8rem;
-    font-weight: 700;
-    padding: 0.25rem 0.65rem;
-    border-radius: 0.45rem;
-    background-color: #ffffff;
-    color: #1e293b;
-    border: 1px solid #64748b;
-}
-
-.df-catalog-card-body {
-    padding: 1.35rem;
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1;
-}
-
-.df-catalog-card-title {
-    font-family: var(--font-primary);
-    font-size: clamp(1.08rem, 1.4vw, 1.22rem);
-    font-weight: 700;
-    color: var(--secondary-darker-color, #124f8c);
-    margin-bottom: 0.65rem;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-}
-
-.df-catalog-card-desc {
-    color: #475569;
-    font-size: 0.94rem;
-    line-height: 1.6;
-    margin-bottom: 1.1rem;
-    flex-grow: 1;
-}
-
-.df-catalog-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem 1.15rem;
-    padding-top: 0.85rem;
-    margin-bottom: 1.1rem;
-    border-top: 1px solid #e2e8f0;
-    font-size: 0.85rem;
-    color: #475569;
-}
-
-.df-catalog-meta-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-}
-
-.df-btn-primary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    padding: 0.65rem 1.35rem;
-    border-radius: 0.65rem;
-    background-color: var(--secondary-color, #026199);
-    border: 1.5px solid var(--secondary-color, #026199);
-    color: #ffffff;
-    font-family: var(--font-primary);
-    font-size: 0.94rem;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease,
-        transform 0.2s ease;
-}
-
-.df-btn-primary:hover:not(:disabled) {
-    background-color: var(--secondary-darker-color, #124f8c);
-    border-color: var(--secondary-darker-color, #124f8c);
-    color: #ffffff;
-    transform: translateY(-1px);
-}
-
-.df-btn-primary:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-}
-
-.df-btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    min-height: 44px;
-    padding: 0.65rem 1.35rem;
-    border-radius: 0.65rem;
-    background-color: #ffffff;
-    border: 1.5px solid #64748b;
-    color: #1e293b;
-    font-family: var(--font-primary);
-    font-size: 0.94rem;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    transition:
-        background-color 0.2s ease,
-        border-color 0.2s ease;
-}
-
-.df-btn-secondary:hover:not(:disabled) {
-    background-color: #f1f5f9;
-    border-color: #1e293b;
-    color: #1e293b;
-}
-
-/* Main sheet card for form show, state banners, and wizard */
+/* Main sheet card matching Static Questionnaire (.questionnaire-main-card) */
 .df-sheet-card {
     background: #ffffff;
-    border: 1px solid #cbd5e1;
-    border-top: 4px solid var(--accent-color, #fff000);
-    border-radius: 1rem;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
-    padding: 2.25rem;
+    border: 1px solid rgba(2, 97, 153, 0.1);
+    border-radius: 1.25rem;
+    box-shadow: 0 12px 35px rgba(15, 23, 42, 0.08);
+    padding: 2.5rem;
 }
 
 .df-state-card {
-    background: #ffffff;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 1rem;
-    padding: 2.5rem 1.75rem;
     text-align: center;
+    padding: 3rem 1.75rem;
+}
+
+.df-state-heading {
+    color: var(--secondary-darker-color, #124f8c);
+}
+
+.df-state-copy {
+    max-width: 580px;
+    color: #475569;
+    line-height: 1.7;
+}
+
+.df-schedule-note {
+    color: var(--secondary-darker-color, #124f8c);
 }
 
 .df-state-icon {
-    width: 64px;
-    height: 64px;
+    width: 68px;
+    height: 68px;
     border-radius: 50%;
     margin: 0 auto 1.25rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.65rem;
-}
-
-.df-state-icon.is-empty {
-    background-color: #e6f3fc;
-    color: #026199;
+    font-size: 1.7rem;
 }
 
 .df-state-icon.is-error {
@@ -283,9 +82,127 @@
     color: #92400e;
 }
 
-.df-state-icon.is-success {
-    background-color: #ecfdf5;
-    color: #047857;
+/* Warm healing emerald success badge matching .success-heart-badge (Medical Safety Guard) */
+.df-success-card {
+    text-align: center;
+    padding: 2.75rem 1.25rem;
+}
+
+.df-success-badge {
+    width: 86px;
+    height: 86px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #ffffff;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35);
+    margin: 0 auto 1.5rem;
+    animation: dfScaleIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.df-success-badge svg {
+    width: 40px;
+    height: 40px;
+}
+
+@keyframes dfScaleIn {
+    0% {
+        transform: scale(0.75);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.df-hospital-icon {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.22));
+}
+
+/* Buttons matching .btn-submit-questionnaire (WCAG AA >= 5.93:1 white on gradient) */
+.df-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 46px;
+    padding: 0.78rem 2rem;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #026199 0%, #0369a1 100%);
+    border: 1.5px solid #026199;
+    color: #ffffff;
+    font-family: var(--font-primary);
+    font-size: 0.96rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(2, 97, 153, 0.28);
+    transition:
+        background-color 0.22s ease,
+        border-color 0.22s ease,
+        box-shadow 0.22s ease,
+        transform 0.22s ease;
+}
+
+.df-btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #014f7d 0%, #026199 100%);
+    border-color: #014f7d;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(2, 97, 153, 0.36);
+}
+
+.df-btn-primary:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.df-btn-primary svg,
+.df-btn-secondary svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+.df-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 46px;
+    padding: 0.72rem 1.55rem;
+    border-radius: 50px;
+    background-color: #ffffff;
+    border: 1.5px solid #64748b;
+    color: #1e293b;
+    font-family: var(--font-primary);
+    font-size: 0.94rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.df-btn-secondary:hover:not(:disabled) {
+    background-color: #f1f5f9;
+    border-color: var(--secondary-color, #026199);
+    color: var(--secondary-darker-color, #124f8c);
+}
+
+.df-btn-secondary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .df-lang-notice {
@@ -293,79 +210,123 @@
     align-items: flex-start;
     gap: 0.75rem;
     background-color: #e6f3fc;
-    border: 1px solid #026199;
+    border: 1px solid rgba(2, 97, 153, 0.35);
     color: #124f8c;
-    border-radius: 0.75rem;
-    padding: 0.9rem 1.1rem;
+    border-radius: 0.85rem;
+    padding: 0.9rem 1.15rem;
     margin-bottom: 1.5rem;
     font-size: 0.92rem;
     line-height: 1.55;
 }
 
-/* Wizard progress bar */
+/* Horizontal Progress Tracker matching .questionnaire-progress-tracker */
 .df-progress-box {
     background-color: #f8fafc;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #e2e8f0;
     border-radius: 0.85rem;
-    padding: 1rem 1.2rem;
-    margin-bottom: 1.75rem;
-}
-
-.df-progress-header {
+    padding: 0.85rem 1.25rem;
+    margin-bottom: 2rem;
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.df-progress-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 0.5rem;
-    margin-bottom: 0.65rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.df-progress-icon {
+    display: inline-flex;
+    align-items: center;
+    color: var(--secondary-color, #026199);
+    flex-shrink: 0;
+}
+
+.df-progress-icon svg {
+    width: 18px;
+    height: 18px;
 }
 
 .df-progress-step-text {
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: #124f8c;
+    font-weight: 600;
+    color: #334155;
 }
 
-.df-progress-section-name {
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: #475569;
+.df-progress-badge {
+    background-color: rgba(2, 97, 153, 0.1);
+    color: var(--secondary-color, #026199);
+    padding: 0.25rem 0.7rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }
 
 .df-progress-track {
-    width: 100%;
+    flex: 1 1 160px;
+    min-width: 140px;
     height: 8px;
     background-color: #e2e8f0;
-    border-radius: 999px;
+    border-radius: 50px;
     overflow: hidden;
 }
 
 .df-progress-fill {
     height: 100%;
-    background-color: var(--secondary-color, #026199);
-    border-radius: 999px;
-    transition: width 0.25s ease;
+    background: linear-gradient(90deg, #026199, #008fd7);
+    border-radius: 50px;
+    transition: width 0.3s ease;
 }
 
+/* Section Step Header matching .questionnaire-step-header */
 .df-section-header {
     margin-bottom: 1.5rem;
-    padding-bottom: 0.85rem;
-    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px dashed rgba(2, 97, 153, 0.12);
+}
+
+.df-section-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.df-step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background-color: var(--secondary-color, #026199);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border-radius: 50%;
+    flex-shrink: 0;
 }
 
 .df-section-title {
     font-family: var(--font-primary);
-    font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+    font-size: clamp(1.1rem, 1.6vw, 1.25rem);
     font-weight: 700;
+    letter-spacing: -0.01em;
     color: var(--secondary-darker-color, #124f8c);
-    margin-bottom: 0.35rem;
+    margin: 0;
     overflow-wrap: anywhere;
 }
 
 .df-form-intro {
     background-color: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 0.75rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.85rem;
     padding: 1.15rem 1.35rem;
     margin-bottom: 1.75rem;
     color: #1e293b;
@@ -439,44 +400,85 @@
 }
 
 .df-section-desc {
-    color: #334155;
-    font-size: 0.95rem;
-    margin: 0.35rem 0 0;
+    color: #475569;
+    font-size: 0.94rem;
+    margin: 0.55rem 0 0;
 }
 
-/* Field wrappers */
+/* Question Cards matching .question-item-card */
 .df-fields-stack {
     display: flex;
     flex-direction: column;
-    gap: 1.35rem;
+    gap: 1.15rem;
 }
 
 .df-field-card {
     background-color: #ffffff;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 0.85rem;
-    padding: 1.25rem;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 0.95rem;
+    padding: 1.25rem 1.35rem;
     scroll-margin-top: 110px;
+    transition:
+        border-color 0.22s ease,
+        background-color 0.22s ease,
+        box-shadow 0.22s ease;
+}
+
+.df-field-card:hover {
+    border-color: #cbd5e1;
+    background-color: #fafbfc;
+}
+
+.df-field-card.is-answered {
+    border-color: rgba(2, 97, 153, 0.35);
+    background-color: rgba(2, 97, 153, 0.015);
 }
 
 .df-field-card.has-error {
-    border-color: #b91c1c;
+    border-color: #dc2626;
     background-color: #fef2f2;
 }
 
+.df-field-card.is-focused-target {
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.22);
+}
+
 .df-field-label {
-    display: block;
-    font-family: var(--font-primary);
-    font-size: 1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-family: var(--font-secondary);
+    font-size: 0.975rem;
     font-weight: 600;
     color: #1e293b;
-    margin-bottom: 0.35rem;
-    line-height: 1.45;
+    margin-bottom: 0.7rem;
+    line-height: 1.5;
     overflow-wrap: anywhere;
 }
 
+.df-question-number-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 0.35rem;
+    background-color: rgba(2, 97, 153, 0.08);
+    color: var(--secondary-color, #026199);
+    border-radius: 50%;
+    font-size: 0.775rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 0.08rem;
+}
+
+.df-field-label-text {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
 .df-required-mark {
-    color: #b91c1c;
+    color: #dc2626;
     font-weight: 700;
     margin-left: 0.2rem;
 }
@@ -484,7 +486,8 @@
 .df-field-help {
     font-size: 0.875rem;
     color: #475569;
-    margin-bottom: 0.7rem;
+    margin-top: -0.35rem;
+    margin-bottom: 0.8rem;
     line-height: 1.5;
 }
 
@@ -498,32 +501,42 @@
     color: #b91c1c;
 }
 
+/* Inputs & Textareas matching .questionnaire-textarea with WCAG AA contrast */
 .df-input,
 .df-select,
 .df-textarea {
     width: 100%;
-    min-height: 44px;
-    padding: 0.65rem 0.95rem;
-    border: 1.5px solid #64748b;
-    border-radius: 0.6rem;
-    background-color: #ffffff;
+    min-height: 46px;
+    padding: 0.72rem 1rem;
+    border: 1.5px solid #94a3b8;
+    border-radius: 0.75rem;
+    background-color: #f8fafc;
     color: #1e293b;
-    font-size: 1rem;
+    font-size: 0.96rem;
     line-height: 1.5;
     transition:
+        background-color 0.2s ease,
         border-color 0.2s ease,
         box-shadow 0.2s ease;
 }
 
+.df-input:focus,
+.df-select:focus,
+.df-textarea:focus {
+    background-color: #ffffff;
+    border-color: var(--primary-color, #008fd7);
+    box-shadow: 0 0 0 3.5px rgba(0, 143, 215, 0.16);
+}
+
 .df-textarea {
-    min-height: 116px;
+    min-height: 118px;
     resize: vertical;
 }
 
 .df-input::placeholder,
 .df-textarea::placeholder {
     color: #475569;
-    opacity: 1;
+    opacity: 0.85;
 }
 
 .df-char-counter {
@@ -531,9 +544,10 @@
     text-align: right;
     font-size: 0.82rem;
     color: #475569;
+    font-variant-numeric: tabular-nums;
 }
 
-/* Radio & Checkbox choice options */
+/* Radio & Checkbox Choices: always vertical (1 option per row) with Static gradient active state */
 .df-choice-list {
     display: flex;
     flex-direction: column;
@@ -544,44 +558,64 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    min-height: 44px;
-    padding: 0.7rem 0.95rem;
-    border: 1.5px solid #64748b;
+    gap: 0.8rem;
+    min-height: 46px;
+    padding: 0.72rem 1rem;
+    border: 1.5px solid #cbd5e1;
     border-radius: 0.65rem;
     background-color: #f8fafc;
-    color: #1e293b;
+    color: #334155;
+    font-size: 0.92rem;
+    font-weight: 500;
+    line-height: 1.4;
     cursor: pointer;
+    user-select: none;
     transition:
         background-color 0.2s ease,
-        border-color 0.2s ease;
+        border-color 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
 }
 
 .df-choice-option:hover {
-    background-color: #e6f3fc;
-    border-color: var(--secondary-color, #026199);
+    background-color: #e2e8f0;
+    border-color: #94a3b8;
+    color: #1e293b;
 }
 
 .df-choice-option.is-selected {
-    background-color: #e6f3fc;
-    border-color: var(--secondary-color, #026199);
-    color: #124f8c;
+    background: linear-gradient(135deg, #026199 0%, #0369a1 100%);
+    border-color: #026199;
+    color: #ffffff;
     font-weight: 600;
+    box-shadow: 0 4px 12px rgba(2, 97, 153, 0.28);
+    transform: translateY(-1px);
+}
+
+.df-choice-option.is-selected:hover {
+    background: linear-gradient(135deg, #014f7d 0%, #026199 100%);
+    border-color: #014f7d;
+    color: #ffffff;
 }
 
 .df-choice-input {
-    width: 20px;
-    height: 20px;
+    width: 19px;
+    height: 19px;
     flex-shrink: 0;
     accent-color: var(--secondary-color, #026199);
     cursor: pointer;
 }
 
-.df-other-input-wrap {
-    margin-top: 0.65rem;
+.df-choice-option.is-selected .df-choice-input {
+    accent-color: #ffffff;
 }
 
-/* Linear scale */
+.df-other-input-wrap {
+    margin-top: 0.45rem;
+}
+
+/* Linear scale matching .rating-pill-btn */
 .df-scale-wrapper {
     display: flex;
     flex-direction: column;
@@ -592,7 +626,7 @@
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    font-size: 0.86rem;
+    font-size: 0.85rem;
     font-weight: 600;
     color: #475569;
 }
@@ -604,8 +638,8 @@
 }
 
 .df-scale-label {
-    flex: 1 1 44px;
-    min-width: 44px;
+    flex: 1 1 46px;
+    min-width: 46px;
     margin: 0;
     cursor: pointer;
 }
@@ -621,29 +655,34 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 44px;
-    min-width: 44px;
+    min-height: 46px;
+    min-width: 46px;
     padding: 0.5rem;
-    border: 1.5px solid #64748b;
-    border-radius: 0.6rem;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 0.65rem;
     background-color: #f8fafc;
-    color: #1e293b;
-    font-weight: 700;
+    color: #334155;
+    font-weight: 600;
     transition:
         background-color 0.2s ease,
         border-color 0.2s ease,
-        color 0.2s ease;
+        color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
 }
 
 .df-scale-label:hover .df-scale-pill {
-    background-color: #e6f3fc;
-    border-color: var(--secondary-color, #026199);
+    background-color: #e2e8f0;
+    border-color: #94a3b8;
 }
 
 .df-scale-input:checked + .df-scale-pill {
-    background-color: var(--secondary-color, #026199);
-    border-color: var(--secondary-color, #026199);
+    background: linear-gradient(135deg, #026199 0%, #0369a1 100%);
+    border-color: #026199;
     color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(2, 97, 153, 0.28);
+    transform: translateY(-1px);
 }
 
 /* Rating group */
@@ -651,7 +690,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.55rem;
 }
 
 .df-rating-label {
@@ -671,23 +710,32 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-width: 48px;
-    min-height: 48px;
-    padding: 0.35rem 0.5rem;
-    border: 1.5px solid #64748b;
-    border-radius: 0.6rem;
+    min-width: 50px;
+    min-height: 50px;
+    padding: 0.4rem 0.55rem;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 0.65rem;
     background-color: #f8fafc;
     color: #475569;
     transition:
         background-color 0.2s ease,
         border-color 0.2s ease,
-        color 0.2s ease;
+        color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.df-rating-label:hover .df-rating-btn {
+    background-color: #e2e8f0;
+    border-color: #94a3b8;
 }
 
 .df-rating-btn.is-active {
-    background-color: #fffbeb;
-    border-color: #92400e;
-    color: #92400e;
+    background: linear-gradient(135deg, #026199 0%, #0369a1 100%);
+    border-color: #026199;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(2, 97, 153, 0.28);
+    transform: translateY(-1px);
 }
 
 .df-rating-btn svg {
@@ -706,7 +754,7 @@
     margin-top: 0.5rem;
     font-size: 0.875rem;
     font-weight: 600;
-    color: #124f8c;
+    color: var(--secondary-darker-color, #124f8c);
 }
 
 /* Matrix grid */
@@ -733,7 +781,7 @@
 
 .df-matrix-table thead th {
     background-color: #f8fafc;
-    color: #124f8c;
+    color: var(--secondary-darker-color, #124f8c);
     font-size: 0.88rem;
     font-weight: 700;
     text-align: center;
@@ -774,10 +822,10 @@
 
 /* File upload */
 .df-upload-box {
-    border: 1.5px dashed #64748b;
-    border-radius: 0.75rem;
+    border: 1.5px dashed #94a3b8;
+    border-radius: 0.85rem;
     background-color: #f8fafc;
-    padding: 1rem;
+    padding: 1rem 1.15rem;
 }
 
 .df-upload-trigger-row {
@@ -824,7 +872,7 @@
     gap: 0.65rem;
     background-color: #ffffff;
     border: 1px solid #cbd5e1;
-    border-radius: 0.6rem;
+    border-radius: 0.65rem;
     padding: 0.6rem 0.85rem;
 }
 
@@ -863,9 +911,9 @@
 .df-upload-remove-btn {
     min-width: 44px;
     min-height: 44px;
-    padding: 0.4rem 0.8rem;
+    padding: 0.4rem 0.85rem;
     border: 1px solid #b91c1c;
-    border-radius: 0.55rem;
+    border-radius: 50px;
     background-color: #fef2f2;
     color: #b91c1c;
     font-size: 0.84rem;
@@ -879,18 +927,18 @@
 
 /* Info block */
 .df-info-block {
-    background-color: #fdf8f5;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 0.85rem;
-    padding: 1.25rem;
+    background-color: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 0.95rem;
+    padding: 1.25rem 1.35rem;
 }
 
 .df-info-block-title {
     font-family: var(--font-primary);
-    font-size: 1.08rem;
+    font-size: 1.05rem;
     font-weight: 700;
     color: var(--secondary-darker-color, #124f8c);
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.45rem;
     overflow-wrap: anywhere;
 }
 
@@ -913,21 +961,50 @@
     border: 1px solid #cbd5e1;
 }
 
-/* Alert & navigation bar */
+/* Privacy assurance box matching Static Questionnaire */
+.df-privacy-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.85rem;
+    padding: 0.95rem 1.15rem;
+    margin-top: 1.5rem;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: #475569;
+}
+
+.df-privacy-icon {
+    display: inline-flex;
+    align-items: center;
+    color: var(--secondary-color, #026199);
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+}
+
+.df-privacy-icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+/* Error Summary Box matching .questionnaire-error-summary (Medical Safety Guard) */
 .df-alert-banner {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    border-radius: 0.75rem;
-    padding: 1rem 1.15rem;
-    margin-bottom: 1.35rem;
-    font-size: 0.94rem;
+    gap: 0.55rem;
+    border-radius: 0.95rem;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.92rem;
+    scroll-margin-top: 110px;
 }
 
 .df-alert-banner.is-error {
     background-color: #fef2f2;
-    border: 1.5px solid #b91c1c;
-    color: #991b1b;
+    border: 1.5px solid #dc2626;
+    color: #7f1d1d;
 }
 
 .df-error-summary-header {
@@ -968,7 +1045,7 @@
     padding: 0.55rem 0.75rem;
     background-color: #ffffff;
     border: 1px solid #fecaca;
-    border-radius: 0.6rem;
+    border-radius: 0.65rem;
     color: #7f1d1d;
     font-size: 0.875rem;
     font-weight: 500;
@@ -983,13 +1060,13 @@
 .df-error-summary-link:hover,
 .df-error-summary-link:focus-visible {
     background-color: #fff1f2;
-    border-color: #b91c1c;
+    border-color: #dc2626;
     color: #7f1d1d;
     transform: translateX(2px);
 }
 
 .df-error-summary-link:focus-visible {
-    outline: 3px solid #026199;
+    outline: 2px solid #b91c1c;
     outline-offset: 2px;
 }
 
@@ -1019,26 +1096,26 @@
     flex-shrink: 0;
 }
 
-.df-field-card.is-focused-target {
-    box-shadow: 0 0 0 4px rgba(185, 28, 28, 0.2);
-}
-
 .df-wizard-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.85rem;
-    margin-top: 2rem;
-    padding-top: 1.35rem;
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
     border-top: 1px solid #e2e8f0;
+}
+
+.df-wizard-actions.is-single-action {
+    justify-content: center;
 }
 
 /* Ticket box on success screen */
 .df-ticket-box {
     background-color: #f8fafc;
-    border: 2px dashed #64748b;
-    border-radius: 0.85rem;
+    border: 2px dashed #94a3b8;
+    border-radius: 0.95rem;
     padding: 1.25rem 1.5rem;
     margin: 1.5rem auto;
     max-width: 440px;
@@ -1056,15 +1133,20 @@
         ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 1.4rem;
     font-weight: 700;
-    color: #124f8c;
+    color: var(--secondary-darker-color, #124f8c);
     letter-spacing: 0.04em;
     word-break: break-all;
+}
+
+.df-ticket-hint {
+    font-size: 0.82rem;
+    color: #475569;
+    margin: 0.45rem 0 0.85rem;
 }
 
 /* Keyboard focus indicators (WCAG 3:1+ against surface) */
 .df-btn-primary:focus-visible,
 .df-btn-secondary:focus-visible,
-.df-filter-link:focus-visible,
 .df-input:focus-visible,
 .df-select:focus-visible,
 .df-textarea:focus-visible,
@@ -1074,7 +1156,7 @@
 .df-matrix-cell-label input:focus-visible,
 .df-upload-input-native:focus-visible + label,
 .df-upload-remove-btn:focus-visible {
-    outline: 3px solid #026199;
+    outline: 3px solid var(--secondary-color, #026199);
     outline-offset: 2px;
 }
 
@@ -1090,7 +1172,7 @@
 /* Tablet breakpoint (768px - 991.98px) */
 @media (max-width: 991.98px) {
     .df-sheet-card {
-        padding: 1.65rem;
+        padding: 1.75rem;
     }
 }
 
@@ -1098,33 +1180,50 @@
 @media (max-width: 767.98px) {
     .dynamic-form-container {
         margin-top: -1.5rem;
-        padding-bottom: 3rem;
-    }
-
-    .df-catalog-toolbar {
-        padding: 0.9rem 1rem;
-    }
-
-    .df-filter-group {
-        width: 100%;
-    }
-
-    .df-filter-link {
-        flex: 1 1 auto;
+        padding-bottom: 2.75rem;
     }
 
     .df-sheet-card {
-        padding: 1.25rem 1rem;
-        border-radius: 0.85rem;
+        padding: 1.25rem 1.1rem;
+        border-radius: 1rem;
+    }
+
+    .df-progress-box {
+        padding: 0.75rem 0.95rem;
+        margin-bottom: 1.35rem;
+        gap: 0.65rem;
+    }
+
+    .df-progress-meta {
+        font-size: 0.82rem;
+    }
+
+    .df-section-header {
+        margin-bottom: 1.1rem;
+        padding-bottom: 0.6rem;
+    }
+
+    .df-step-number {
+        width: 28px;
+        height: 28px;
+        font-size: 0.82rem;
+    }
+
+    .df-section-title {
+        font-size: 1.02rem;
     }
 
     .df-form-intro {
-        padding: 0.9rem 1rem;
+        padding: 0.95rem 1rem;
         margin-bottom: 1.25rem;
     }
 
     .df-field-card {
         padding: 1rem;
+    }
+
+    .df-field-label {
+        font-size: 0.9rem;
     }
 
     .df-wizard-actions {
@@ -1139,9 +1238,16 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .df-catalog-card,
+    .df-success-badge {
+        animation: none;
+    }
+
     .df-btn-primary,
     .df-btn-secondary,
+    .df-field-card,
+    .df-choice-option,
+    .df-scale-pill,
+    .df-rating-btn,
     .df-progress-fill,
     .df-upload-progress-bar {
         transition: none;

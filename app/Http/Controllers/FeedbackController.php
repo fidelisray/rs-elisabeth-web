@@ -25,14 +25,16 @@ class FeedbackController extends Controller
      */
     public function index(Request $request): View|Response
     {
-        $legacySlug = config('cms_api.legacy_form_slugs.feedback');
-        if (is_string($legacySlug) && trim($legacySlug) !== '') {
-            return app(DynamicFormController::class)->renderSlug(
+        $legacyToken = config('cms_api.legacy_form_slugs.feedback');
+        if (is_string($legacyToken) && trim($legacyToken) !== '') {
+            $token = trim($legacyToken);
+
+            return app(DynamicFormController::class)->renderToken(
                 request: $request,
-                slug: trim($legacySlug),
+                token: $token,
                 source: 'web_public',
                 submitUrl: route('feedback.store'),
-                uploadUrl: route('dynamic-forms.upload', ['slug' => trim($legacySlug)]),
+                uploadUrl: route('dynamic-forms.upload', ['token' => $token]),
                 breadcrumbs: [
                     ['label' => __('Beranda'), 'url' => url('/')],
                     ['label' => __('Kritik & Saran')],
@@ -66,13 +68,13 @@ class FeedbackController extends Controller
      */
     public function store(Request $request): JsonResponse|RedirectResponse
     {
-        $legacySlug = config('cms_api.legacy_form_slugs.feedback');
-        if (is_string($legacySlug) && trim($legacySlug) !== '') {
+        $legacyToken = config('cms_api.legacy_form_slugs.feedback');
+        if (is_string($legacyToken) && trim($legacyToken) !== '') {
             $dynamicRequest = app(SubmitDynamicFormWebRequest::class);
 
-            return app(DynamicFormController::class)->submitSlug(
+            return app(DynamicFormController::class)->submitToken(
                 $dynamicRequest,
-                trim($legacySlug),
+                trim($legacyToken),
                 forcedSource: 'web_public'
             );
         }
@@ -86,14 +88,17 @@ class FeedbackController extends Controller
         if ($request->expectsJson() || $request->ajax()) {
             if ($result['success'] ?? false) {
                 return response()->json([
-                    'success'       => true,
+                    'success' => true,
                     'ticket_number' => $result['ticket_number'] ?? null,
-                    'message'       => $result['message'] ?? __('Keluhan Anda berhasil dikirimkan.'),
+                    'message' => $result['message'] ?? __('Keluhan Anda berhasil dikirimkan.'),
                 ]);
             }
 
-            $status = match ($result['http_code'] ?? 503) { 422 => 422, 429 => 429, default => 503 };
+            $status = match ($result['http_code'] ?? 503) {
+                422 => 422, 429 => 429, default => 503
+            };
             $headers = isset($result['retry_after']) ? ['Retry-After' => (string) $result['retry_after']] : [];
+
             return response()->json([
                 'success' => false,
                 'message' => $result['message'] ?? __('Gagal memproses formulir keluhan Anda.'),
