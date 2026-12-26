@@ -23,6 +23,10 @@ class CmsApiService
 
     protected int $timeout;
 
+    protected ?string $gatewayHeaderName = null;
+
+    protected ?string $gatewayHeaderValue = null;
+
     /**
      * Penanda kegagalan sementara dalam siklus satu request HTTP agar getter tidak
      * mengulangi timeout sekuensial setelah Http::pool() gagal menghubungi CMS.
@@ -39,6 +43,30 @@ class CmsApiService
         $this->consId = (string) config('cms_api.cons_id', '');
         $this->secretKey = (string) config('cms_api.secret_key', '');
         $this->timeout = (int) config('cms_api.timeout', 10);
+
+        $headerName = config('cms_api.gateway_header_name');
+        $headerValue = config('cms_api.gateway_header_value');
+        $this->gatewayHeaderName = is_string($headerName) && trim($headerName) !== '' ? trim($headerName) : null;
+        $this->gatewayHeaderValue = is_string($headerValue) && trim($headerValue) !== '' ? trim($headerValue) : null;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function gatewayHeaders(): array
+    {
+        if ($this->gatewayHeaderName === null || $this->gatewayHeaderValue === null) {
+            return [];
+        }
+
+        return [$this->gatewayHeaderName => $this->gatewayHeaderValue];
+    }
+
+    protected function normalizedLocale(?string $locale = null): string
+    {
+        $candidate = $locale ?? app()->getLocale();
+
+        return in_array($candidate, ['id', 'en'], true) ? $candidate : 'id';
     }
 
     /**
@@ -57,13 +85,13 @@ class CmsApiService
         $signature = hash_hmac('sha256', $tStamp.$consid.$rawBody, $secretKey, true);
         $encodedSignature = base64_encode($signature);
 
-        return Http::withHeaders([
+        return Http::withHeaders(array_merge($this->gatewayHeaders(), [
             'X-Cons-ID' => $consid,
             'X-Timestamp' => $tStamp,
             'X-Signature' => $encodedSignature,
             'Accept' => 'application/json',
             'Accept-Language' => app()->getLocale(),
-        ])
+        ]))
             ->connectTimeout(3)
             ->timeout($this->timeout);
     }
@@ -113,14 +141,14 @@ class CmsApiService
         }
 
         try {
-            return Http::withHeaders([
+            return Http::withHeaders(array_merge($this->gatewayHeaders(), [
                 'X-Cons-ID' => $this->consId,
                 'X-Timestamp' => $tStamp,
                 'X-Signature' => $signature,
                 'X-Content-SHA256' => $sha256,
                 'Accept' => 'application/json',
                 'Accept-Language' => app()->getLocale(),
-            ])
+            ]))
                 ->timeout($uploadTimeout)
                 ->attach('file', $stream, $safeName)
                 ->post($url, $fields);
@@ -401,23 +429,24 @@ class CmsApiService
 
         $tStamp = strval(time());
         $signature = base64_encode(hash_hmac('sha256', $tStamp.$this->consId, $this->secretKey, true));
-        $headers = [
+        $requestLocale = $this->normalizedLocale($locale);
+        $headers = array_merge($this->gatewayHeaders(), [
             'X-Cons-ID' => $this->consId,
             'X-Timestamp' => $tStamp,
             'X-Signature' => $signature,
             'Accept' => 'application/json',
-            'Accept-Language' => $locale,
-        ];
+            'Accept-Language' => $requestLocale,
+        ]);
         $poolTimeout = min($this->timeout, 5);
 
         try {
-            $responses = Http::pool(function (Pool $pool) use ($missing, $headers, $poolTimeout): void {
+            $responses = Http::pool(function (Pool $pool) use ($missing, $headers, $poolTimeout, $requestLocale): void {
                 foreach ($missing as $alias => $target) {
                     $pool->as($alias)
                         ->withHeaders($headers)
                         ->connectTimeout(3)
                         ->timeout($poolTimeout)
-                        ->get($target['url']);
+                        ->get($target['url'], ['lang' => $requestLocale]);
                 }
             });
         } catch (\Throwable $e) {
@@ -481,10 +510,10 @@ class CmsApiService
             return [];
         }
 
-        return $this->rememberTagged('news', $cacheKey, $ttl, function () use ($filters) {
+        return $this->rememberTagged('news', $cacheKey, $ttl, function () use ($filters, $locale) {
             try {
-                // Endpoint target: http://172.17.12.17:2302/api/v1/cms/news
-                $response = $this->apiRequest()->get("{$this->baseUrl}/news", $filters);
+                $requestLocale = $this->normalizedLocale($locale);
+                $response = $this->apiRequest()->get("{$this->baseUrl}/news", array_merge(['lang' => $requestLocale], $filters));
 
                 if ($response->successful()) {
                     // Tergantung pada format response API CMS, biasanya dibungkus key 'data'
@@ -547,9 +576,10 @@ class CmsApiService
             return [];
         }
 
-        return $this->rememberTagged('articles', $cacheKey, $ttl, function () use ($filters) {
+        return $this->rememberTagged('articles', $cacheKey, $ttl, function () use ($filters, $locale) {
             try {
-                $response = $this->apiRequest()->get("{$this->baseUrl}/articles", $filters);
+                $requestLocale = $this->normalizedLocale($locale);
+                $response = $this->apiRequest()->get("{$this->baseUrl}/articles", array_merge(['lang' => $requestLocale], $filters));
 
                 if ($response->successful()) {
                     return $response->json('data', []);
@@ -573,9 +603,10 @@ class CmsApiService
         $cacheKey = "cms_article_{$locale}_{$id}";
         $ttl = $this->cacheTtl('articles');
 
-        return $this->rememberTagged('articles', $cacheKey, $ttl, function () use ($id) {
+        return $this->rememberTagged('articles', $cacheKey, $ttl, function () use ($id, $locale) {
             try {
-                $response = $this->apiRequest()->get("{$this->baseUrl}/articles/{$id}");
+                $requestLocale = $this->normalizedLocale($locale);
+                $response = $this->apiRequest()->get("{$this->baseUrl}/articles/{$id}", ['lang' => $requestLocale]);
 
                 if ($response->successful()) {
                     return $response->json('data', null);
@@ -633,9 +664,10 @@ class CmsApiService
             return [];
         }
 
-        return $this->rememberTagged('promotions', $cacheKey, $ttl, function () use ($filters) {
+        return $this->rememberTagged('promotions', $cacheKey, $ttl, function () use ($filters, $locale) {
             try {
-                $response = $this->apiRequest()->get("{$this->baseUrl}/promotions", $filters);
+                $requestLocale = $this->normalizedLocale($locale);
+                $response = $this->apiRequest()->get("{$this->baseUrl}/promotions", array_merge(['lang' => $requestLocale], $filters));
                 if ($response->successful()) {
                     return $response->json('data', []);
                 }
@@ -658,9 +690,10 @@ class CmsApiService
         $cacheKey = "cms_promotion_{$locale}_{$id}";
         $ttl = $this->cacheTtl('promotions');
 
-        return $this->rememberTagged('promotions', $cacheKey, $ttl, function () use ($id) {
+        return $this->rememberTagged('promotions', $cacheKey, $ttl, function () use ($id, $locale) {
             try {
-                $response = $this->apiRequest()->get("{$this->baseUrl}/promotions/{$id}");
+                $requestLocale = $this->normalizedLocale($locale);
+                $response = $this->apiRequest()->get("{$this->baseUrl}/promotions/{$id}", ['lang' => $requestLocale]);
                 if ($response->successful()) {
                     return $response->json('data', null);
                 }
@@ -687,9 +720,10 @@ class CmsApiService
             return [];
         }
 
-        return $this->rememberTagged('facilities', $cacheKey, $ttl, function () use ($filters) {
+        return $this->rememberTagged('facilities', $cacheKey, $ttl, function () use ($filters, $locale) {
             try {
-                $response = $this->apiRequest()->get("{$this->baseUrl}/facilities", $filters);
+                $requestLocale = $this->normalizedLocale($locale);
+                $response = $this->apiRequest()->get("{$this->baseUrl}/facilities", array_merge(['lang' => $requestLocale], $filters));
                 if ($response->successful()) {
                     return $response->json('data', []);
                 }
@@ -712,9 +746,10 @@ class CmsApiService
         $cacheKey = "cms_facility_{$locale}_{$slug}";
         $ttl = $this->cacheTtl('facilities');
 
-        return $this->rememberTagged('facilities', $cacheKey, $ttl, function () use ($slug) {
+        return $this->rememberTagged('facilities', $cacheKey, $ttl, function () use ($slug, $locale) {
             try {
-                $response = $this->apiRequest()->get("{$this->baseUrl}/facilities/{$slug}");
+                $requestLocale = $this->normalizedLocale($locale);
+                $response = $this->apiRequest()->get("{$this->baseUrl}/facilities/{$slug}", ['lang' => $requestLocale]);
                 if ($response->successful()) {
                     return $response->json('data', null);
                 }
@@ -737,9 +772,10 @@ class CmsApiService
         $cacheKey = "cms_room_facilities_{$locale}_".md5(serialize($filters));
         $ttl = $this->cacheTtl('room_facilities');
 
-        return $this->rememberTagged('room_facilities', $cacheKey, $ttl, function () use ($filters) {
+        return $this->rememberTagged('room_facilities', $cacheKey, $ttl, function () use ($filters, $locale) {
             try {
-                $response = $this->apiRequest()->get("{$this->baseUrl}/room-facilities", $filters);
+                $requestLocale = $this->normalizedLocale($locale);
+                $response = $this->apiRequest()->get("{$this->baseUrl}/room-facilities", array_merge(['lang' => $requestLocale], $filters));
                 if ($response->successful()) {
                     return $response->json('data', []);
                 }
@@ -793,9 +829,10 @@ class CmsApiService
             return [];
         }
 
-        return $this->rememberTagged('banner_promotions', $cacheKey, $ttl, function () {
+        return $this->rememberTagged('banner_promotions', $cacheKey, $ttl, function () use ($locale) {
             try {
-                $response = $this->apiRequest()->get("{$this->baseUrl}/banner-promotions");
+                $requestLocale = $this->normalizedLocale($locale);
+                $response = $this->apiRequest()->get("{$this->baseUrl}/banner-promotions", ['lang' => $requestLocale]);
                 if ($response->successful()) {
                     return $response->json('data', []);
                 }
@@ -818,9 +855,10 @@ class CmsApiService
         $cacheKey = "cms_online_libraries_{$locale}_".md5(serialize($filters));
         $ttl = $this->cacheTtl('online_libraries');
 
-        return $this->rememberTagged('online_libraries', $cacheKey, $ttl, function () use ($filters) {
+        return $this->rememberTagged('online_libraries', $cacheKey, $ttl, function () use ($filters, $locale) {
             try {
-                $response = $this->apiRequest()->get("{$this->baseUrl}/online-libraries", $filters);
+                $requestLocale = $this->normalizedLocale($locale);
+                $response = $this->apiRequest()->get("{$this->baseUrl}/online-libraries", array_merge(['lang' => $requestLocale], $filters));
                 if ($response->successful()) {
                     return $response->json('data', []);
                 }
@@ -1305,7 +1343,7 @@ class CmsApiService
             try {
                 $response = $this->apiRequest()
                     ->withHeaders(['Accept-Language' => $locale])
-                    ->get("{$this->baseUrl}/lead-topics");
+                    ->get("{$this->baseUrl}/lead-topics", ['lang' => $locale]);
 
                 if (! $response->successful()) {
                     return [];

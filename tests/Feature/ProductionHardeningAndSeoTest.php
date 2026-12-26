@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Services\CmsApiService;
 use App\Services\GlossaryPopularityService;
 use Illuminate\Database\Connection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -365,5 +369,128 @@ class ProductionHardeningAndSeoTest extends TestCase
                 ->assertDontSee('cdnjs.cloudflare.com', false)
                 ->assertDontSee('kit.fontawesome.com', false);
         }
+    }
+
+    public function test_trusted_proxy_ignores_x_forwarded_port_for_urls_and_paginator(): void
+    {
+        Route::middleware('web')->get('/_test/port-probe', static function () {
+            return response()->json([
+                'generated_url' => url('/dokter'),
+                'paginator_path' => Paginator::resolveCurrentPath(),
+            ]);
+        });
+
+        config([
+            'trustedproxy.proxies' => '10.20.30.0/24',
+            'trustedproxy.force_https' => false,
+        ]);
+
+        $this->flushHeaders()
+            ->withServerVariables(['REMOTE_ADDR' => '10.20.30.40'])
+            ->get('http://wipsite.rs-elisabeth.com/_test/port-probe', [
+                'Host' => 'wipsite.rs-elisabeth.com',
+                'X-Forwarded-Host' => 'wipsite.rs-elisabeth.com',
+                'X-Forwarded-Proto' => 'https',
+                'X-Forwarded-Port' => '2301',
+            ])
+            ->assertOk()
+            ->assertExactJson([
+                'generated_url' => 'https://wipsite.rs-elisabeth.com/dokter',
+                'paginator_path' => 'https://wipsite.rs-elisabeth.com/_test/port-probe',
+            ]);
+    }
+
+    public function test_cms_api_service_sends_lang_query_and_optional_gateway_header_when_configured(): void
+    {
+        app()->setLocale('en');
+
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/articles*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/api/v1/cms/news*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/api/v1/cms/promotions*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/api/v1/cms/banner-promotions*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/api/v1/cms/facilities*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/api/v1/cms/lead-topics*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/api/v1/cms/feedbacks' => Http::response([
+                'success' => true,
+                'ticket_number' => 'FB-2026-0001',
+            ], 201),
+            'http://cms.local.test/api/v1/cms/forms/tok-123/uploads' => Http::response([
+                'success' => true,
+                'data' => [
+                    'upload_token' => 'upl-123',
+                    'original_name' => 'doc.pdf',
+                    'size_bytes' => 1024,
+                    'mime_type' => 'application/pdf',
+                ],
+            ], 201),
+        ]);
+
+        config([
+            'cms_api.gateway_header_name' => 'X-Gateway-Key',
+            'cms_api.gateway_header_value' => 'gw-secret-123',
+        ]);
+
+        $service = new CmsApiService;
+        $service->warmHomeCache();
+        Cache::flush();
+        $service->getNews();
+        $service->getLeadTopics('en');
+        $service->submitFeedback(['message' => 'Test feedback']);
+        $service->uploadDynamicFormFile('tok-123', 'lampiran', UploadedFile::fake()->create('doc.pdf', 10, 'application/pdf'));
+
+        $expectedGetPaths = [
+            '/api/v1/cms/articles',
+            '/api/v1/cms/news',
+            '/api/v1/cms/promotions',
+            '/api/v1/cms/banner-promotions',
+            '/api/v1/cms/facilities',
+            '/api/v1/cms/lead-topics',
+        ];
+
+        foreach ($expectedGetPaths as $path) {
+            Http::assertSent(static function (ClientRequest $request) use ($path): bool {
+                $urlPath = (string) parse_url($request->url(), PHP_URL_PATH);
+                parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
+
+                return $urlPath === $path
+                    && ($query['lang'] ?? null) === 'en'
+                    && $request->hasHeader('X-Gateway-Key', 'gw-secret-123')
+                    && $request->hasHeader('X-Cons-ID')
+                    && $request->hasHeader('X-Signature');
+            });
+        }
+
+        Http::assertSent(static function (ClientRequest $request): bool {
+            return $request->method() === 'POST'
+                && (string) parse_url($request->url(), PHP_URL_PATH) === '/api/v1/cms/feedbacks'
+                && $request->hasHeader('X-Gateway-Key', 'gw-secret-123')
+                && $request->hasHeader('X-Signature');
+        });
+
+        Http::assertSent(static function (ClientRequest $request): bool {
+            return $request->method() === 'POST'
+                && (string) parse_url($request->url(), PHP_URL_PATH) === '/api/v1/cms/forms/tok-123/uploads'
+                && $request->hasHeader('X-Gateway-Key', 'gw-secret-123')
+                && $request->hasHeader('X-Content-SHA256')
+                && $request->hasHeader('X-Signature');
+        });
+
+        // Saat header gateway kosong, header tidak dikirim.
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/news*' => Http::response(['data' => []], 200),
+        ]);
+        Cache::flush();
+        config([
+            'cms_api.gateway_header_name' => '',
+            'cms_api.gateway_header_value' => '',
+        ]);
+
+        $plainService = new CmsApiService;
+        $plainService->getNews();
+
+        $recorded = Http::recorded()->last();
+        $this->assertNotNull($recorded);
+        $this->assertFalse($recorded[0]->hasHeader('X-Gateway-Key'));
     }
 }

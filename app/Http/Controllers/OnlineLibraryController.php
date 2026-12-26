@@ -85,8 +85,8 @@ class OnlineLibraryController extends Controller
             'Cache-Control' => 'public, max-age=3600',
         ];
 
-        // 1. Utamakan pembacaan stream langsung dari Storage S3 / MinIO jika file_path tersedia
-        if (! empty($document->file_path) && ! app()->runningUnitTests()) {
+        // 1. Utamakan pembacaan stream langsung dari Storage S3 / MinIO jika kredensial lengkap
+        if (! empty($document->file_path) && $this->shouldAttemptDirectS3Stream()) {
             try {
                 $stream = Storage::disk('s3')->readStream($document->file_path);
 
@@ -113,7 +113,7 @@ class OnlineLibraryController extends Controller
         // 2. Fallback: Ambil berkas PDF via HTTP Server-to-Server dari file_url
         if (! empty($document->file_url)) {
             try {
-                $upstream = Http::timeout(30)->get($document->file_url);
+                $upstream = Http::connectTimeout(5)->timeout(30)->get($document->file_url);
 
                 if ($upstream->successful()) {
                     return response($upstream->body(), 200, array_merge($headers, [
@@ -130,6 +130,23 @@ class OnlineLibraryController extends Controller
         }
 
         abort(404, __('Dokumen tidak ditemukan.'));
+    }
+
+    public function isDirectS3Configured(): bool
+    {
+        return filled(config('filesystems.disks.s3.bucket'))
+            && filled(config('filesystems.disks.s3.endpoint'))
+            && filled(config('filesystems.disks.s3.key'))
+            && filled(config('filesystems.disks.s3.secret'));
+    }
+
+    protected function shouldAttemptDirectS3Stream(): bool
+    {
+        if (app()->runningUnitTests()) {
+            return false;
+        }
+
+        return $this->isDirectS3Configured();
     }
 
     protected function resolveDocumentBySlug(string $slug): ?OnlineLibraryDto

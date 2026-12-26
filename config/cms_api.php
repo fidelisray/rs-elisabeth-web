@@ -17,6 +17,8 @@ return [
     */
     'cons_id' => env('CMS_API_CONSID_WEB', ''),
     'secret_key' => env('CMS_API_SECRET_WEB', ''),
+    'gateway_header_name' => env('CMS_API_GATEWAY_HEADER_NAME'),
+    'gateway_header_value' => env('CMS_API_GATEWAY_HEADER_VALUE'),
 
     /*
     |--------------------------------------------------------------------------

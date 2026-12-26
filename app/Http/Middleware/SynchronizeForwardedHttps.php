@@ -46,6 +46,10 @@ class SynchronizeForwardedHttps
             URL::forceScheme(null);
         }
 
+        if (app()->resolved('url')) {
+            app('url')->setRequest($request);
+        }
+
         return $next($request);
     }
 
