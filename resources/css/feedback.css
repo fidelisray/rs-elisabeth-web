@@ -171,48 +171,40 @@
 
 .feedback-input,
 .feedback-textarea {
-    border: 1.5px solid #cbd5e1;
+    border: 1.5px solid var(--field-border);
     border-radius: 0.65rem;
     padding: 0.75rem 1rem;
     font-size: 0.95rem;
     transition: var(--transition, all 0.3s ease);
-    background-color: #f8fafc;
+    background-color: var(--field-bg);
+}
+
+.feedback-input:hover:not(:focus, :disabled, .is-invalid),
+.feedback-textarea:hover:not(:focus, :disabled, .is-invalid) {
+    border-color: var(--field-border-hover);
 }
 
 .feedback-input:focus,
 .feedback-textarea:focus {
-    background-color: #ffffff;
+    background-color: var(--field-bg);
     border-color: var(--primary-color, #008fd7);
     box-shadow: 0 0 0 3.5px rgba(0, 143, 215, 0.15);
-    outline: none;
 }
 
-/* Placeholder styling: muted & lowered opacity to avoid confusion with typed text */
+/* Keyboard focus indicators, matching the dynamic form */
+.feedback-input:focus-visible,
+.feedback-textarea:focus-visible,
+.relation-pill-input:focus-visible + .relation-pill-btn,
+.category-card-input:focus-visible + .category-card-content {
+    outline: 3px solid var(--secondary-color, #026199);
+    outline-offset: 2px;
+}
+
+/* Only the standard selector: the build turns :-ms-input-placeholder into :placeholder-shown, which fades the whole field */
 .feedback-input::placeholder,
 .feedback-textarea::placeholder {
-    color: #94a3b8 !important;
-    opacity: 0.55 !important;
-    font-weight: 400;
-}
-
-.feedback-input::-webkit-input-placeholder,
-.feedback-textarea::-webkit-input-placeholder {
-    color: #94a3b8 !important;
-    opacity: 0.55 !important;
-    font-weight: 400;
-}
-
-.feedback-input::-moz-placeholder,
-.feedback-textarea::-moz-placeholder {
-    color: #94a3b8 !important;
-    opacity: 0.55 !important;
-    font-weight: 400;
-}
-
-.feedback-input:-ms-input-placeholder,
-.feedback-textarea:-ms-input-placeholder {
-    color: #94a3b8 !important;
-    opacity: 0.55 !important;
+    color: var(--field-placeholder);
+    opacity: 1;
     font-weight: 400;
 }
 
@@ -245,8 +237,8 @@
     align-items: center;
     gap: 0.45rem;
     padding: 0.55rem 1.15rem;
-    border: 1.5px solid #cbd5e1;
-    background-color: #f8fafc;
+    border: 1.5px solid var(--field-border);
+    background-color: var(--field-bg);
     color: #334155;
     font-size: 0.875rem;
     font-weight: 500;
@@ -256,8 +248,8 @@
 }
 
 .relation-pill-btn:hover {
-    background-color: #e2e8f0;
-    border-color: #94a3b8;
+    background-color: var(--field-bg-hover);
+    border-color: var(--field-border-hover);
 }
 
 .relation-pill-input:checked + .relation-pill-btn {
@@ -292,15 +284,15 @@
     align-items: flex-start;
     gap: 0.85rem;
     padding: 0.85rem 1.15rem;
-    border: 1.5px solid #e2e8f0;
-    background-color: #f8fafc;
+    border: 1.5px solid var(--field-border);
+    background-color: var(--field-bg);
     border-radius: 0.75rem;
     transition: var(--transition, all 0.25s ease);
 }
 
 .category-card-content:hover {
-    background-color: #f1f5f9;
-    border-color: #cbd5e1;
+    background-color: var(--field-bg-hover);
+    border-color: var(--field-border-hover);
 }
 
 .category-card-input:checked + .category-card-content {
@@ -315,9 +307,9 @@
     justify-content: center;
     width: 22px;
     height: 22px;
-    border: 2px solid #cbd5e1;
+    border: 2px solid var(--field-border);
     border-radius: 6px;
-    background-color: #ffffff;
+    background-color: var(--field-bg);
     margin-top: 0.15rem;
     flex-shrink: 0;
     transition: var(--transition, all 0.2s ease);
@@ -364,7 +356,7 @@
 /* Character Counter */
 .char-counter {
     font-size: 0.8rem;
-    color: #94a3b8;
+    color: var(--field-placeholder);
     text-align: right;
     margin-top: 0.25rem;
 }
@@ -381,7 +373,7 @@
 
 /* Submit Button */
 .btn-submit-feedback {
-    background: linear-gradient(135deg, #026199 0%, #008fd7 100%);
+    background: linear-gradient(135deg, #026199 0%, #0369a1 100%);
     color: #ffffff;
     font-weight: 600;
     font-size: 1rem;

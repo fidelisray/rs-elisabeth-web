@@ -29,6 +29,13 @@
     --font-primary: "Montserrat", sans-serif;
     --font-secondary: "Poppins", sans-serif;
 
+    /* Form fields: white = fillable, blue = interactive, gray = disabled only */
+    --field-bg: #ffffff;
+    --field-bg-hover: #e6f3fc;
+    --field-border: rgba(2, 97, 153, 0.7); /* 3.49:1 on white (WCAG 1.4.11) */
+    --field-border-hover: var(--secondary-color);
+    --field-placeholder: #64748b; /* 4.76:1 on white (WCAG 1.4.3) */
+
     /* Standar ukuran ponsel (< 768px), dipakai blok ponsel di semua file CSS halaman */
     --m-text-title: clamp(1.625rem, 1.2rem + 1.9vw, 1.75rem); /* Judul halaman: 26-28px */
     --m-text-section: 1.375rem; /* Judul section: 22px */

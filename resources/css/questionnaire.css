@@ -224,7 +224,6 @@
 
 .question-item-card:hover {
     border-color: #cbd5e1;
-    background-color: #fafbfc;
 }
 
 .question-item-card.is-answered {
@@ -416,8 +415,8 @@
     text-align: center;
     min-height: 46px;
     padding: 0.6rem 0.85rem;
-    border: 1.5px solid #cbd5e1;
-    background-color: #f8fafc;
+    border: 1.5px solid var(--field-border);
+    background-color: var(--field-bg);
     color: #334155;
     font-size: 0.85rem;
     font-weight: 500;
@@ -428,12 +427,12 @@
 }
 
 .rating-pill-btn:hover {
-    background-color: #e2e8f0;
-    border-color: #94a3b8;
+    background-color: var(--field-bg-hover);
+    border-color: var(--field-border-hover);
 }
 
 .rating-pill-input:checked + .rating-pill-btn {
-    background: linear-gradient(135deg, #026199 0%, #008fd7 100%);
+    background: linear-gradient(135deg, #026199 0%, #0369a1 100%);
     border-color: #026199;
     color: #ffffff;
     font-weight: 600;
@@ -464,8 +463,8 @@
     align-items: center;
     gap: 0.45rem;
     padding: 0.55rem 1.15rem;
-    border: 1.5px solid #cbd5e1;
-    background-color: #f8fafc;
+    border: 1.5px solid var(--field-border);
+    background-color: var(--field-bg);
     color: #334155;
     font-size: 0.875rem;
     font-weight: 500;
@@ -475,8 +474,8 @@
 }
 
 .demography-pill-btn:hover {
-    background-color: #e2e8f0;
-    border-color: #94a3b8;
+    background-color: var(--field-bg-hover);
+    border-color: var(--field-border-hover);
 }
 
 .demography-pill-input:checked + .demography-pill-btn {
@@ -489,56 +488,49 @@
 
 /* Inputs & Textareas */
 .questionnaire-textarea {
-    border: 1.5px solid #cbd5e1;
+    border: 1.5px solid var(--field-border);
     border-radius: 0.75rem;
     padding: 0.85rem 1.15rem;
     font-size: 0.95rem;
-    background-color: #f8fafc;
+    background-color: var(--field-bg);
     transition: var(--transition, all 0.3s ease);
 }
 
+.questionnaire-textarea:hover:not(:focus, :disabled, .is-invalid) {
+    border-color: var(--field-border-hover);
+}
+
 .questionnaire-textarea:focus {
-    background-color: #ffffff;
+    background-color: var(--field-bg);
     border-color: var(--primary-color, #008fd7);
     box-shadow: 0 0 0 3.5px rgba(0, 143, 215, 0.15);
-    outline: none;
 }
 
-/* Dimmed / muted placeholder */
+/* Keyboard focus indicators, matching the dynamic form */
+.questionnaire-textarea:focus-visible,
+.rating-pill-input:focus-visible + .rating-pill-btn,
+.demography-pill-input:focus-visible + .demography-pill-btn {
+    outline: 3px solid var(--secondary-color, #026199);
+    outline-offset: 2px;
+}
+
+/* Only the standard selector: the build turns :-ms-input-placeholder into :placeholder-shown, which fades the whole field */
 .questionnaire-textarea::placeholder {
-    color: #94a3b8 !important;
-    opacity: 0.55 !important;
-    font-weight: 400;
-}
-
-.questionnaire-textarea::-webkit-input-placeholder {
-    color: #94a3b8 !important;
-    opacity: 0.55 !important;
-    font-weight: 400;
-}
-
-.questionnaire-textarea::-moz-placeholder {
-    color: #94a3b8 !important;
-    opacity: 0.55 !important;
-    font-weight: 400;
-}
-
-.questionnaire-textarea:-ms-input-placeholder {
-    color: #94a3b8 !important;
-    opacity: 0.55 !important;
+    color: var(--field-placeholder);
+    opacity: 1;
     font-weight: 400;
 }
 
 .char-counter {
     font-size: 0.8rem;
-    color: #94a3b8;
+    color: var(--field-placeholder);
     text-align: right;
     margin-top: 0.35rem;
 }
 
 /* Submit Button */
 .btn-submit-questionnaire {
-    background: linear-gradient(135deg, #026199 0%, #008fd7 100%);
+    background: linear-gradient(135deg, #026199 0%, #0369a1 100%);
     color: #ffffff;
     font-weight: 600;
     font-size: 1rem;

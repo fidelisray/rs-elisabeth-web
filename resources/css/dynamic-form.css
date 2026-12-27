@@ -426,7 +426,6 @@
 
 .df-field-card:hover {
     border-color: #cbd5e1;
-    background-color: #fafbfc;
 }
 
 .df-field-card.is-answered {
@@ -508,9 +507,9 @@
     width: 100%;
     min-height: 46px;
     padding: 0.72rem 1rem;
-    border: 1.5px solid #94a3b8;
+    border: 1.5px solid var(--field-border);
     border-radius: 0.75rem;
-    background-color: #f8fafc;
+    background-color: var(--field-bg);
     color: #1e293b;
     font-size: 0.96rem;
     line-height: 1.5;
@@ -520,10 +519,26 @@
         box-shadow 0.2s ease;
 }
 
+.df-input:hover:not(:focus, :disabled),
+.df-select:hover:not(:focus, :disabled),
+.df-textarea:hover:not(:focus, :disabled) {
+    border-color: var(--field-border-hover);
+}
+
+/* Gray is reserved for fields that cannot be filled in, as Bootstrap does for .form-control */
+.df-input:disabled,
+.df-select:disabled,
+.df-textarea:disabled {
+    background-color: #e9ecef;
+    border-color: #cbd5e1;
+    color: #475569;
+    cursor: not-allowed;
+}
+
 .df-input:focus,
 .df-select:focus,
 .df-textarea:focus {
-    background-color: #ffffff;
+    background-color: var(--field-bg);
     border-color: var(--primary-color, #008fd7);
     box-shadow: 0 0 0 3.5px rgba(0, 143, 215, 0.16);
 }
@@ -535,8 +550,8 @@
 
 .df-input::placeholder,
 .df-textarea::placeholder {
-    color: #475569;
-    opacity: 0.85;
+    color: var(--field-placeholder);
+    opacity: 1;
 }
 
 .df-char-counter {
@@ -561,9 +576,9 @@
     gap: 0.8rem;
     min-height: 46px;
     padding: 0.72rem 1rem;
-    border: 1.5px solid #cbd5e1;
+    border: 1.5px solid var(--field-border);
     border-radius: 0.65rem;
-    background-color: #f8fafc;
+    background-color: var(--field-bg);
     color: #334155;
     font-size: 0.92rem;
     font-weight: 500;
@@ -579,8 +594,8 @@
 }
 
 .df-choice-option:hover {
-    background-color: #e2e8f0;
-    border-color: #94a3b8;
+    background-color: var(--field-bg-hover);
+    border-color: var(--field-border-hover);
     color: #1e293b;
 }
 
@@ -658,9 +673,9 @@
     min-height: 46px;
     min-width: 46px;
     padding: 0.5rem;
-    border: 1.5px solid #cbd5e1;
+    border: 1.5px solid var(--field-border);
     border-radius: 0.65rem;
-    background-color: #f8fafc;
+    background-color: var(--field-bg);
     color: #334155;
     font-weight: 600;
     transition:
@@ -672,8 +687,8 @@
 }
 
 .df-scale-label:hover .df-scale-pill {
-    background-color: #e2e8f0;
-    border-color: #94a3b8;
+    background-color: var(--field-bg-hover);
+    border-color: var(--field-border-hover);
 }
 
 .df-scale-input:checked + .df-scale-pill {
@@ -713,9 +728,9 @@
     min-width: 50px;
     min-height: 50px;
     padding: 0.4rem 0.55rem;
-    border: 1.5px solid #cbd5e1;
+    border: 1.5px solid var(--field-border);
     border-radius: 0.65rem;
-    background-color: #f8fafc;
+    background-color: var(--field-bg);
     color: #475569;
     transition:
         background-color 0.2s ease,
@@ -725,9 +740,9 @@
         transform 0.2s ease;
 }
 
-.df-rating-label:hover .df-rating-btn {
-    background-color: #e2e8f0;
-    border-color: #94a3b8;
+.df-rating-label:hover .df-rating-btn:not(.is-active) {
+    background-color: var(--field-bg-hover);
+    border-color: var(--field-border-hover);
 }
 
 .df-rating-btn.is-active {
@@ -810,7 +825,7 @@
 }
 
 .df-matrix-cell-label:hover {
-    background-color: #e6f3fc;
+    background-color: var(--field-bg-hover);
 }
 
 .df-matrix-cell-label input {
@@ -822,9 +837,9 @@
 
 /* File upload */
 .df-upload-box {
-    border: 1.5px dashed #94a3b8;
+    border: 1.5px dashed var(--field-border);
     border-radius: 0.85rem;
-    background-color: #f8fafc;
+    background-color: var(--field-bg);
     padding: 1rem 1.15rem;
 }
 
