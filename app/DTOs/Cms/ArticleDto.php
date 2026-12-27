@@ -2,6 +2,7 @@
 
 namespace App\DTOs\Cms;
 
+use App\Support\RichTextSanitizer;
 use Illuminate\Support\Carbon;
 
 class ArticleDto
@@ -30,7 +31,7 @@ class ArticleDto
             image_path: $data['image_path'] ?? null,
             image_url: $data['image_url'] ?? null,
             excerpt: $data['excerpt'] ?? null,
-            content: $data['content'] ?? null,
+            content: RichTextSanitizer::sanitizeContent($data['content'] ?? null),
             tags: $data['tags'] ?? null,
             author: $data['author'] ?? null,
             views: (int) ($data['views'] ?? 0),

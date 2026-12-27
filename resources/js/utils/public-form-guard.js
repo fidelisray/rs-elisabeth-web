@@ -1,15 +1,16 @@
+// Keep in sync with app/Support/PublicFormInputGuard.php; both are tested against tests/Fixtures/public-form-guard.json.
 const SQLI_PATTERNS = [
     /(?:'|%27|")\s*(?:or|and)\s*(?:(?:'|")[^'"]*(?:'|")\s*=\s*(?:'|")[^'"]*(?:'|")?|\d+\s*=\s*\d+|true\b)/i,
-    /;\s*(?:drop|alter|truncate|delete\s+from|insert\s+into|update\s+\w+\s+set|exec(?:ute)?|select\b)/i,
+    /;\s*(?:(?:drop|alter|truncate)\s+(?:table|database|schema|view|index|user|role|function|procedure|trigger)\b|delete\s+from\b|insert\s+into\b|update\s+\w+\s+set\b|exec(?:ute)?\s*(?:\(|(?:xp|sp)_)|select\b[\s\S]*\bfrom\b)/i,
     /\bunion\s+(?:all\s+)?select\b/i,
-    /\b(?:pg_sleep\s*\(|sleep\s*\(\s*\d+|waitfor\s+delay\b|benchmark\s*\(|extractvalue\s*\(|updatexml\s*\(|information_schema\b|xp_cmdshell\b|load_file\s*\(|into\s+outfile\b)/i,
-    /(?:'|")\s*(?:--|#|\/\*)/,
+    /\b(?:pg_sleep\s*\(|sleep\s*\(\s*\d+\s*\)|waitfor\s+delay\b|benchmark\s*\(|extractvalue\s*\(|updatexml\s*\(|information_schema\b|xp_cmdshell\b|load_file\s*\(|into\s+outfile\b)/i,
+    /(?:'|")\s*(?:(?:--|#)\s*$|\/\*)/,
 ];
 
 const PERSON_NAME_REGEX = /^\p{L}[\p{L}\p{M}\s.,'\u2019-]*$/u;
 const SHORT_LABEL_REGEX = /^[\p{L}\p{M}0-9\s.,'\u2019\-/()&]+$/u;
-const PHONE_ALLOWED_RAW_REGEX = /^\+?[0-9\s\-.]+$/;
-const INDONESIAN_MOBILE_REGEX = /^08[1-9][0-9]{7,10}$/;
+const PHONE_ALLOWED_RAW_REGEX = /^\+?[0-9\s\-.()]+$/;
+const PHONE_REGEX = /^(?:08[1-9][0-9]{7,10}|0[2-79][0-9]{7,10}|\+[1-9][0-9]{7,14})$/;
 const STRICT_EMAIL_REGEX = /^[^\s@'"<>()\\,;:`]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
 const EMAIL_TLD_REGEX = /\.[a-z]{2,}$/i;
 const UTM_REGEX = /^[A-Za-z0-9_.\-\s]+$/;
@@ -36,7 +37,7 @@ export function sanitizePhoneTyping(value) {
         const ch = cleaned[i];
         if (ch === '+' && result.length === 0) {
             result += ch;
-        } else if (/[0-9\s\-.]/.test(ch)) {
+        } else if (/[0-9\s\-.()]/.test(ch)) {
             if ((ch === '-' && result.endsWith('-')) || (/\s/.test(ch) && result.endsWith(' '))) {
                 continue;
             }
@@ -48,28 +49,32 @@ export function sanitizePhoneTyping(value) {
 }
 
 /**
- * Convert Indonesian cellular/WhatsApp prefixes (+628 / 628) and separators into canonical 08xxxxxxxxxx.
+ * Normalize Indonesian numbers to the local 0xxxxxxxxxx format and foreign numbers to +xxxxxxxxxxx.
  * Returns raw trimmed value when disallowed characters are present so validation rejects it.
  */
-export function normalizeIndonesianPhone(raw) {
+export function normalizePhone(raw) {
     const cleaned = stripControlChars(raw, false).trim();
     if (cleaned === '' || cleaned.includes('--') || !PHONE_ALLOWED_RAW_REGEX.test(cleaned)) {
         return cleaned;
     }
 
-    const compact = cleaned.replace(/[\s\-.]/g, '');
-    if (compact.startsWith('+628')) {
-        return `0${compact.slice(3)}`;
-    }
-    if (compact.startsWith('628')) {
-        return `0${compact.slice(2)}`;
+    let international = cleaned.replace(/^00/, '+');
+    if (international.startsWith('+')) {
+        // "(0)" is a domestic trunk prefix that must not be dialled after a country code.
+        international = international.replaceAll('(0)', '');
     }
 
-    return compact;
+    const compact = international.replace(/[\s\-.()]/g, '');
+    const indonesian = compact.match(/^(?:\+62|62(?=[1-9][0-9]{7}))0*([0-9]*)$/);
+
+    return indonesian ? `0${indonesian[1]}` : compact;
 }
 
-export function isValidIndonesianPhone(value) {
-    return INDONESIAN_MOBILE_REGEX.test(String(value ?? ''));
+/**
+ * Accept Indonesian mobile numbers, landlines with an area code, and foreign numbers with a country code.
+ */
+export function isValidPhone(value) {
+    return PHONE_REGEX.test(String(value ?? ''));
 }
 
 /**

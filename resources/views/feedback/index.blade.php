@@ -108,7 +108,7 @@
                                 data-msg-patient-min="{{ __('Nama pasien minimal 2 karakter.') }}"
                                 data-msg-name-format="{{ __("Nama hanya boleh berisi huruf, spasi, dan tanda baca nama umum (., '-).") }}"
                                 data-msg-phone-required="{{ __('Nomor telepon / WhatsApp wajib diisi.') }}"
-                                data-msg-phone-format="{{ __('Format nomor telepon / WhatsApp Indonesia tidak valid. Gunakan awalan 08 atau +628 (10-13 digit angka).') }}"
+                                data-msg-phone-format="{{ __('Nomor telepon / WhatsApp tidak valid. Sertakan kode area untuk telepon rumah (contoh: 024 8310076) atau kode negara untuk nomor luar negeri (contoh: +65).') }}"
                                 data-msg-relation-required="{{ __('Hubungan dengan pasien wajib dipilih.') }}"
                                 data-msg-relation-other-required="{{ __('Mohon sebutkan jenis hubungan lainnya dengan pasien.') }}"
                                 data-msg-categories-required="{{ __('Mohon pilih minimal satu kategori keluhan.') }}"
@@ -167,7 +167,7 @@
                                                value="{{ old('phone_number') }}"
                                                aria-describedby="feedbackPhoneHint feedbackPhoneError"
                                                required>
-                                        <div id="feedbackPhoneHint" class="feedback-helper-text">{{ __('Gunakan nomor aktif berawalan 08 atau +628 (10-13 digit).') }}</div>
+                                        <div id="feedbackPhoneHint" class="feedback-helper-text">{{ __('Gunakan nomor aktif yang bisa dihubungi. Sertakan kode area untuk telepon rumah atau kode negara untuk nomor luar negeri.') }}</div>
                                         <div id="feedbackPhoneError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="phone_number" role="alert">@error('phone_number'){{ $message }}@enderror</div>
                                     </div>
 

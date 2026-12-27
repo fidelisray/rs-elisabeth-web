@@ -49,7 +49,7 @@ class StoreCrmLeadWebRequest extends FormRequest
                 ? PublicFormInputGuard::normalizePersonName((string) $rawFullName)
                 : $rawFullName,
             'phone_number' => $this->isScalarText($rawPhone)
-                ? PublicFormInputGuard::normalizeIndonesianPhone((string) $rawPhone)
+                ? PublicFormInputGuard::normalizePhone((string) $rawPhone)
                 : $rawPhone,
             'email' => $rawEmail === null
                 ? null
@@ -76,6 +76,7 @@ class StoreCrmLeadWebRequest extends FormRequest
     {
         return [
             'hp_website' => ['nullable', 'max:0'],
+            'privacy_consent' => ['accepted'],
             'full_name' => [
                 'required',
                 'string',
@@ -91,8 +92,8 @@ class StoreCrmLeadWebRequest extends FormRequest
                 'required',
                 'string',
                 static function (string $attribute, mixed $value, Closure $fail): void {
-                    if (! is_string($value) || ! PublicFormInputGuard::isValidIndonesianPhone($value)) {
-                        $fail(__('Format nomor telepon / WhatsApp Indonesia tidak valid. Gunakan awalan 08 atau +628 (10-13 digit angka).'));
+                    if (! is_string($value) || ! PublicFormInputGuard::isValidPhone($value)) {
+                        $fail(__('Nomor telepon / WhatsApp tidak valid. Sertakan kode area untuk telepon rumah (contoh: 024 8310076) atau kode negara untuk nomor luar negeri (contoh: +65).'));
                     }
                 },
             ],
@@ -150,6 +151,7 @@ class StoreCrmLeadWebRequest extends FormRequest
     {
         return [
             'hp_website.max' => __('Permintaan Anda terdeteksi sebagai spam otomatis.'),
+            'privacy_consent.accepted' => __('Mohon beri persetujuan penggunaan data agar kami dapat menghubungi Anda.'),
             'full_name.required' => __('Nama lengkap wajib diisi.'),
             'full_name.min' => __('Nama lengkap minimal 2 karakter.'),
             'full_name.max' => __('Nama lengkap maksimal 150 karakter.'),

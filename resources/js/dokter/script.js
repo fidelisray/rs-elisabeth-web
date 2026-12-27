@@ -10,7 +10,7 @@ import {
     shouldShowSpecialtyOption,
     state,
 } from './dokterService.js';
-import { renderDoctorPage, renderModal, renderProfile, openBookingModal, showLoading, showError, t, getLocale, getRegOnlineUrl, escapeHtml } from './dokterUI.js';
+import { bindDoctorPhotoFallback, renderDoctorPage, renderModal, renderProfile, openBookingModal, showLoading, showError, t, getLocale, getRegOnlineUrl, escapeHtml } from './dokterUI.js';
 
 // Elements
 const filterForm = document.getElementById("doctorFilterForm");
@@ -717,6 +717,8 @@ if (btnClearPolis) {
 }
 
 // Initialization
+bindDoctorPhotoFallback();
+
 document.addEventListener("DOMContentLoaded", async () => {
     initStickySidebarNavbarSync();
 

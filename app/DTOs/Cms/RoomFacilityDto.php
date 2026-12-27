@@ -2,6 +2,8 @@
 
 namespace App\DTOs\Cms;
 
+use App\Support\RichTextSanitizer;
+
 class RoomFacilityDto
 {
     public function __construct(
@@ -31,7 +33,7 @@ class RoomFacilityDto
             slug: $data['slug'] ?? '',
             category: $data['category'] ?? null,
             tagline: $data['tagline'] ?? null,
-            description: $data['description'] ?? null,
+            description: RichTextSanitizer::sanitizeContent($data['description'] ?? null),
             room_size: $data['room_size'] ?? null,
             bed_count: $data['bed_count'] ?? null,
             max_companion: $data['max_companion'] ?? null,

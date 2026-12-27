@@ -270,6 +270,24 @@ class CmsApiService
     }
 
     /**
+     * Ambil satu konten berdasarkan slug atau ID dari URL pengunjung.
+     *
+     * Identifier di-encode agar tetap menjadi satu segmen path. Segmen titik ditolak lebih dulu
+     * karena titik tidak ikut ter-encode dan `..` akan mengarah ke endpoint CMS lain.
+     *
+     * @return ?array<mixed>
+     */
+    protected function fetchDetail(string $module, string $cacheKey, string $path, string $identifier, string $locale): ?array
+    {
+        if (in_array($identifier, ['', '.', '..'], true)) {
+            return null;
+        }
+
+        return $this->rememberTagged($module, $cacheKey, $this->cacheTtl($module),
+            fn (): ?array => $this->fetchCmsData("{$path}/".rawurlencode($identifier), ['lang' => $locale]));
+    }
+
+    /**
      * @param  array<mixed>  $rows
      */
     protected function storeWithLastGood(string $module, string $cacheKey, array $rows): void
@@ -678,8 +696,7 @@ class CmsApiService
         $locale = $localeOverride ?? app()->getLocale();
         $cacheKey = "cms_news_slug_{$locale}_{$slug}";
 
-        return $this->rememberTagged('news', $cacheKey, $this->cacheTtl('news'),
-            fn (): ?array => $this->fetchCmsData("news/{$slug}", ['lang' => $locale]));
+        return $this->fetchDetail('news', $cacheKey, 'news', $slug, $locale);
     }
 
     /**
@@ -701,8 +718,7 @@ class CmsApiService
         $locale = app()->getLocale();
         $cacheKey = "cms_article_{$locale}_{$id}";
 
-        return $this->rememberTagged('articles', $cacheKey, $this->cacheTtl('articles'),
-            fn (): ?array => $this->fetchCmsData("articles/{$id}", ['lang' => $this->normalizedLocale($locale)]));
+        return $this->fetchDetail('articles', $cacheKey, 'articles', $id, $this->normalizedLocale($locale));
     }
 
     /**
@@ -715,8 +731,7 @@ class CmsApiService
         $locale = $localeOverride ?? app()->getLocale();
         $cacheKey = "cms_article_slug_{$locale}_{$slug}";
 
-        return $this->rememberTagged('articles', $cacheKey, $this->cacheTtl('articles'),
-            fn (): ?array => $this->fetchCmsData("articles/{$slug}", ['lang' => $locale]));
+        return $this->fetchDetail('articles', $cacheKey, 'articles', $slug, $locale);
     }
 
     /**
@@ -738,8 +753,7 @@ class CmsApiService
         $locale = app()->getLocale();
         $cacheKey = "cms_promotion_{$locale}_{$id}";
 
-        return $this->rememberTagged('promotions', $cacheKey, $this->cacheTtl('promotions'),
-            fn (): ?array => $this->fetchCmsData("promotions/{$id}", ['lang' => $this->normalizedLocale($locale)]));
+        return $this->fetchDetail('promotions', $cacheKey, 'promotions', $id, $this->normalizedLocale($locale));
     }
 
     /**
@@ -761,8 +775,7 @@ class CmsApiService
         $locale = app()->getLocale();
         $cacheKey = "cms_facility_{$locale}_{$slug}";
 
-        return $this->rememberTagged('facilities', $cacheKey, $this->cacheTtl('facilities'),
-            fn (): ?array => $this->fetchCmsData("facilities/{$slug}", ['lang' => $this->normalizedLocale($locale)]));
+        return $this->fetchDetail('facilities', $cacheKey, 'facilities', $slug, $this->normalizedLocale($locale));
     }
 
     /**
@@ -784,8 +797,7 @@ class CmsApiService
         $locale = $localeOverride ?? app()->getLocale();
         $cacheKey = "cms_room_facility_{$locale}_{$slug}";
 
-        return $this->rememberTagged('room_facilities', $cacheKey, $this->cacheTtl('room_facilities'),
-            fn (): ?array => $this->fetchCmsData("room-facilities/{$slug}", ['lang' => $locale]));
+        return $this->fetchDetail('room_facilities', $cacheKey, 'room-facilities', $slug, $locale);
     }
 
     /**
@@ -817,8 +829,7 @@ class CmsApiService
         $locale = $localeOverride ?? app()->getLocale();
         $cacheKey = "cms_online_library_slug_{$locale}_{$slug}";
 
-        return $this->rememberTagged('online_libraries', $cacheKey, $this->cacheTtl('online_libraries'),
-            fn (): ?array => $this->fetchCmsData("online-libraries/{$slug}", ['lang' => $locale]));
+        return $this->fetchDetail('online_libraries', $cacheKey, 'online-libraries', $slug, $locale);
     }
 
     /**

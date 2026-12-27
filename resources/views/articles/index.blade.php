@@ -51,7 +51,7 @@
                                 <a href="{{{ route('articles.show', ['slug' => $item->slug]) }}}">
                                     <h3 class="news-title">{{ $item->title }}</h3>
                                 </a>
-                                <p class="news-excerpt">{{ Str::limit(strip_tags($item->excerpt ?? $item->content ?? ''), 80) }}</p>
+                                <p class="news-excerpt">{{ \App\Support\RichTextSanitizer::toPlainText($item->excerpt ?? $item->content, 80) }}</p>
                                 <a href="{{{ route('articles.show', ['slug' => $item->slug]) }}}" class="news-read-more">
                                     {{ __('Baca Selengkapnya') }} <i class="fa-solid fa-arrow-right"></i>
                                 </a>

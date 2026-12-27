@@ -21,6 +21,9 @@ use App\Support\CrmLeadFeature;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 
+// Slug konten CMS harus diawali huruf/angka agar `.` dan `..` tidak pernah diteruskan ke path API CMS.
+Route::pattern('slug', '[A-Za-z0-9][A-Za-z0-9._-]*');
+
 // Route::get('/', function () {
 //     return view('welcome');
 // });

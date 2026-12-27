@@ -119,7 +119,7 @@
                                     $targetKey = 'facility-' . ($facility->slug ?? $facility->id);
                                     $thumbUrl = $facility->image_url ?? asset('images/placeholder.jpg');
                                     $catRaw = is_string($facility->category) ? trim($facility->category) : '';
-                                    $searchableDesc = \Illuminate\Support\Str::lower(strip_tags($facility->short_description ?? $facility->description ?? ''));
+                                    $searchableDesc = \Illuminate\Support\Str::lower(\App\Support\RichTextSanitizer::toPlainText($facility->short_description ?? $facility->description) ?? '');
                                 @endphp
                                 <button
                                     type="button"

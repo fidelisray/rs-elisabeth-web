@@ -1,10 +1,10 @@
 import {
     applySanitizedInputValue,
     containsSqlInjectionSignature,
-    isValidIndonesianPhone,
+    isValidPhone,
     isValidPersonName,
     isValidShortLabel,
-    normalizeIndonesianPhone,
+    normalizePhone,
     normalizeMessage,
     normalizePersonName,
     sanitizePhoneTyping,
@@ -38,7 +38,7 @@ function initPatientFeedbackForm() {
         patientMin: form.getAttribute('data-msg-patient-min') || 'Nama pasien minimal 2 karakter.',
         nameFormat: form.getAttribute('data-msg-name-format') || "Nama hanya boleh berisi huruf, spasi, dan tanda baca nama umum (., '-).",
         phoneRequired: form.getAttribute('data-msg-phone-required') || 'Nomor telepon / WhatsApp wajib diisi.',
-        phoneFormat: form.getAttribute('data-msg-phone-format') || 'Format nomor telepon / WhatsApp Indonesia tidak valid. Gunakan awalan 08 atau +628 (10-13 digit angka).',
+        phoneFormat: form.getAttribute('data-msg-phone-format') || 'Nomor telepon / WhatsApp tidak valid. Sertakan kode area untuk telepon rumah (contoh: 024 8310076) atau kode negara untuk nomor luar negeri (contoh: +65).',
         relationRequired: form.getAttribute('data-msg-relation-required') || 'Hubungan dengan pasien wajib dipilih.',
         relationOtherRequired: form.getAttribute('data-msg-relation-other-required') || 'Mohon sebutkan jenis hubungan lainnya dengan pasien.',
         categoriesRequired: form.getAttribute('data-msg-categories-required') || 'Mohon pilih minimal satu kategori keluhan.',
@@ -105,9 +105,9 @@ function initPatientFeedbackForm() {
         }
 
         if (field === 'phone_number' && phoneInput) {
-            const value = normalizeIndonesianPhone(phoneInput.value);
+            const value = normalizePhone(phoneInput.value);
             if (value === '') return requiredCheck ? messages.phoneRequired : '';
-            if (!isValidIndonesianPhone(value)) return messages.phoneFormat;
+            if (!isValidPhone(value)) return messages.phoneFormat;
             return '';
         }
 
@@ -225,13 +225,13 @@ function initPatientFeedbackForm() {
 
         phoneInput.addEventListener('paste', () => {
             window.setTimeout(() => {
-                phoneInput.value = normalizeIndonesianPhone(sanitizePhoneTyping(phoneInput.value));
+                phoneInput.value = normalizePhone(sanitizePhoneTyping(phoneInput.value));
                 setFieldError('phone_number', validateField('phone_number', { requiredCheck: false }));
             }, 0);
         });
 
         phoneInput.addEventListener('blur', (event) => {
-            phoneInput.value = normalizeIndonesianPhone(phoneInput.value);
+            phoneInput.value = normalizePhone(phoneInput.value);
             if (event.relatedTarget === submitBtn) return;
             const hasValue = phoneInput.value !== '';
             const wasInvalid = phoneInput.classList.contains('is-invalid');
@@ -315,7 +315,7 @@ function initPatientFeedbackForm() {
     form.addEventListener('submit', (event) => {
         if (reporterNameInput) reporterNameInput.value = normalizePersonName(reporterNameInput.value);
         if (patientNameInput) patientNameInput.value = normalizePersonName(patientNameInput.value);
-        if (phoneInput) phoneInput.value = normalizeIndonesianPhone(phoneInput.value);
+        if (phoneInput) phoneInput.value = normalizePhone(phoneInput.value);
         if (relationOtherInput) relationOtherInput.value = normalizePersonName(relationOtherInput.value);
         if (categoryOtherInput) categoryOtherInput.value = normalizePersonName(categoryOtherInput.value);
         if (complaintDetailTextarea) complaintDetailTextarea.value = normalizeMessage(complaintDetailTextarea.value);

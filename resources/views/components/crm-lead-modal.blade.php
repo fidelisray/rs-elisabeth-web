@@ -16,10 +16,11 @@
     data-msg-name-min="{{ __('Nama lengkap minimal 2 karakter.') }}"
     data-msg-name-format="{{ __("Nama lengkap hanya boleh berisi huruf, spasi, dan tanda baca nama umum (., '-).") }}"
     data-msg-phone-required="{{ __('Nomor telepon / WhatsApp wajib diisi.') }}"
-    data-msg-phone-format="{{ __('Format nomor telepon / WhatsApp Indonesia tidak valid. Gunakan awalan 08 atau +628 (10-13 digit angka).') }}"
+    data-msg-phone-format="{{ __('Nomor telepon / WhatsApp tidak valid. Sertakan kode area untuk telepon rumah (contoh: 024 8310076) atau kode negara untuk nomor luar negeri (contoh: +65).') }}"
     data-msg-email-format="{{ __('Format alamat email tidak valid. Gunakan format seperti nama@domain.com.') }}"
     data-msg-message-required="{{ __('Mohon tuliskan pertanyaan atau kebutuhan informasi Anda.') }}"
     data-msg-message-min="{{ __('Pesan minimal terdiri dari 5 karakter.') }}"
+    data-msg-consent-required="{{ __('Mohon beri persetujuan penggunaan data agar kami dapat menghubungi Anda.') }}"
     data-msg-unsafe-input="{{ __('Input mengandung pola karakter yang tidak diizinkan. Mohon periksa kembali isian Anda.') }}"
 >
     <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -124,6 +125,9 @@
                                 aria-describedby="crmLeadPhoneHint crmLeadPhoneError"
                                 placeholder="{{ __('Contoh: 081234567890') }}"
                             >
+                            <div id="crmLeadPhoneHint" class="form-text small text-muted">
+                                {{ __('Gunakan nomor aktif yang bisa dihubungi. Sertakan kode area untuk telepon rumah atau kode negara untuk nomor luar negeri.') }}
+                            </div>
                             <div id="crmLeadPhoneError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="phone_number" role="alert"></div>
                         </div>
 
@@ -163,6 +167,27 @@
                                 placeholder="{{ __('Tuliskan pertanyaan Anda (misalnya jadwal, ketersediaan, estimasi biaya, atau persyaratan)...') }}"
                             ></textarea>
                             <div id="crmLeadMessageError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="message" role="alert"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input
+                                    type="checkbox"
+                                    class="form-check-input"
+                                    id="crmLeadPrivacyConsent"
+                                    name="privacy_consent"
+                                    value="1"
+                                    required
+                                    aria-describedby="crmLeadPrivacyHint crmLeadPrivacyConsentError"
+                                >
+                                <label for="crmLeadPrivacyConsent" class="form-check-label small">
+                                    {{ __('Saya setuju RS St. Elisabeth Semarang menggunakan data pada formulir ini untuk menanggapi permintaan saya dan menghubungi saya.') }} <span class="text-danger">*</span>
+                                </label>
+                                <div id="crmLeadPrivacyConsentError" class="invalid-feedback" style="color: #b91c1c;" data-error-for="privacy_consent" role="alert"></div>
+                            </div>
+                            <p id="crmLeadPrivacyHint" class="form-text small text-muted mb-0">
+                                {{ __('Pertanyaan tentang penggunaan data Anda dapat disampaikan ke Layanan Pelanggan (024) 8310076.') }}
+                            </p>
                         </div>
                     </div>
 

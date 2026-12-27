@@ -74,12 +74,12 @@
                             @php
                                 $formattedSize = $item->formattedFileSize();
                                 $categoryLabel = $item->category ?: __('Dokumen Umum');
-                                $excerptText = Str::limit(strip_tags($item->description ?? ''), 120);
+                                $excerptText = \App\Support\RichTextSanitizer::toPlainText($item->description, 120);
                             @endphp
                             <div
                                 class="col-12 col-md-6 col-lg-4 library-item-col"
                                 data-title="{{ Str::lower($item->title) }}"
-                                data-desc="{{ Str::lower(strip_tags($item->description ?? '')) }}"
+                                data-desc="{{ Str::lower(\App\Support\RichTextSanitizer::toPlainText($item->description) ?? '') }}"
                                 data-category="{{ Str::lower($item->category ?? '') }}"
                             >
                                 <article class="library-card">
@@ -176,7 +176,7 @@
             'resources/js/navbar/navbar-dropdown.js'
         ])
         @if(count($documentsList) > 0)
-            <script>
+            <script nonce="{{ Vite::cspNonce() }}">
                 document.addEventListener('DOMContentLoaded', function () {
                     const searchInput = document.getElementById('librarySearchInput');
                     const categoryButtons = document.querySelectorAll('.library-category-btn');

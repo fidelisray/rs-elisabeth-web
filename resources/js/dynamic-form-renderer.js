@@ -974,17 +974,22 @@ class DynamicFormWizard {
     }
 
     async submitForm() {
+        // Dibaca sebelum render() menggambar ulang form, lalu dikosongkan agar pasien yang kolom ini
+        // terisi autofill browser tetap bisa mengirim ulang setelah ditolak.
+        const honeypotInput = this.root.querySelector('input[name="hp_website"]');
+        const honeypotValue = honeypotInput?.value ?? '';
+        if (honeypotInput) honeypotInput.value = '';
+
         this.isSubmitting = true;
         this.bannerError = null;
         this.bannerReload = false;
         this.render();
 
         const fullEval = this.evaluateEffectiveState();
-        const hpInput = this.root.querySelector('input[name="hp_website"]');
         const payload = {
             version_id: this.schema.version_id || null,
             answers: fullEval.sanitizedAnswers,
-            hp_website: hpInput ? hpInput.value : '',
+            hp_website: honeypotValue,
             locale: this.config.siteLocale || 'id',
             source: this.config.source || 'web_public',
         };
@@ -1622,6 +1627,7 @@ class DynamicFormWizard {
 
     render() {
         if (typeof document === 'undefined') return;
+        const honeypotValue = this.root.querySelector('input[name="hp_website"]')?.value ?? '';
         this.root.innerHTML = '';
 
         if (this.submissionResult) {
@@ -1668,6 +1674,7 @@ class DynamicFormWizard {
         hpInput.name = 'hp_website';
         hpInput.tabIndex = -1;
         hpInput.autocomplete = 'off';
+        hpInput.value = honeypotValue;
         hpWrap.append(hpLabel, hpInput);
         formEl.appendChild(hpWrap);
 

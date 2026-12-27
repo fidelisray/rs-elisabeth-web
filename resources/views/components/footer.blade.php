@@ -88,6 +88,11 @@
             </div>
         </div>
 
+        <!-- Catatan penggunaan data pribadi -->
+        <p class="mb-4 small" style="color: rgba(255,255,255,0.7);">
+            {{ __('Data yang Anda kirim melalui formulir di situs ini digunakan untuk menanggapi permintaan Anda dan meningkatkan pelayanan rumah sakit. Pertanyaan tentang data Anda dapat disampaikan ke Layanan Pelanggan (024) 8310076.') }}
+        </p>
+
         <!-- Bagian 4: Copyright & Credits -->
         <div class="row align-items-center py-4" style="border-top: 1px solid rgba(255,255,255,0.1);">
             <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">

@@ -2,6 +2,8 @@
 
 namespace App\DTOs\Cms;
 
+use App\Support\RichTextSanitizer;
+
 class FacilityServiceDto
 {
     /**
@@ -41,7 +43,7 @@ class FacilityServiceDto
             name: $data['name'] ?? '',
             slug: $data['slug'] ?? null,
             category: $data['category'] ?? null,
-            description: $data['description'] ?? null,
+            description: RichTextSanitizer::sanitizeContent($data['description'] ?? null),
             short_description: $data['short_description'] ?? null,
             image_path: $data['image_path'] ?? null,
             image_url: $data['image_url'] ?? null,

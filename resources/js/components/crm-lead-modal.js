@@ -2,10 +2,10 @@ import {
     applySanitizedInputValue,
     containsSqlInjectionSignature,
     isValidEmail,
-    isValidIndonesianPhone,
+    isValidPhone,
     isValidPersonName,
     normalizeEmail,
-    normalizeIndonesianPhone,
+    normalizePhone,
     normalizeMessage,
     normalizePersonName,
     sanitizeEmailTyping,
@@ -28,6 +28,7 @@ function initCrmLeadModal() {
     const phoneInput = document.getElementById('crmLeadPhoneNumber');
     const emailInput = document.getElementById('crmLeadEmail');
     const messageInput = document.getElementById('crmLeadMessage');
+    const consentInput = document.getElementById('crmLeadPrivacyConsent');
     const contextTitleEl = document.getElementById('crmLeadContextTitle');
     const errorAlert = document.getElementById('crmLeadAlertError');
     const submitBtn = document.getElementById('crmLeadSubmitBtn');
@@ -54,10 +55,11 @@ function initCrmLeadModal() {
         nameMin: modalEl.getAttribute('data-msg-name-min') || 'Nama lengkap minimal 2 karakter.',
         nameFormat: modalEl.getAttribute('data-msg-name-format') || "Nama lengkap hanya boleh berisi huruf, spasi, dan tanda baca nama umum (., '-).",
         phoneRequired: modalEl.getAttribute('data-msg-phone-required') || 'Nomor telepon / WhatsApp wajib diisi.',
-        phoneFormat: modalEl.getAttribute('data-msg-phone-format') || 'Format nomor telepon / WhatsApp Indonesia tidak valid. Gunakan awalan 08 atau +628 (10-13 digit angka).',
+        phoneFormat: modalEl.getAttribute('data-msg-phone-format') || 'Nomor telepon / WhatsApp tidak valid. Sertakan kode area untuk telepon rumah (contoh: 024 8310076) atau kode negara untuk nomor luar negeri (contoh: +65).',
         emailFormat: modalEl.getAttribute('data-msg-email-format') || 'Format alamat email tidak valid. Gunakan format seperti nama@domain.com.',
         messageRequired: modalEl.getAttribute('data-msg-message-required') || 'Mohon tuliskan pertanyaan atau kebutuhan informasi Anda.',
         messageMin: modalEl.getAttribute('data-msg-message-min') || 'Pesan minimal terdiri dari 5 karakter.',
+        consentRequired: modalEl.getAttribute('data-msg-consent-required') || 'Mohon beri persetujuan penggunaan data agar kami dapat menghubungi Anda.',
         unsafeInput: modalEl.getAttribute('data-msg-unsafe-input') || 'Input mengandung pola karakter yang tidak diizinkan. Mohon periksa kembali isian Anda.',
     };
 
@@ -157,11 +159,11 @@ function initCrmLeadModal() {
         }
 
         if (fieldName === 'phone_number' && phoneInput) {
-            const value = normalizeIndonesianPhone(phoneInput.value);
+            const value = normalizePhone(phoneInput.value);
             if (value === '') {
                 return requiredCheck ? messages.phoneRequired : '';
             }
-            if (!isValidIndonesianPhone(value)) {
+            if (!isValidPhone(value)) {
                 return messages.phoneFormat;
             }
             return '';
@@ -200,7 +202,7 @@ function initCrmLeadModal() {
             fullNameInput.value = normalizePersonName(fullNameInput.value);
         }
         if (phoneInput) {
-            phoneInput.value = normalizeIndonesianPhone(phoneInput.value);
+            phoneInput.value = normalizePhone(phoneInput.value);
         }
         if (emailInput) {
             emailInput.value = normalizeEmail(emailInput.value);
@@ -218,6 +220,9 @@ function initCrmLeadModal() {
                 errors[field] = [err];
             }
         });
+        if (consentInput && !consentInput.checked) {
+            errors.privacy_consent = [messages.consentRequired];
+        }
         return errors;
     }
 
@@ -337,14 +342,14 @@ function initCrmLeadModal() {
         phoneInput.addEventListener('paste', () => {
             window.setTimeout(() => {
                 const sanitized = sanitizePhoneTyping(phoneInput.value);
-                phoneInput.value = normalizeIndonesianPhone(sanitized);
+                phoneInput.value = normalizePhone(sanitized);
                 const err = validateField('phone_number', { requiredCheck: false });
                 setFieldError('phone_number', err);
             }, 0);
         });
 
         phoneInput.addEventListener('blur', (event) => {
-            phoneInput.value = normalizeIndonesianPhone(phoneInput.value);
+            phoneInput.value = normalizePhone(phoneInput.value);
             if (event.relatedTarget === submitBtn) return;
             const hasValue = phoneInput.value !== '';
             const wasInvalid = phoneInput.classList.contains('is-invalid');
@@ -479,6 +484,7 @@ function initCrmLeadModal() {
             utm_source: utmSourceInput && utmSourceInput.value !== '' ? utmSourceInput.value : null,
             utm_campaign: utmCampaignInput && utmCampaignInput.value !== '' ? utmCampaignInput.value : null,
             hp_website: form.querySelector('[name="hp_website"]')?.value || '',
+            privacy_consent: Boolean(consentInput?.checked),
         };
 
         submitBtn.disabled = true;

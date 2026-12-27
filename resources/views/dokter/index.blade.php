@@ -42,6 +42,18 @@
     <script id="regonline-poli-list-json" type="application/json">@json($poliReferences ?? null)</script>
 
     <div class="doctor-layout main-content py-4">
+        {{-- Form booking dikirim ke tab baru; tanpa pesan ini pasien hanya melihat daftar dokter lagi --}}
+        @if ($errors->any())
+            <div class="alert alert-danger rounded-3 mb-4" role="alert" id="bookingErrorAlert">
+                <p class="fw-bold mb-1">
+                    <i class="fa-solid fa-circle-exclamation me-2" aria-hidden="true"></i>{{ __('Pendaftaran belum dapat dilanjutkan') }}
+                </p>
+                @foreach (array_unique($errors->all()) as $bookingError)
+                    <p class="mb-0">{{ $bookingError }}</p>
+                @endforeach
+            </div>
+        @endif
+
         <section id="dokter-container" aria-label="{{ __('Daftar dokter') }}">
             <div class="doctor-grid">
 

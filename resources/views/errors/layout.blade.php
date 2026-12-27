@@ -257,5 +257,8 @@
             </div>
         </section>
     </main>
+    <script nonce="{{ Vite::cspNonce() }}">
+        document.querySelector('[data-reload-page]')?.addEventListener('click', () => window.location.reload());
+    </script>
 </body>
 </html>

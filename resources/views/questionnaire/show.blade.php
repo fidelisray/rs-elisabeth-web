@@ -405,7 +405,7 @@
         'resources/js/navbar/navbar-dropdown.js',
     ])
 
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         document.addEventListener('DOMContentLoaded', function () {
             const form = document.getElementById('patientQuestionnaireForm');
             if (!form) return;

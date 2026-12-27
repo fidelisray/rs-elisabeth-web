@@ -5,7 +5,7 @@
 @section('description', __('Demi keamanan data Anda, sesi formulir telah kedaluwarsa karena terlalu lama tidak aktif. Silakan muat ulang halaman lalu kirim kembali.'))
 
 @section('primary_action')
-    <button type="button" class="error-btn error-btn-primary" onclick="window.location.reload()">
+    <button type="button" class="error-btn error-btn-primary" data-reload-page>
         {{ __('Muat Ulang Halaman') }}
     </button>
 @endsection

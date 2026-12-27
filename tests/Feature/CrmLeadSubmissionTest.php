@@ -49,6 +49,7 @@ class CrmLeadSubmissionTest extends TestCase
             'email' => 'budi@example.test',
             'message' => 'Mohon informasi rincian paket MCU jantung dan jadwal tersedia.',
             'source_type' => 'promotion',
+            'privacy_consent' => true,
             'source_id' => 42,
             'utm_source' => 'instagram',
             'utm_campaign' => 'mcu_desember',
@@ -84,6 +85,7 @@ class CrmLeadSubmissionTest extends TestCase
             'phone_number' => '081234567890',
             'message' => 'Spam message',
             'source_type' => 'general',
+            'privacy_consent' => true,
             'hp_website' => 'https://spam.example',
         ])->assertStatus(422)
             ->assertJsonValidationErrors(['hp_website']);
@@ -98,6 +100,31 @@ class CrmLeadSubmissionTest extends TestCase
             ->assertJsonValidationErrors(['full_name', 'phone_number', 'email', 'message', 'source_type']);
 
         Http::assertNothingSent();
+    }
+
+    public function test_personal_data_is_only_forwarded_after_the_visitor_consents(): void
+    {
+        Http::fake(['http://cms.local.test/api/v1/cms/leads' => Http::response([
+            'success' => true,
+            'data' => ['lead_code' => 'LD-20261227-CONS01', 'status' => 'new', 'submitted_at' => '2026-12-27T10:00:00+07:00'],
+        ], 201)]);
+        $lead = [
+            'full_name' => 'Budi Santoso',
+            'phone_number' => '(024) 8310076',
+            'message' => 'Kamar "Lukas" #12 apakah masih tersedia?',
+            'source_type' => 'general',
+        ];
+
+        foreach ([$lead, [...$lead, 'privacy_consent' => false]] as $withoutConsent) {
+            $this->postJson('/permintaan-informasi', $withoutConsent)
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors(['privacy_consent']);
+        }
+        Http::assertNothingSent();
+
+        $this->postJson('/permintaan-informasi', [...$lead, 'privacy_consent' => true])->assertCreated();
+        Http::assertSent(fn (Request $request): bool => $request['phone_number'] === '0248310076'
+            && ! array_key_exists('privacy_consent', $request->data()));
     }
 
     public function test_crm_lead_submission_normalizes_indonesian_phone_and_email_and_blocks_sqli_payloads(): void
@@ -122,6 +149,7 @@ class CrmLeadSubmissionTest extends TestCase
             'email' => '  Siti.NurAini@RS-ELISABETH.CO.ID  ',
             'message' => "Saya ingin update jadwal kontrol dr. Syafi'i atau select paket rawat inap VIP.",
             'source_type' => 'general',
+            'privacy_consent' => true,
             'utm_source' => 'instagram',
             'utm_campaign' => 'promo-desember',
         ])->assertCreated();
@@ -143,6 +171,7 @@ class CrmLeadSubmissionTest extends TestCase
             'email' => 'budi@localhost',
             'message' => "Mohon info'; DROP TABLE crm_leads; --",
             'source_type' => 'general',
+            'privacy_consent' => true,
             'utm_source' => "' UNION SELECT * FROM users --",
             'utm_campaign' => 'promo -- drop',
         ])->assertStatus(422)
@@ -162,6 +191,7 @@ class CrmLeadSubmissionTest extends TestCase
             'email' => ['budi@example.com'],
             'message' => ['Mohon informasi paket MCU'],
             'source_type' => 'general',
+            'privacy_consent' => true,
         ])->assertStatus(422)
             ->assertJsonValidationErrors(['full_name', 'phone_number', 'email', 'message']);
 
@@ -184,6 +214,7 @@ class CrmLeadSubmissionTest extends TestCase
             'email' => 'pii.patient@example.test',
             'message' => 'PII_SECRET_COMPLAINT_TEXT mohon info layanan.',
             'source_type' => 'general',
+            'privacy_consent' => true,
         ];
 
         $this->postJson('/permintaan-informasi', $payload)
@@ -342,6 +373,7 @@ class CrmLeadSubmissionTest extends TestCase
             'phone_number' => '081234567890',
             'message' => 'Mohon info paket MCU.',
             'source_type' => 'promotion',
+            'privacy_consent' => true,
             'source_id' => 11,
         ])->assertStatus(503)
             ->assertJsonPath('success', false);
@@ -413,6 +445,7 @@ class CrmLeadSubmissionTest extends TestCase
             'phone_number' => '081234567890',
             'message' => 'Mohon info fasilitas IGD.',
             'source_type' => 'facility_service',
+            'privacy_consent' => true,
             'source_id' => 22,
         ])->assertStatus(503)
             ->assertJsonPath('success', false);
@@ -422,6 +455,7 @@ class CrmLeadSubmissionTest extends TestCase
             'phone_number' => '081234567890',
             'message' => 'Mohon info umum jam besuk.',
             'source_type' => 'general',
+            'privacy_consent' => true,
         ])->assertStatus(503)
             ->assertJsonPath('success', false);
 
@@ -432,6 +466,7 @@ class CrmLeadSubmissionTest extends TestCase
             'phone_number' => '081234567890',
             'message' => 'Mohon info promo MCU jantung.',
             'source_type' => 'promotion',
+            'privacy_consent' => true,
             'source_id' => 11,
         ])->assertCreated()
             ->assertJsonPath('data.lead_code', 'LD-20261205-PILOT1');
@@ -468,6 +503,7 @@ class CrmLeadSubmissionTest extends TestCase
             'phone_number' => '081234567890',
             'message' => 'Mohon info jadwal dokter jantung besok.',
             'source_type' => 'general',
+            'privacy_consent' => true,
             'lead_topic_id' => 5,
         ])->assertCreated()
             ->assertJsonPath('data.lead_code', 'LD-20261205-TOP001');

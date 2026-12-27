@@ -5,7 +5,7 @@
 @section('description', __('Website RS St. Elisabeth Semarang sedang menjalani pemeliharaan singkat untuk peningkatan layanan. Mohon muat ulang halaman dalam beberapa menit.'))
 
 @section('primary_action')
-    <button type="button" class="error-btn error-btn-primary" onclick="window.location.reload()">
+    <button type="button" class="error-btn error-btn-primary" data-reload-page>
         {{ __('Muat Ulang Halaman') }}
     </button>
 @endsection

@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
     containsSqlInjectionSignature,
     isValidEmail,
-    isValidIndonesianPhone,
+    isValidPhone,
     isValidPersonName,
     isValidShortLabel,
     normalizeEmail,
-    normalizeIndonesianPhone,
+    normalizePhone,
     normalizeMessage,
     normalizePersonName,
     sanitizeEmailTyping,
@@ -15,26 +16,33 @@ import {
     sanitizeUtmParam,
 } from '../../resources/js/utils/public-form-guard.js';
 
-test('sanitizes phone typing in real time and normalizes Indonesian numbers to 08xxxxxxxxxx', () => {
+// Shared with tests/Unit/PublicFormInputGuardTest.php so browser and server rules cannot drift apart.
+const cases = JSON.parse(readFileSync(new URL('../Fixtures/public-form-guard.json', import.meta.url), 'utf8'));
+
+test('strips letters and quotes from phone numbers while typing', () => {
     assert.equal(sanitizePhoneTyping("abc+62 812-3456' OR 1=1--7890"), '+62 812-3456 11-7890');
     assert.equal(sanitizePhoneTyping('++62+81234567890'), '+6281234567890');
+    assert.equal(sanitizePhoneTyping('(024) 8310076'), '(024) 8310076');
+});
 
-    assert.equal(normalizeIndonesianPhone('+62 812-3456-7890'), '081234567890');
-    assert.equal(normalizeIndonesianPhone('62857.1234.567'), '08571234567');
-    assert.equal(normalizeIndonesianPhone('0812-3456-7890'), '081234567890');
-    assert.equal(isValidIndonesianPhone(normalizeIndonesianPhone('+62 812-3456-7890')), true);
-    assert.equal(isValidIndonesianPhone(normalizeIndonesianPhone('6281234567890')), true);
-    assert.equal(isValidIndonesianPhone(normalizeIndonesianPhone('0812345678')), true);
-    assert.equal(isValidIndonesianPhone(normalizeIndonesianPhone('0812345678901')), true);
+test('accepts mobile, landline, and foreign phone numbers and rejects unusable ones', () => {
+    for (const [raw, expected] of Object.entries(cases.phones.valid)) {
+        assert.equal(normalizePhone(raw), expected, `Normalized: ${raw}`);
+        assert.equal(isValidPhone(expected), true, `Expected valid phone: ${raw}`);
+        assert.equal(normalizePhone(expected), expected, `Normalized twice: ${raw}`);
+    }
+    for (const raw of cases.phones.invalid) {
+        assert.equal(isValidPhone(normalizePhone(raw)), false, `Expected invalid phone: ${raw}`);
+    }
+});
 
-    // Polluted raw input with letters or SQL quotes must not be silently stripped into a valid number.
-    const polluted = normalizeIndonesianPhone("081234567890' OR '1'='1");
-    assert.equal(isValidIndonesianPhone(polluted), false);
-    assert.equal(isValidIndonesianPhone(normalizeIndonesianPhone('0812--34567890')), false);
-    assert.equal(isValidIndonesianPhone(normalizeIndonesianPhone('0000000000')), false);
-    assert.equal(isValidIndonesianPhone(normalizeIndonesianPhone('0801234567')), false);
-    assert.equal(isValidIndonesianPhone(normalizeIndonesianPhone('081234567')), false);
-    assert.equal(isValidIndonesianPhone(normalizeIndonesianPhone('08123456789012')), false);
+test('flags the same messages as the server-side guard', () => {
+    for (const message of cases.messages.safe) {
+        assert.equal(containsSqlInjectionSignature(message), false, `Unexpected false positive for: ${message}`);
+    }
+    for (const payload of cases.messages.attacks) {
+        assert.equal(containsSqlInjectionSignature(payload), true, `Expected SQLi signature match for: ${payload}`);
+    }
 });
 
 test('sanitizes email typing, lowercases, and requires valid TLD domain', () => {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\DTOs\Cms;
 
+use App\Support\RichTextSanitizer;
 use Illuminate\Support\Carbon;
 
 class PromotionDto
@@ -78,7 +79,7 @@ class PromotionDto
             title: (string) ($data['title'] ?? ''),
             slug: isset($data['slug']) && trim((string) $data['slug']) !== '' ? trim((string) $data['slug']) : null,
             excerpt: $data['excerpt'] ?? null,
-            description: $data['description'] ?? null,
+            description: RichTextSanitizer::sanitizeContent($data['description'] ?? null),
             image_path: $data['image_path'] ?? null,
             image_url: $data['image_url'] ?? null,
             start_date: $data['start_date'] ?? null,
@@ -160,14 +161,9 @@ class PromotionDto
 
     public function shortSummary(): string
     {
-        $excerpt = trim(strip_tags((string) ($this->excerpt ?? '')));
-        if ($excerpt !== '') {
-            return $excerpt;
-        }
-
-        $plainDesc = trim(preg_replace('/\s+/', ' ', strip_tags((string) ($this->description ?? ''))) ?? '');
-
-        return $plainDesc !== '' ? $plainDesc : __('Info spesial dari RS St. Elisabeth Semarang.');
+        return RichTextSanitizer::toPlainText($this->excerpt)
+            ?? RichTextSanitizer::toPlainText($this->description)
+            ?? __('Info spesial dari RS St. Elisabeth Semarang.');
     }
 
     public function detailUrl(): string

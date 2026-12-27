@@ -58,7 +58,7 @@ class StoreFeedbackRequest extends FormRequest
                 ? PublicFormInputGuard::normalizePersonName((string) $rawPatient)
                 : $rawPatient,
             'phone_number' => $this->isScalarText($rawPhone)
-                ? PublicFormInputGuard::normalizeIndonesianPhone((string) $rawPhone)
+                ? PublicFormInputGuard::normalizePhone((string) $rawPhone)
                 : $rawPhone,
             'relation_other' => $rawRelationOther === null
                 ? null
@@ -108,8 +108,8 @@ class StoreFeedbackRequest extends FormRequest
                 'required',
                 'string',
                 static function (string $attribute, mixed $value, Closure $fail): void {
-                    if (! is_string($value) || ! PublicFormInputGuard::isValidIndonesianPhone($value)) {
-                        $fail(__('Format nomor telepon / WhatsApp Indonesia tidak valid. Gunakan awalan 08 atau +628 (10-13 digit angka).'));
+                    if (! is_string($value) || ! PublicFormInputGuard::isValidPhone($value)) {
+                        $fail(__('Nomor telepon / WhatsApp tidak valid. Sertakan kode area untuk telepon rumah (contoh: 024 8310076) atau kode negara untuk nomor luar negeri (contoh: +65).'));
                     }
                 },
             ],

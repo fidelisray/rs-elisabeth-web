@@ -555,6 +555,53 @@ class DoctorApiService
         }
     }
 
+    /**
+     * Cocokkan pilihan pasien dengan daftar jadwal rutin di cache, tanpa memanggil SIMRS.
+     *
+     * Nomor sesi dihitung dengan cara yang sama seperti preprocessingApiData() di dokterService.js.
+     *
+     * @param  int  $dayNumber  1 = Senin sampai 7 = Minggu
+     * @return ?bool null bila daftar jadwal belum tersedia sehingga tidak bisa dipastikan
+     */
+    public function hasRoutineSchedule(string $paramedicCode, string $serviceUnitCode, int $dayNumber, int $session): ?bool
+    {
+        $schedules = $this->cachedDoctorsList();
+        if ($schedules === []) {
+            return null;
+        }
+
+        foreach ($schedules as $schedule) {
+            if (trim((string) ($schedule['ParamedicCode'] ?? '')) === $paramedicCode
+                && trim((string) ($schedule['ServiceUnitCode'] ?? '')) === $serviceUnitCode
+                && (int) ($schedule['DayNumber'] ?? 0) === $dayNumber
+                && in_array($session, $this->sessionNumbers($schedule), true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  array<string, mixed>  $schedule
+     * @return list<int>
+     */
+    protected function sessionNumbers(array $schedule): array
+    {
+        $timeSlots = $schedule['ListTimeSchedule'] ?? null;
+        if (is_array($timeSlots) && $timeSlots !== []) {
+            return array_map(
+                static fn (mixed $slot, int $index): int => (int) (((array) $slot)['Session'] ?? $index + 1),
+                array_values($timeSlots),
+                range(0, count($timeSlots) - 1)
+            );
+        }
+
+        $operationalTime = trim((string) ($schedule['OperationalTimeName'] ?? ''));
+
+        return $operationalTime === '' ? [] : range(1, count(explode('|', $operationalTime)));
+    }
+
     protected function refreshStaleDoctorsList(): void
     {
         Cache::lock(self::DOCTORS_REFRESH_LOCK_KEY, 120)->get(function (): void {

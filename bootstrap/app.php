@@ -1,6 +1,7 @@
 <?php
 
 use App\Console\Commands\RefreshGlossaryCache;
+use App\Http\Middleware\ApplySecurityHeaders;
 use App\Http\Middleware\ApplyStagingNoindexHeaders;
 use App\Http\Middleware\Localization;
 use App\Http\Middleware\ResolveSiteTheme;
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append([
             SynchronizeForwardedHttps::class,
             ApplyStagingNoindexHeaders::class,
+            ApplySecurityHeaders::class,
         ]);
 
         $middleware->web(append: [

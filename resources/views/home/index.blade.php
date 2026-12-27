@@ -259,7 +259,7 @@
                                 <div class="col-md-6 p-4 p-md-5">
                                     <span class="badge bg-warning text-dark mb-3 px-3 py-2 rounded-pill fw-bold">{{ $facility->category ?? 'Featured' }}</span>
                                     <h3 class="fw-bold" style="color: var(--secondary-color);">{{ $facility->name }}</h3>
-                                    <p class="text-muted fs-5 mt-3">{{ $facility->short_description ?? \Illuminate\Support\Str::limit(strip_tags($facility->description ?? ''), 150) }}</p>
+                                    <p class="text-muted fs-5 mt-3">{{ $facility->short_description ?? \App\Support\RichTextSanitizer::toPlainText($facility->description, 150) }}</p>
                                     <div class="mt-4">
                                         <a href="{{ route('facilities.index') }}#facility-{{ $facility->slug ?? $facility->id }}" class="btn btn-outline-primary rounded-pill px-4 fw-bold">{{ __('Selengkapnya') }} <i class="fas fa-arrow-right ms-2"></i></a>
                                     </div>
@@ -469,7 +469,7 @@
                                 <a href="{{ $articleUrl }}">
                                     <h3 class="news-title">{{ $item->title }}</h3>
                                 </a>
-                                <p class="news-excerpt">{{ Str::limit(strip_tags($item->excerpt ?? $item->content ?? ''), 95) }}</p>
+                                <p class="news-excerpt">{{ \App\Support\RichTextSanitizer::toPlainText($item->excerpt ?? $item->content, 95) }}</p>
                                 <a href="{{ $articleUrl }}" class="news-read-more">
                                     {{ __('Baca Selengkapnya') }} <i class="fa-solid fa-arrow-right"></i>
                                 </a>
@@ -525,7 +525,7 @@
                                 <a href="{{ $newsUrl }}">
                                     <h3 class="news-title">{{ $item->title }}</h3>
                                 </a>
-                                <p class="news-excerpt">{{ Str::limit(strip_tags($item->excerpt ?? $item->content ?? ''), 95) }}</p>
+                                <p class="news-excerpt">{{ \App\Support\RichTextSanitizer::toPlainText($item->excerpt ?? $item->content, 95) }}</p>
                                 <a href="{{ $newsUrl }}" class="news-read-more">
                                     {{ __('Baca Selengkapnya') }} <i class="fa-solid fa-arrow-right"></i>
                                 </a>

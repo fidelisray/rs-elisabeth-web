@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\DTOs\Cms\DoctorDto;
 use App\Exceptions\CmsApiException;
+use App\Http\Requests\StoreDoctorBookingRequest;
 use App\Services\CmsApiService;
 use App\Services\DoctorApiService;
 use App\Services\RegOnlinePoliReferenceService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -219,54 +221,8 @@ class DokterController extends Controller
         return rtrim($baseUrl, '/').'/?d='.$token;
     }
 
-    public function dispatchBooking(Request $request)
+    public function dispatchBooking(StoreDoctorBookingRequest $request): RedirectResponse
     {
-        $usePrefill = $request->boolean('use_prefill')
-            || $request->filled('rm')
-            || $request->filled('dob')
-            || $request->filled('wa');
-
-        $rules = [
-            'tgl' => ['required', 'string', 'regex:/^\d{4}-\d{2}-\d{2}$/'],
-            'kodepoli' => ['required', 'string', 'max:50'],
-            'kodedokter' => ['required', 'string', 'max:50'],
-            'sesi' => ['required', 'integer', 'min:1'],
-        ];
-
-        if ($usePrefill) {
-            $rules['rm'] = ['required', 'string', 'max:30', 'regex:/^[0-9\-]+$/'];
-            $rules['dob'] = ['required', 'string', 'max:20'];
-            $rules['wa'] = ['required', 'string', 'max:25', 'regex:/^[0-9+\-\s]+$/'];
-            $rules['cb'] = ['nullable', 'string', 'in:PERSONAL,ASURANSI'];
-        }
-
-        $validated = $request->validate($rules);
-
-        if ($usePrefill) {
-            // Struktur Payload 1: Lengkap dengan pre-fill data pasien
-            $payload = [
-                'tgl' => $validated['tgl'],
-                'kodepoli' => $validated['kodepoli'],
-                'kodedokter' => $validated['kodedokter'],
-                'sesi' => (int) $validated['sesi'],
-                'rm' => trim($validated['rm']),
-                'dob' => trim($validated['dob']),
-                'wa' => trim($validated['wa']),
-            ];
-
-            if (! empty($validated['cb'])) {
-                $payload['cb'] = $validated['cb'];
-            }
-        } else {
-            // Struktur Payload 2: Default hanya jadwal poli & dokter
-            $payload = [
-                'tgl' => $validated['tgl'],
-                'kodepoli' => $validated['kodepoli'],
-                'kodedokter' => $validated['kodedokter'],
-                'sesi' => (int) $validated['sesi'],
-            ];
-        }
-
         $baseUrl = (string) config('services.regonline.base_url', 'https://regonline.rs-elisabeth.com');
         $secretKey = trim((string) config('services.regonline.encryption_key', ''));
         if ($secretKey === '') {
@@ -277,7 +233,7 @@ class DokterController extends Controller
         $ttl = ($rawTtl !== null && $rawTtl !== '' && (int) $rawTtl > 0) ? (int) $rawTtl : null;
 
         $targetUrl = self::buatLinkRegonline(
-            data: $payload,
+            data: $request->regOnlinePayload(),
             secretKey: $secretKey,
             baseUrl: $baseUrl,
             expiresInSeconds: $ttl

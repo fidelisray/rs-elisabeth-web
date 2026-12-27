@@ -702,7 +702,7 @@ export function createDoctorCard(dokter) {
                                 class="img-fluid mb-3 rounded-3"
                                 style="width:165px;height:200px;object-fit:cover;object-position:top center;"
                                 alt="${t("doctorPhoto")}"
-                                onerror="this.onerror=null; this.src='${DEFAULT_DOCTOR_PHOTO}';">
+                                data-doctor-photo>
                             <span class="badge bg-primary mb-3 d-none fw-bold">
                                     ${escapeHtml(getSpecialtyName(dokter.specialtyCode))}
                             </span>
@@ -962,6 +962,24 @@ export function showError() {
     if (pagination) pagination.innerHTML = "";
 }
 
+/**
+ * Ganti foto dokter yang gagal dimuat dengan foto bawaan. Event error tidak bubble, jadi ditangkap pada
+ * fase capture; atribut onerror di HTML tidak dipakai karena diblokir Content-Security-Policy.
+ */
+export function bindDoctorPhotoFallback() {
+    document.addEventListener(
+        "error",
+        (event) => {
+            const photo = event.target;
+            if (photo instanceof HTMLImageElement && photo.hasAttribute("data-doctor-photo")) {
+                photo.removeAttribute("data-doctor-photo");
+                photo.src = DEFAULT_DOCTOR_PHOTO;
+            }
+        },
+        true,
+    );
+}
+
 export function renderModal(doctorData) {
     const fotoDokter = document.getElementById("foto-dokter");
 
@@ -969,7 +987,7 @@ export function renderModal(doctorData) {
         fotoDokter.innerHTML = `
             <img src="https://mobile.rs-elisabeth.com/paramedic/webp/${encodeURIComponent(doctorData.paramedicCode)}.webp"
             alt="${t("doctorPhoto")}"
-            onerror="this.onerror=null; this.src='${DEFAULT_DOCTOR_PHOTO}';">
+            data-doctor-photo>
         `;
     }
 

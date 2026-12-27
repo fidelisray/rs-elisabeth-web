@@ -106,7 +106,7 @@
                                 }
                             }
                             $tagsSearch = \Illuminate\Support\Str::lower(implode(' ', array_filter($tagsCollector)));
-                            $descSearch = \Illuminate\Support\Str::lower(strip_tags(($room->tagline ?? '') . ' ' . ($room->description ?? '')));
+                            $descSearch = \Illuminate\Support\Str::lower(\App\Support\RichTextSanitizer::toPlainText(($room->tagline ?? '') . ' ' . ($room->description ?? '')) ?? '');
                         @endphp
                         <div
                             class="col-12 col-md-6 col-lg-4 room-card-col"
@@ -163,7 +163,7 @@
 
                                     @if($room->tagline || $room->description)
                                     <p class="room-description">
-                                        {{ $room->tagline ?? \Illuminate\Support\Str::limit(strip_tags($room->description), 145) }}
+                                        {{ $room->tagline ?? \App\Support\RichTextSanitizer::toPlainText($room->description, 145) }}
                                     </p>
                                     @endif
 
