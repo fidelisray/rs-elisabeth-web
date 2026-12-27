@@ -407,11 +407,11 @@
 /* Smartphone Breakpoint (< 767.98px) */
 @media (max-width: 767.98px) {
     .library-section {
-        padding: 32px 0 52px;
+        padding: var(--m-section-padding) 0;
     }
 
     .library-toolbar {
-        padding: 1rem;
+        padding: var(--m-card-padding);
         margin-bottom: 1.5rem;
     }
 
@@ -429,11 +429,11 @@
 
     .library-category-btn {
         flex-shrink: 0;
-        min-height: 42px;
+        min-height: var(--m-tap-min);
     }
 
     .library-card-visual {
-        padding: 1rem 1.15rem 0.9rem;
+        padding: var(--m-card-padding);
     }
 
     .library-pdf-emblem {
@@ -444,16 +444,17 @@
     }
 
     .library-card-body {
-        padding: 1.15rem;
+        padding: var(--m-card-padding);
     }
 
     .library-title {
-        font-size: 1.02rem;
+        font-size: var(--m-text-card-title);
         margin-bottom: 0.5rem;
+        line-height: 1.35;
     }
 
     .library-excerpt {
-        font-size: 0.86rem;
+        font-size: var(--m-text-compact);
         line-height: 1.55;
         margin-bottom: 1rem;
     }
@@ -465,24 +466,19 @@
     .btn-library-read,
     .btn-library-download {
         min-height: 44px;
-        font-size: 0.84rem;
+        font-size: var(--m-text-compact);
     }
 
     .library-detail-card {
-        padding: 1.2rem;
+        padding: var(--m-card-padding);
         border-radius: 14px;
     }
 
     .library-meta-bar {
-        font-size: 0.82rem;
+        font-size: var(--m-text-support);
         gap: 0.65rem;
         padding-bottom: 0.9rem;
         margin-bottom: 1.1rem;
-    }
-
-    .library-description-content {
-        font-size: 0.92rem;
-        line-height: 1.65;
     }
 
     .library-file-banner {
@@ -493,11 +489,11 @@
     }
 
     .library-file-name {
-        font-size: 0.92rem;
+        font-size: var(--m-text-body);
     }
 
     .library-file-sub {
-        font-size: 0.78rem;
+        font-size: var(--m-text-support);
     }
 
     .library-file-actions {
@@ -507,10 +503,16 @@
 
     .library-file-actions .btn {
         width: 100%;
-        font-size: 0.86rem;
+        font-size: var(--m-text-compact);
+        min-height: var(--m-tap-min);
     }
 
     .library-pdf-frame {
         height: 380px;
+    }
+
+    .library-search-input {
+        font-size: var(--m-text-body);
+        min-height: var(--m-control-height);
     }
 }

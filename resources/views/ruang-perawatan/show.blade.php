@@ -80,7 +80,7 @@
 
                                 <hr class="mb-4">
 
-                                <div class="room-description cms-content fs-5" style="line-height: 1.8; color: #4b5563;">
+                                <div class="room-description cms-content" style="color: #4b5563;">
                                     {!! $room->description !!}
                                 </div>
                             </div>

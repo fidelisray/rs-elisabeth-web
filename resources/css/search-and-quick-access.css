@@ -224,7 +224,7 @@
     }
 
     .search-widget {
-        padding: 1.15rem 1rem;
+        padding: var(--m-card-padding);
         border-radius: 14px;
         margin-top: 0.5rem;
         margin-bottom: 0.75rem;
@@ -236,24 +236,25 @@
 
     .search-widget .nav-link {
         padding: 0.5rem 0.85rem;
-        font-size: 0.88rem;
+        font-size: var(--m-text-compact);
+        min-height: var(--m-tap-min);
     }
 
     .search-widget .form-label {
-        font-size: 0.82rem;
+        font-size: var(--m-text-support);
         margin-bottom: 0.3rem;
     }
 
     .search-widget .form-control,
     .search-widget .form-select {
         padding: 0.6rem 0.85rem;
-        font-size: 0.88rem;
-        min-height: 44px;
+        font-size: var(--m-text-body);
+        min-height: var(--m-control-height);
     }
 
     .search-widget .btn-primary-custom {
-        min-height: 44px;
-        font-size: 0.9rem;
+        min-height: var(--m-control-height);
+        font-size: var(--m-text-body);
         padding: 0.6rem 1rem;
         margin-top: 0.25rem;
     }

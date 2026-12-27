@@ -181,7 +181,7 @@
                                     >
                                         <div class="question-text" id="question_age_group">
                                             <span class="question-number-badge">A</span>
-                                            {{ __('Berapakah usia anda?') }} <span class="text-danger">*</span>
+                                            {{ __('Berapakah usia anda?') }}&nbsp;<span class="text-danger">*</span>
                                         </div>
                                         <div class="demography-pill-group" role="radiogroup" aria-labelledby="question_age_group" aria-describedby="error_age_group" aria-required="true">
                                             @foreach($demographics['age_groups'] as $age)
@@ -216,7 +216,7 @@
                                     >
                                         <div class="question-text" id="question_gender">
                                             <span class="question-number-badge">B</span>
-                                            {{ __('Apakah jenis kelamin anda?') }} <span class="text-danger">*</span>
+                                            {{ __('Apakah jenis kelamin anda?') }}&nbsp;<span class="text-danger">*</span>
                                         </div>
                                         <div class="demography-pill-group" role="radiogroup" aria-labelledby="question_gender" aria-describedby="error_gender" aria-required="true">
                                             @foreach($demographics['genders'] as $gen)
@@ -251,7 +251,7 @@
                                     >
                                         <div class="question-text" id="question_payment_method">
                                             <span class="question-number-badge">C</span>
-                                            {{ __('Apakah cara bayar yang anda gunakan untuk melakukan pemeriksaan di Rumah Sakit ST. Elisabeth Semarang saat ini?') }} <span class="text-danger">*</span>
+                                            {{ __('Apakah cara bayar yang anda gunakan untuk melakukan pemeriksaan di Rumah Sakit ST. Elisabeth Semarang saat ini?') }}&nbsp;<span class="text-danger">*</span>
                                         </div>
                                         <div class="demography-pill-group" role="radiogroup" aria-labelledby="question_payment_method" aria-describedby="error_payment_method" aria-required="true">
                                             @foreach($demographics['payments'] as $pay)
@@ -299,7 +299,7 @@
                                     >
                                         <div class="question-text" id="question_{{ $qName }}">
                                             <span class="question-number-badge">{{ $qNumber }}</span>
-                                            {{ $qTranslated }} <span class="text-danger">*</span>
+                                            {{ $qTranslated }}&nbsp;<span class="text-danger">*</span>
                                         </div>
                                         <div class="rating-pill-group" role="radiogroup" aria-labelledby="question_{{ $qName }}" aria-describedby="error_{{ $qName }}" aria-required="true">
                                             @foreach($scales[$q['scale']] as $scaleOpt)

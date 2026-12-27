@@ -38,6 +38,15 @@ import { gsap } from "gsap";
             );
         }
 
+        // Tombol WhatsApp dan IGD yang mengambang disembunyikan selama kolom formulir aktif di ponsel (style.css),
+        // jadi navbar yang memuat telepon IGD harus tetap tampil selama itu
+        function isFillingMobileForm() {
+            return (
+                window.matchMedia("(max-width: 767.98px)").matches &&
+                Boolean(document.activeElement?.matches("form :is(input, select, textarea)"))
+            );
+        }
+
         function isNearBottom(currentScrollY) {
             const scrollHeight = document.documentElement.scrollHeight;
             const clientHeight = window.innerHeight || document.documentElement.clientHeight;
@@ -51,8 +60,8 @@ import { gsap } from "gsap";
             // Efek elevasi / shadow saat discroll
             navbar.classList.toggle("navbar-scrolled", currentScrollY > 15);
 
-            // Jika menu offcanvas atau modal sedang terbuka, navbar tetap terlihat
-            if (isOverlayOpen()) {
+            // Jika menu offcanvas atau modal sedang terbuka, atau formulir sedang diisi, navbar tetap terlihat
+            if (isOverlayOpen() || isFillingMobileForm()) {
                 navbar.classList.remove("navbar-hidden");
                 navbar.classList.add("navbar-visible");
                 lastScrollY = currentScrollY;
@@ -85,6 +94,19 @@ import { gsap } from "gsap";
         navbar.addEventListener("focusin", () => {
             navbar.classList.remove("navbar-hidden");
             navbar.classList.add("navbar-visible");
+        });
+
+        document.addEventListener("focusin", (event) => {
+            if (isOverlayOpen() || !isFillingMobileForm() || !navbar.classList.contains("navbar-hidden")) return;
+
+            navbar.classList.remove("navbar-hidden");
+            navbar.classList.add("navbar-visible");
+
+            // Navbar yang baru muncul tidak boleh menutupi kolom yang disentuh
+            const overlap = navbar.offsetHeight + 40 - event.target.getBoundingClientRect().top;
+            if (overlap > 0) {
+                window.scrollBy(0, -overlap);
+            }
         });
 
         window.addEventListener("scroll", () => {

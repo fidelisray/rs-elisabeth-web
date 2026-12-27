@@ -516,7 +516,7 @@
                             </div>
                             <div class="modal-footer border-0 pt-0">
                                 <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">{{ __('Batal') }}</button>
-                                <button type="submit" id="bookingModalConfirmBtn" class="btn btn-primary rounded-pill px-4 fw-bold">
+                                <button type="submit" id="bookingModalConfirmBtn" class="btn btn-primary rounded-pill px-3 px-md-4 fw-bold">
                                     <i class="fa-solid fa-arrow-up-right-from-square me-2"></i>{{ __('Lanjut ke Pendaftaran') }}
                                 </button>
                             </div>

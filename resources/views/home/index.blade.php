@@ -260,7 +260,7 @@
                                 <div class="col-md-6 text-center facility-img-wrapper">
                                     <img src="{{ $facility->image_url ?? asset('images/placeholder.jpg') }}" class="w-100 h-100 object-fit-cover" alt="{{ $facility->name }}">
                                 </div>
-                                <div class="col-md-6 p-4 p-md-5">
+                                <div class="col-md-6 p-4 p-md-5 facility-content">
                                     <span class="badge bg-warning text-dark mb-3 px-3 py-2 rounded-pill fw-bold">{{ $facility->category ?? 'Featured' }}</span>
                                     <h3 class="fw-bold" style="color: var(--secondary-color);">{{ $facility->name }}</h3>
                                     <p class="text-muted fs-5 mt-3">{{ $facility->short_description ?? \App\Support\RichTextSanitizer::toPlainText($facility->description, 150) }}</p>
@@ -407,7 +407,7 @@
             <div class="modal fade" id="promoModal" tabindex="-1" aria-labelledby="promoModalTitle" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered modal-xl">
                     <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-                        <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-3 bg-white p-2 rounded-circle shadow-sm" data-bs-dismiss="modal" aria-label="{{ __('Tutup') }}" style="opacity: 0.9;"></button>
+                        <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-3 bg-white p-3 p-md-2 rounded-circle shadow-sm" data-bs-dismiss="modal" aria-label="{{ __('Tutup') }}" style="opacity: 0.9;"></button>
                         <div class="modal-body p-0">
                             <div class="row g-0">
                                 <!-- Bagian Kiri: Gambar Promo -->
@@ -1143,7 +1143,7 @@
                         <h4 class="elisameds-info-title mb-1 fw-bold"></h4>
                         <p class="elisameds-info-desc text-muted mb-3"></p>
                     </div>
-                    <div class="elisameds-dots-nav d-flex justify-content-center align-items-center gap-2">
+                    <div class="elisameds-dots-nav d-flex justify-content-center align-items-center gap-3 gap-md-2">
                         <button type="button" class="elisameds-dot active" data-target-index="0" aria-label="{{ __('Fitur 1: Layanan Terpadu') }}"></button>
                         <button type="button" class="elisameds-dot" data-target-index="1" aria-label="{{ __('Fitur 2: Reservasi') }}"></button>
                         <button type="button" class="elisameds-dot" data-target-index="2" aria-label="{{ __('Fitur 3: Antrean') }}"></button>

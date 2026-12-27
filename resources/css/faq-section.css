@@ -422,7 +422,7 @@
    ========================================================================== */
 @media (max-width: 767.98px) {
     #frequently-ask-question {
-        padding: 2.25rem 0;
+        padding: var(--m-section-padding) 0;
     }
 
     #frequently-ask-question .row.g-5 {
@@ -430,24 +430,25 @@
     }
 
     .faq-eyebrow {
-        font-size: 0.75rem;
+        font-size: var(--m-text-badge);
         padding: 0.3rem 0.85rem;
     }
 
     .faq-title {
-        font-size: 1.4rem;
+        font-size: var(--m-text-section);
         margin-top: 0.65rem;
         margin-bottom: 0.65rem;
+        line-height: 1.3;
     }
 
     .faq-desc {
-        font-size: 0.88rem;
-        line-height: 1.55;
+        font-size: var(--m-text-body);
+        line-height: 1.6;
         margin-bottom: 1.25rem;
     }
 
     .faq-help-card {
-        padding: 1.25rem;
+        padding: var(--m-card-padding-accent);
         border-radius: 1rem;
         margin-bottom: 0.5rem;
     }
@@ -460,18 +461,18 @@
     }
 
     .faq-help-title {
-        font-size: 1.08rem;
+        font-size: var(--m-text-card-title);
     }
 
     .faq-help-desc {
-        font-size: 0.85rem;
+        font-size: var(--m-text-compact);
         margin-bottom: 1rem;
     }
 
     .faq-btn-wa,
     .faq-btn-info {
         min-height: 44px;
-        font-size: 0.88rem;
+        font-size: var(--m-text-compact);
         padding: 0.55rem 1rem;
     }
 
@@ -481,7 +482,7 @@
     }
 
     .faq-accordion .accordion-button {
-        font-size: 0.92rem;
+        font-size: var(--m-text-body);
         padding: 0.9rem 1rem;
         gap: 0.75rem;
         line-height: 1.38;
@@ -494,22 +495,22 @@
     }
 
     .faq-accordion .accordion-body {
-        padding: 1rem;
-        font-size: 0.88rem;
+        padding: var(--m-card-padding);
+        font-size: var(--m-text-body);
         line-height: 1.6;
     }
 
     .faq-time-card {
-        padding: 0.85rem;
+        padding: 0.75rem;
     }
 
     .faq-time-title {
-        font-size: 0.88rem;
+        font-size: var(--m-text-compact);
         margin-bottom: 0.5rem;
     }
 
     .faq-time-row {
-        font-size: 0.82rem;
+        font-size: var(--m-text-support);
         flex-wrap: wrap;
         gap: 0.25rem;
     }
@@ -527,27 +528,27 @@
     }
 
     .faq-guide-title {
-        font-size: 0.92rem;
+        font-size: var(--m-text-body);
     }
 
     .faq-guide-portal-link {
-        font-size: 0.8rem;
+        font-size: var(--m-text-support);
     }
 
     .faq-step-item {
-        font-size: 0.84rem;
+        font-size: var(--m-text-compact);
         gap: 0.55rem;
     }
 
     .faq-step-num {
         width: 22px;
         height: 22px;
-        font-size: 0.72rem;
+        font-size: var(--m-text-badge);
     }
 
     .faq-badge-alert {
         padding: 0.75rem 0.9rem;
-        font-size: 0.82rem;
+        font-size: var(--m-text-support);
         gap: 0.6rem;
     }
 }

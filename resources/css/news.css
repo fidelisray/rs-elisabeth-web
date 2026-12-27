@@ -245,31 +245,33 @@
    ========================================================================== */
 @media (max-width: 767.98px) {
     .news-section {
-        padding: 1.75rem 0 2.75rem;
+        padding: var(--m-section-padding) 0;
     }
 
     .news-card-body {
-        padding: 1.15rem;
+        padding: var(--m-card-padding);
     }
 
     .news-date {
-        font-size: 0.78rem;
+        font-size: var(--m-text-caption);
         margin-bottom: 0.5rem;
     }
 
     .news-title {
-        font-size: 1.05rem;
+        font-size: var(--m-text-card-title);
         margin-bottom: 0.5rem;
+        line-height: 1.35;
     }
 
     .news-excerpt {
-        font-size: 0.86rem;
+        font-size: var(--m-text-compact);
         line-height: 1.55;
-        margin-bottom: 0.85rem;
+        margin-bottom: 0.5rem;
     }
 
     .news-read-more {
-        font-size: 0.84rem;
+        font-size: var(--m-text-compact);
+        min-height: var(--m-tap-min);
     }
 
     /* Article & News Detail Page */
@@ -278,13 +280,13 @@
     }
 
     .article-title {
-        font-size: 1.38rem;
+        font-size: var(--m-text-section);
         line-height: 1.3;
         margin-bottom: 0.65rem;
     }
 
     .article-meta {
-        font-size: 0.82rem;
+        font-size: var(--m-text-support);
         gap: 0.6rem;
         flex-wrap: wrap;
         margin-bottom: 1.15rem;
@@ -296,12 +298,11 @@
         border-radius: 10px;
     }
 
-    .article-content {
-        font-size: 0.92rem;
-        line-height: 1.7;
-    }
-
     .article-content p {
         margin-bottom: 1rem;
+    }
+
+    .news-category-badge {
+        font-size: var(--m-text-badge);
     }
 }

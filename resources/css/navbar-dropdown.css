@@ -964,7 +964,7 @@
 
     .offcanvas-nav-link {
         padding: 0.75rem 1.25rem;
-        font-size: 0.9rem;
+        font-size: var(--m-text-body);
         min-height: 44px;
     }
 
@@ -979,16 +979,25 @@
     }
 
     .offcanvas-cta-btn {
-        font-size: 0.9rem;
+        font-size: var(--m-text-compact);
         padding: 0.65rem 1rem !important;
-        min-height: 44px;
+        min-height: var(--m-control-height);
         display: inline-flex;
         align-items: center;
         justify-content: center;
     }
 
     .offcanvas-igd-link {
-        font-size: 0.84rem;
-        min-height: 40px;
+        font-size: var(--m-text-support);
+        min-height: var(--m-tap-min);
+    }
+
+    .offcanvas-social-label {
+        font-size: var(--m-text-caption);
+    }
+
+    .offcanvas-menu-body .btn-group .btn {
+        min-width: 56px;
+        min-height: var(--m-tap-min);
     }
 }

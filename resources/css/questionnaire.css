@@ -130,80 +130,6 @@
     padding: 2.5rem;
 }
 
-@media (max-width: 767.98px) {
-    .questionnaire-hero {
-        padding: 2.5rem 0 3.5rem;
-    }
-    .questionnaire-title {
-        font-size: 1.65rem;
-    }
-    .questionnaire-main-card {
-        padding: 1.25rem 1.1rem;
-        border-radius: 1rem;
-    }
-    .questionnaire-container {
-        margin-top: -1.5rem;
-        padding-bottom: 2.75rem;
-    }
-    .questionnaire-progress-tracker {
-        padding: 0.75rem 0.95rem;
-        margin-bottom: 1.35rem;
-        gap: 0.65rem;
-    }
-    .progress-tracker-text {
-        font-size: 0.82rem;
-    }
-    .questionnaire-step-header {
-        margin-bottom: 1rem;
-        padding-bottom: 0.6rem;
-    }
-    .questionnaire-step-header.mt-5 {
-        margin-top: 1.75rem !important;
-    }
-    .step-number {
-        width: 28px;
-        height: 28px;
-        font-size: 0.82rem;
-    }
-    .step-title {
-        font-size: 1.02rem;
-    }
-    .question-item-card {
-        padding: 1rem;
-        margin-bottom: 0.85rem;
-    }
-    .question-text {
-        font-size: 0.88rem;
-        margin-bottom: 0.65rem;
-    }
-    .demography-pill-btn {
-        padding: 0.45rem 0.9rem;
-        font-size: 0.82rem;
-        min-height: 40px;
-    }
-    .rating-pill-btn {
-        min-height: 44px;
-        padding: 0.5rem 0.65rem;
-        font-size: 0.8rem;
-    }
-    .btn-submit-questionnaire {
-        width: 100%;
-        padding: 0.75rem 1.5rem;
-        font-size: 0.92rem;
-        min-height: 46px;
-    }
-    .hub-service-card {
-        padding: 1.35rem 1.25rem;
-        border-radius: 1rem;
-    }
-    .hub-card-icon-wrap {
-        width: 48px;
-        height: 48px;
-        font-size: 1.3rem;
-        margin-bottom: 0.85rem;
-    }
-}
-
 /* Step Header */
 .questionnaire-step-header {
     display: flex;
@@ -718,4 +644,93 @@
     border-top: 1px dashed #e2e8f0;
     font-size: 0.8rem;
     color: #64748b;
+}
+
+/* Harus tetap di akhir file: aturan dasar di atas memakai selector yang sama */
+@media (max-width: 767.98px) {
+    .questionnaire-hero {
+        padding: 2.5rem 0 3.5rem;
+    }
+    .questionnaire-title {
+        font-size: 1.65rem;
+    }
+    .questionnaire-main-card {
+        padding: 1rem 0.75rem;
+        border-radius: 1rem;
+    }
+    .questionnaire-container {
+        margin-top: -1.5rem;
+        padding-bottom: 2.75rem;
+    }
+    .questionnaire-progress-tracker {
+        padding: 0.75rem 1rem;
+        margin-bottom: 1.5rem;
+        gap: 0.5rem;
+    }
+    .progress-tracker-text {
+        font-size: var(--m-text-support);
+    }
+    .questionnaire-step-header {
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+    }
+    .questionnaire-step-header.mt-5 {
+        margin-top: 1.75rem !important;
+    }
+    .step-number {
+        width: 32px;
+        height: 32px;
+        font-size: var(--m-text-support);
+    }
+    .step-title {
+        font-size: var(--m-text-card-title);
+    }
+    .question-item-card {
+        padding: 1rem 0.875rem;
+        margin-bottom: 0.75rem;
+    }
+    .question-text {
+        font-size: var(--m-text-body);
+        margin-bottom: 0.75rem;
+    }
+    .demography-pill-btn {
+        padding: 0.5rem 1rem;
+        font-size: var(--m-text-compact);
+        min-height: var(--m-tap-min);
+    }
+    .rating-pill-btn {
+        min-height: var(--m-control-height);
+        padding: 0.5rem;
+        font-size: var(--m-text-support);
+    }
+    .btn-submit-questionnaire {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        font-size: var(--m-text-body);
+        min-height: var(--m-control-height);
+    }
+    .hub-service-card {
+        padding: var(--m-card-padding-accent);
+        border-radius: 1rem;
+    }
+    .hub-card-icon-wrap {
+        width: 48px;
+        height: 48px;
+        font-size: 1.3rem;
+        margin-bottom: 0.85rem;
+    }
+
+    .questionnaire-textarea {
+        padding: 0.75rem 0.875rem;
+        font-size: var(--m-text-body);
+    }
+
+    .char-counter {
+        font-size: var(--m-text-caption);
+        white-space: nowrap;
+    }
+
+    .hub-card-meta {
+        font-size: var(--m-text-support);
+    }
 }

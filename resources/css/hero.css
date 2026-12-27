@@ -96,7 +96,7 @@ section#hero-section .hero-subtitle {
 /* Responsive Scaling Mobile (< 768px) */
 @media (max-width: 767.98px) {
     section#hero-section {
-        padding: 2.75rem 0 3.25rem;
+        padding: 2.25rem 0 2.75rem;
         min-height: 220px;
     }
 
@@ -106,27 +106,27 @@ section#hero-section .hero-subtitle {
     }
 
     section#hero-section .hero-breadcrumb .breadcrumb {
-        font-size: 0.82rem;
+        font-size: var(--m-text-support);
         margin-bottom: 0.5rem;
     }
 
     section#hero-section .hero-badge {
-        font-size: 0.80rem;
+        font-size: var(--m-text-caption);
         padding: 0.35rem 1rem;
         margin-top: 0.4rem;
         margin-bottom: 0.45rem;
     }
 
     section#hero-section .hero-title {
-        font-size: 1.7rem;
-        line-height: 1.28;
+        font-size: var(--m-text-title);
+        line-height: 1.25;
         letter-spacing: -0.015em;
         margin-top: 0.35rem;
         margin-bottom: 0.45rem;
     }
 
     section#hero-section .hero-subtitle {
-        font-size: 0.95rem;
+        font-size: var(--m-text-body);
         line-height: 1.55;
         margin-top: 0.35rem;
     }
@@ -135,28 +135,17 @@ section#hero-section .hero-subtitle {
 /* Adaptasi Khusus Layar Sempit (< 375px) */
 @media (max-width: 374.98px) {
     section#hero-section {
-        padding: 2.25rem 0 2.75rem;
         min-height: 205px;
     }
 
     section#hero-section .hero-breadcrumb .breadcrumb {
-        font-size: 0.76rem;
+        font-size: var(--m-text-caption);
         margin-bottom: 0.35rem;
     }
 
     section#hero-section .hero-badge {
-        font-size: 0.74rem;
+        font-size: var(--m-text-badge);
         padding: 0.28rem 0.85rem;
-    }
-
-    section#hero-section .hero-title {
-        font-size: 1.55rem;
-        line-height: 1.28;
-    }
-
-    section#hero-section .hero-subtitle {
-        font-size: 0.88rem;
-        line-height: 1.5;
     }
 }
 
