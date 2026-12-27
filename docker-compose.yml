@@ -32,7 +32,9 @@ services:
       - TZ=Asia/Jakarta
       - APP_ENV=production
       - APP_DEBUG=false
-      - LOG_LEVEL=error
+      # warning: gangguan CMS/SIMRS harus tetap terlihat. File harian disimpan 14 hari di volume web_logs.
+      - LOG_LEVEL=warning
+      - LOG_STACK=daily
       - DB_HOST=web_db # Nama service Docker, bukan 127.0.0.1
       - DB_PORT=5432
       - REDIS_HOST=web_redis
@@ -47,6 +49,8 @@ services:
     volumes:
       # Staging area untuk assets
       - web_public_assets:/var/www/html/public_shared
+      # Log tetap ada setelah container dibuat ulang
+      - web_logs:/var/www/html/storage/logs
     depends_on:
       web_db:
         condition: service_healthy # Tunggu PostgreSQL benar-benar ready
@@ -177,4 +181,5 @@ networks:
 volumes:
   rses_web_dbdata: # PostgreSQL data persistence
   web_public_assets: # Shared folder untuk Vite CSS/JS
+  web_logs: # Log Laravel (rotasi harian)
   rses_web_redisdata: # Redis persistence (AOF/RDB)

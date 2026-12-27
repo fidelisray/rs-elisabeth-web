@@ -10,7 +10,7 @@ import {
     shouldShowSpecialtyOption,
     state,
 } from './dokterService.js';
-import { renderDoctorPage, renderModal, renderProfile, openBookingModal, showLoading, showError, t, getLocale, escapeHtml } from './dokterUI.js';
+import { renderDoctorPage, renderModal, renderProfile, openBookingModal, showLoading, showError, t, getLocale, getRegOnlineUrl, escapeHtml } from './dokterUI.js';
 
 // Elements
 const filterForm = document.getElementById("doctorFilterForm");
@@ -454,6 +454,9 @@ function scrollToContentTop() {
 }
 
 function applyFilters(closeOffcanvas = false, shouldScroll = false) {
+    // Tanpa data, setiap filter akan tampak seperti "Dokter Tidak Ditemukan". Pilihan pasien diterapkan setelah data dimuat.
+    if (state.loadStatus !== "ready") return;
+
     const keyword = searchInput ? searchInput.value.trim() : "";
     const selectedSpecs = getSelectedSpecialties();
     const selectedSpecCodes = selectedSpecs.map((s) => s.code);
@@ -716,7 +719,6 @@ if (btnClearPolis) {
 // Initialization
 document.addEventListener("DOMContentLoaded", async () => {
     initStickySidebarNavbarSync();
-    showLoading();
 
     const urlParams = new URLSearchParams(window.location.search);
     const initialKeyword = urlParams.get("search") || urlParams.get("q") || urlParams.get("nama") || urlParams.get("klinik");
@@ -741,6 +743,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (initialKeyword && searchInput) {
         searchInput.value = initialKeyword;
     }
+
+    await loadDoctors(poliParam, specialtyParam);
+
+    document.getElementById("daftar-dokter")?.addEventListener("click", (event) => {
+        if (event.target.closest("[data-retry-doctors]")) {
+            loadDoctors(poliParam, specialtyParam);
+        }
+    });
+});
+
+async function loadDoctors(poliParam, specialtyParam) {
+    showLoading();
+    if (poliLoadingEl) poliLoadingEl.hidden = false;
+    if (poliUnavailable) poliUnavailable.hidden = true;
 
     const fetchSuccess = await fetchAllDokter();
 
@@ -783,7 +799,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (poliUnavailable) poliUnavailable.hidden = false;
         showError();
     }
-});
+}
 
 // ------------------------------
 // Modal Event Listeners
@@ -830,9 +846,10 @@ if (detailDokterModal) {
 // ------------------------------
 // Buat Janji Buttons
 // ------------------------------
+// Hanya untuk <button> di modal profil. Kartu dokter memakai tautan biasa yang sudah membuka tab sendiri.
 document.addEventListener("click", function (event) {
-    if (event.target.closest(".button-janji") || event.target.closest(".btn-buat-janji")) {
-        window.open("https://regonline.rs-elisabeth.com/", "_blank");
+    if (event.target.closest(".button-janji")) {
+        window.open(getRegOnlineUrl(), "_blank", "noopener");
     }
 });
 

@@ -11,6 +11,8 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -74,6 +76,19 @@ return Application::configure(basePath: dirname(__DIR__))
                         'message' => 'The given data was invalid.',
                         'errors' => $e->errors(),
                     ], 422);
+                }
+
+                // Error HTTP lain (405, 429, 403, dst.) mempertahankan status dan header aslinya,
+                // agar CMS tahu kapan boleh mengirim ulang webhook (Retry-After).
+                if ($e instanceof HttpExceptionInterface) {
+                    $status = $e->getStatusCode();
+
+                    return response()->json([
+                        'success' => false,
+                        'status_code' => $status,
+                        'message' => Response::$statusTexts[$status] ?? 'Request failed.',
+                        'errors' => null,
+                    ], $status, $e->getHeaders());
                 }
 
                 // Catch-all handler for 500 Internal Server Error

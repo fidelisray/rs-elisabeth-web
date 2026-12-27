@@ -137,6 +137,7 @@ class HomeNewsDisplayTest extends TestCase
                 'is_active' => true,
             ];
         }
+        array_unshift($mockPromos, ['id' => 99, 'title' => 'Promo Kedaluwarsa', 'slug' => 'promo-kedaluwarsa', 'is_active' => true, 'end_date' => '2020-01-01']);
 
         $mockCms = Mockery::mock(CmsApiService::class);
         $mockCms->shouldReceive('warmHomeCache')->andReturn(0);
@@ -163,9 +164,13 @@ class HomeNewsDisplayTest extends TestCase
         $response->assertSee('Paket Promo 2');
         $response->assertSee('Paket Promo 3');
         $response->assertDontSee('Paket Promo 4');
+        $response->assertDontSee('Promo Kedaluwarsa');
 
-        // Pastikan modal trigger terpasang pada semua kartu yang ditampilkan
-        $response->assertSee('data-bs-target="#promoModal"', false);
+        // Setiap kartu membawa data yang dibaca modal, plus tautan detail untuk pengguna keyboard
+        $this->assertSame(3, preg_match_all('/<article\s[^>]*data-promo-card\s/', $response->getContent()));
+        $response->assertSee('data-title="Paket Promo 1"', false);
+        $response->assertSee('data-desc="Deskripsi promo 1."', false);
+        $response->assertSee('href="'.route('promotions.show', ['slug' => 'paket-promo-1']).'"', false);
     }
 
     public function test_home_page_handles_empty_news_gracefully(): void

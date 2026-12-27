@@ -34,7 +34,7 @@ Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('seo.sit
 
 // Halaman Dokter
 Route::prefix('dokter')->name('dokter.')->group(function () {
-    Route::get('/profil/{paramedicCode}', [DokterController::class, 'profile'])->name('profile')->middleware('throttle:60,1');
+    Route::get('/profil/{paramedicCode}', [DokterController::class, 'profile'])->name('profile')->middleware('throttle:doctor-profile');
     // Route::get('/',       [DokterController::class, 'index'])->name('index');
     Route::get('/', [DokterController::class, 'spesialisasi'])->name('index');
     Route::get('/init', [DokterController::class, 'dokterInit'])->name('dokterInit');
@@ -44,7 +44,7 @@ Route::prefix('dokter')->name('dokter.')->group(function () {
         return view('dokter.jadwal-dokter');
     });
     Route::get('/all-dokter', [DokterController::class, 'allDokter'])->name('allDokter');
-    Route::post('/booking/dispatch', [DokterController::class, 'dispatchBooking'])->name('booking.dispatch')->middleware('throttle:60,1');
+    Route::post('/booking/dispatch', [DokterController::class, 'dispatchBooking'])->name('booking.dispatch')->middleware('throttle:booking');
     // Route::get('/{id}',   [DokterController::class, 'dokterByUnitId'])->name('dokterByUnitId')
     // ->where('id', '[A-Z]{2}-[0-9]{2}');
     // Route::get('/{id}',   [DokterController::class, 'detail'])->name('detail')
@@ -83,12 +83,12 @@ Route::get('/informasi-pelanggan', function (CmsApiService $cmsApiService) {
 // Pratinjau Konten Draf/Terjadwal dari CMS (Stateless Token HMAC-SHA256, non-cacheable)
 Route::get('/preview', [ContentPreviewController::class, 'show'])
     ->name('content.preview')
-    ->middleware('throttle:60,1');
+    ->middleware('throttle:content-preview');
 
 // Permintaan Informasi & Prospek Pasien (CRM Leads ke CMS API)
 Route::post('/permintaan-informasi', [CrmLeadController::class, 'store'])
     ->name('crm-leads.store')
-    ->middleware('throttle:15,1');
+    ->middleware('throttle:crm-leads');
 
 // Halaman Formulir Kustom Dinamis Multi-User (Akses privat via token unik 24 karakter, tanpa halaman katalog)
 Route::prefix('forms')->name('dynamic-forms.')->group(function () {
@@ -98,18 +98,18 @@ Route::prefix('forms')->name('dynamic-forms.')->group(function () {
     Route::post('/{token}/uploads', [DynamicFormController::class, 'upload'])
         ->where('token', '[A-Za-z0-9]{16,64}')
         ->name('upload')
-        ->middleware('throttle:20,1');
+        ->middleware('throttle:dynamic-form-uploads');
     Route::post('/{token}/submit', [DynamicFormController::class, 'submit'])
         ->where('token', '[A-Za-z0-9]{16,64}')
         ->name('submit')
-        ->middleware('throttle:15,1');
+        ->middleware('throttle:dynamic-form-submissions');
 });
 
 // Halaman Kritik & Saran (Feedback Pelanggan)
 Route::get('/kritik-dan-saran', [FeedbackController::class, 'index'])->name('feedback.index');
 Route::post('/kritik-dan-saran', [FeedbackController::class, 'store'])
     ->name('feedback.store')
-    ->middleware('throttle:15,1');
+    ->middleware('throttle:feedback');
 Route::redirect('/feedback', '/kritik-dan-saran');
 
 // Halaman Kuesioner Kepuasan Pasien (Diakses khusus via QR Code / Barcode)
@@ -118,15 +118,15 @@ Route::prefix('kuesioner')->name('questionnaire.')->group(function () {
     Route::get('/igd', [QuestionnaireController::class, 'igd'])->name('igd');
     Route::post('/igd', [QuestionnaireController::class, 'storeIgd'])
         ->name('igd.store')
-        ->middleware('throttle:15,1');
+        ->middleware('throttle:questionnaire-igd');
     Route::get('/rawat-jalan', [QuestionnaireController::class, 'rawatJalan'])->name('rawat-jalan');
     Route::post('/rawat-jalan', [QuestionnaireController::class, 'storeRawatJalan'])
         ->name('rawat-jalan.store')
-        ->middleware('throttle:15,1');
+        ->middleware('throttle:questionnaire-rawat-jalan');
     Route::get('/rawat-inap', [QuestionnaireController::class, 'rawatInap'])->name('rawat-inap');
     Route::post('/rawat-inap', [QuestionnaireController::class, 'storeRawatInap'])
         ->name('rawat-inap.store')
-        ->middleware('throttle:15,1');
+        ->middleware('throttle:questionnaire-rawat-inap');
 });
 Route::redirect('/kuisioner', '/kuesioner');
 Route::redirect('/kuisioner/igd', '/kuesioner/igd');
@@ -138,7 +138,7 @@ Route::redirect('/kuisioner/rawat-inap', '/kuesioner/rawat-inap');
 // Route::prefix('kamus-medis')->name('glossary.')->group(function () {
 Route::prefix('glosarium')->name('glossary.')->group(function () {
     Route::get('/', [GlossaryController::class, 'index'])->name('index');
-    Route::get('/cari', [GlossaryController::class, 'search'])->name('search')->middleware('throttle:120,1');
+    Route::get('/cari', [GlossaryController::class, 'search'])->name('search')->middleware('throttle:glossary-search');
     Route::get('/{term}', [GlossaryController::class, 'show'])->name('show');
 });
 

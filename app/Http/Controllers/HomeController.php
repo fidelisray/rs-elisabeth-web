@@ -61,7 +61,8 @@ class HomeController extends Controller
         $rawPromotions = $this->cmsApiService->getPromotions();
         $promotions = collect($rawPromotions)
             ->map(fn ($item) => PromotionDto::fromArray($item))
-            ->where('is_active', true)
+            // Promo yang sudah berakhir tidak punya halaman detail (404), jadi tidak ditampilkan.
+            ->filter(fn (PromotionDto $promotion): bool => $promotion->isCurrentlyActive())
             ->take(self::HOME_PROMOTIONS_LIMIT)
             ->values()
             ->all();

@@ -2,11 +2,14 @@
 
 namespace App\Services;
 
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+
+use function Illuminate\Support\defer;
 
 class DoctorApiService
 {
@@ -31,6 +34,12 @@ class DoctorApiService
     protected const CIRCUIT_OPEN_UNTIL_KEY = 'rsapi:circuit:open_until';
 
     protected const CIRCUIT_LAST_LOG_KEY = 'rsapi:circuit:last_log_at';
+
+    protected const DOCTORS_LIST_KEY = 'all_doctors_list';
+
+    protected const DOCTORS_REFRESHED_AT_KEY = 'all_doctors_refreshed_at';
+
+    protected const DOCTORS_REFRESH_LOCK_KEY = 'all_doctors_refresh';
     // protected const TOKEN_CACHE_KEY = 'hospital_api_token';
 
     protected function decodeData(mixed $data): mixed
@@ -116,7 +125,7 @@ class DoctorApiService
             $lastLoggedAt = (int) Cache::get(self::CIRCUIT_LAST_LOG_KEY, 0);
             if (($now - $lastLoggedAt) >= $cooldown) {
                 Cache::put(self::CIRCUIT_LAST_LOG_KEY, $now, $cooldown + 10);
-                Log::warning('SIMRS API circuit breaker terbuka sementara.', [
+                Log::error('SIMRS API circuit breaker terbuka sementara.', [
                     'context' => $context,
                     'failures' => $failures,
                     'cooldown_seconds' => $cooldown,
@@ -326,9 +335,8 @@ class DoctorApiService
         $cacheKey = 'doctor_specialty_'.$specialtyCode;
         $ttl = (int) config('rsapi.cache_ttl.dokter_by_speciality', 3600);
 
-        if ($forceRefresh) {
-            Cache::forget($cacheKey);
-        } else {
+        // Saat dipaksa, cache lama baru ditimpa setelah data segar berhasil didapat.
+        if (! $forceRefresh) {
             $cached = Cache::get($cacheKey);
             if (is_array($cached) && ($cached['Success'] ?? false) === true) {
                 return $cached;
@@ -360,7 +368,7 @@ class DoctorApiService
                         'ScheduleByDate' => [],
                         'ScheduleRoutine' => [],
                     ];
-                    Cache::put($cacheKey, $emptyResult, $ttl);
+                    $this->storeSpecialtySchedule($specialtyCode, $emptyResult, $ttl);
 
                     return $emptyResult;
                 }
@@ -376,7 +384,7 @@ class DoctorApiService
                     'ScheduleByDate' => $data?->ScheduleByDate ?? [],
                     'ScheduleRoutine' => $data?->ScheduleRoutine ?? [],
                 ];
-                Cache::put($cacheKey, $responseData, $ttl);
+                $this->storeSpecialtySchedule($specialtyCode, $responseData, $ttl);
 
                 return $responseData;
             }
@@ -402,11 +410,33 @@ class DoctorApiService
         }
     }
 
-    // app/Services/HospitalApiService.php
+    /**
+     * Simpan jadwal sebuah spesialisasi beserta salinan cadangan yang berlaku lebih lama.
+     *
+     * @param  array<string, mixed>  $schedule
+     */
+    protected function storeSpecialtySchedule(string $specialtyCode, array $schedule, int $ttl): void
+    {
+        Cache::put('doctor_specialty_'.$specialtyCode, $schedule, $ttl);
+        Cache::put($this->specialtyLastGoodKey($specialtyCode), $schedule, $this->doctorsStaleTtl());
+    }
+
+    protected function specialtyLastGoodKey(string $specialtyCode): string
+    {
+        return 'doctor_specialty_last_good_'.$specialtyCode;
+    }
+
+    protected function doctorsStaleTtl(): int
+    {
+        return max(60, (int) config('rsapi.cache_ttl.doctors_stale', 86400));
+    }
 
     /**
      * Ambil semua dokter dari seluruh specialty code,
      * hasil merge disimpan di cache terpisah.
+     *
+     * Spesialisasi yang gagal diambil memakai jadwal terakhirnya (paling lama 24 jam),
+     * sehingga gangguan sebagian tidak menghilangkan dokter dari halaman.
      */
     public function fetchAndCacheAllDokter(bool $forceRefresh = false): int
     {
@@ -435,20 +465,19 @@ class DoctorApiService
 
         $allDoctors = [];
         $failed = [];
-        $i = 1;
+        $simrsIsDown = false;
 
         foreach ($spesialisasiList as $code) {
             try {
-                $data = $this->getDokterBySpesialisasi($code, $forceRefresh);
+                $data = $simrsIsDown ? [] : $this->getDokterBySpesialisasi($code, $forceRefresh);
 
-                if (! ($data['Success'] ?? false) || ! is_array($data['ScheduleRoutine'] ?? null)) {
+                $isFresh = ($data['Success'] ?? false) && is_array($data['ScheduleRoutine'] ?? null);
+                if (! $isFresh) {
                     $failed[] = $code;
-                    $i++;
-
-                    continue;
+                    // Mode paksa menembus circuit breaker, jadi hentikan sendiri bila SIMRS mati di tengah jalan.
+                    $simrsIsDown = $simrsIsDown || ($forceRefresh && $this->isCircuitOpen());
+                    $data = Cache::get($this->specialtyLastGoodKey($code));
                 }
-
-                $i++;
 
                 if (! empty($data['ScheduleRoutine']) && is_array($data['ScheduleRoutine'])) {
                     foreach ($data['ScheduleRoutine'] as $item) {
@@ -459,18 +488,16 @@ class DoctorApiService
                 }
             } catch (\Exception $e) {
                 $failed[] = $code;
+                $isFresh = false;
                 Log::warning("Gagal fetch specialty {$code}", ['exception_type' => get_class($e)]);
-                $i++;
-
-                continue;
             }
 
-            if ($delay > 0) {
+            if ($isFresh && $delay > 0) {
                 usleep($delay);
             }
         }
 
-        if ($allDoctors === []) {
+        if ($allDoctors === [] || count($failed) === count($spesialisasiList)) {
             Log::error('Warm-up dokter gagal total: tidak ada data dokter yang berhasil ditarik.', [
                 'failed_specialties' => $failed,
             ]);
@@ -479,35 +506,79 @@ class DoctorApiService
         }
 
         if ($failed !== []) {
-            Log::warning('Warm-up dokter selesai dengan beberapa spesialisasi gagal.', [
+            Log::warning('Warm-up dokter selesai dengan beberapa spesialisasi gagal; jadwal terakhirnya dipakai.', [
                 'failed_specialties' => $failed,
                 'total_doctors_cached' => count($allDoctors),
             ]);
         }
 
-        Cache::put('all_doctors_list', $allDoctors, now()->addHours(12));
+        $ttl = $this->doctorsStaleTtl();
+        Cache::put(self::DOCTORS_LIST_KEY, $allDoctors, $ttl);
+        Cache::put(self::DOCTORS_REFRESHED_AT_KEY, Carbon::now()->getTimestamp(), $ttl);
         Cache::put('all_doctors_grouped', collect($allDoctors)
             ->groupBy('SpecialityCode')
-            ->toArray(), now()->addHours(12));
+            ->toArray(), $ttl);
 
         return count($allDoctors);
     }
 
     /**
-     * Menarik seluruh data dokter segar dari API MedInfras dengan perlindungan fail-safe.
+     * Daftar seluruh jadwal dokter, dibaca dari cache yang sama dengan hasil warm-up terjadwal.
      *
-     * @throws \RuntimeException jika penarikan data gagal total (agar SWR mempertahankan cache lama)
+     * Daftar yang sudah lewat masa segarnya tetap langsung dikirim, lalu disegarkan setelah respons
+     * selesai. Hanya cache kosong yang membuat pengunjung menunggu, dan hanya satu proses yang menarik
+     * data dari SIMRS pada satu waktu.
+     *
+     * @return array<int, array<string, mixed>> kosong bila data belum pernah berhasil ditarik
      */
-    public function getFreshDoctorsList(bool $forceRefresh = false): array
+    public function getAllDoctors(): array
     {
-        $count = $this->fetchAndCacheAllDokter($forceRefresh);
-        $data = Cache::get('all_doctors_list', []);
+        $cached = $this->cachedDoctorsList();
+        if ($cached !== []) {
+            if (! $this->isDoctorsListFresh()) {
+                defer(fn () => $this->refreshStaleDoctorsList(), self::DOCTORS_REFRESH_LOCK_KEY);
+            }
 
-        if (empty($data)) {
-            throw new \RuntimeException('Gagal menarik data dokter dari MedInfras; mempertahankan data cache sebelumnya.');
+            return $cached;
         }
 
-        return $data;
+        try {
+            return Cache::lock(self::DOCTORS_REFRESH_LOCK_KEY, 120)->block(5, function (): array {
+                if ($this->cachedDoctorsList() === []) {
+                    $this->fetchAndCacheAllDokter();
+                }
+
+                return $this->cachedDoctorsList();
+            });
+        } catch (LockTimeoutException) {
+            return [];
+        }
+    }
+
+    protected function refreshStaleDoctorsList(): void
+    {
+        Cache::lock(self::DOCTORS_REFRESH_LOCK_KEY, 120)->get(function (): void {
+            if (! $this->isDoctorsListFresh()) {
+                $this->fetchAndCacheAllDokter();
+            }
+        });
+    }
+
+    protected function isDoctorsListFresh(): bool
+    {
+        $refreshedAt = (int) Cache::get(self::DOCTORS_REFRESHED_AT_KEY, 0);
+
+        return $refreshedAt + (int) config('rsapi.cache_ttl.doctors_fresh', 3600) > Carbon::now()->getTimestamp();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    protected function cachedDoctorsList(): array
+    {
+        $cached = Cache::get(self::DOCTORS_LIST_KEY);
+
+        return is_array($cached) ? $cached : [];
     }
 
     // public function getDokterBySpesialisasi(string $specialtyCode): array

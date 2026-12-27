@@ -17,7 +17,8 @@ Artisan::command('inspire', function () {
 
 // 1. Fetch Data Dokter (Jadwal, Unit, Spesialisasi)
 // Karena jadwal dokter bisa berubah sewaktu-waktu, kita set tiap jam.
-Schedule::command('dokter:fetch-all')
+// --force diperlukan agar cache per spesialisasi (TTL 1 jam) tidak membuat jadwal basi sampai 2 jam.
+Schedule::command('dokter:fetch-all --force')
     ->when(fn () => config('rsapi.enabled', true))
     ->hourly()
     ->withoutOverlapping();

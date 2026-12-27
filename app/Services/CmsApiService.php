@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\CmsApiException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
@@ -15,6 +16,17 @@ use Illuminate\Support\Str;
 
 class CmsApiService
 {
+    protected const LAST_GOOD_SUFFIX = ':last_good';
+
+    /** Salinan terakhir yang berhasil disimpan 7 hari untuk dipakai selama CMS terganggu. */
+    protected const LAST_GOOD_TTL_SECONDS = 604800;
+
+    /** Status dari proxy/gateway yang berarti CMS tidak terjangkau. */
+    protected const UNREACHABLE_STATUSES = [502, 503, 504];
+
+    /** Jeda sebelum tema ditanyakan lagi setelah CMS gagal menjawab. */
+    protected const SITE_THEME_RETRY_SECONDS = 60;
+
     protected string $baseUrl;
 
     protected string $consId;
@@ -227,6 +239,139 @@ class CmsApiService
         Cache::put($this->fallbackVersionedKey($module, $key), $value, $ttl);
     }
 
+    /**
+     * Ambil daftar sebuah modul dari cache atau CMS.
+     *
+     * Kegagalan tidak pernah disimpan ke cache agar konten kembali segera setelah CMS pulih.
+     * Selama CMS terganggu, pengunjung menerima salinan terakhir yang berhasil. Salinan itu
+     * memakai tag/generasi yang sama, sehingga webhook ikut membuang konten yang ditarik admin.
+     *
+     * @param  array<string, mixed>  $query
+     * @param  ?\Closure(array<mixed>): array<mixed>  $normalize
+     */
+    protected function fetchList(string $module, string $cacheKey, string $path, array $query, ?\Closure $normalize = null): array
+    {
+        $cached = $this->getTaggedCache($module, $cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $rows = $this->isWarmedPoolFailure($module, $cacheKey) ? null : $this->fetchCmsData($path, $query);
+        if ($rows === null) {
+            $lastGood = $this->getTaggedCache($module, $cacheKey.self::LAST_GOOD_SUFFIX);
+
+            return is_array($lastGood) ? $lastGood : [];
+        }
+
+        $rows = $normalize !== null ? $normalize($rows) : $rows;
+        $this->storeWithLastGood($module, $cacheKey, $rows);
+
+        return $rows;
+    }
+
+    /**
+     * @param  array<mixed>  $rows
+     */
+    protected function storeWithLastGood(string $module, string $cacheKey, array $rows): void
+    {
+        $this->putTaggedCache($module, $cacheKey, $rows, $this->cacheTtl($module));
+        $this->putTaggedCache($module, $cacheKey.self::LAST_GOOD_SUFFIX, $rows, self::LAST_GOOD_TTL_SECONDS);
+    }
+
+    /**
+     * GET konten dari CMS. NULL berarti data tidak diperoleh (404, error, atau CMS tidak terjangkau).
+     *
+     * @param  array<string, mixed>  $query
+     * @return ?array<mixed>
+     */
+    protected function fetchCmsData(string $path, array $query, ?int $timeout = null): ?array
+    {
+        if ($this->isCircuitOpen()) {
+            return null;
+        }
+
+        try {
+            $response = $this->apiRequest()
+                ->replaceHeaders(['Accept-Language' => $query['lang'] ?? app()->getLocale()])
+                ->timeout($timeout ?? $this->timeout)
+                ->get("{$this->baseUrl}/{$path}", $query);
+        } catch (\Exception $e) {
+            $this->recordCmsOutcome($path, $e);
+            Log::error('CMS API - Gagal terhubung saat mengambil data', ['path' => $path, 'error' => $e->getMessage()]);
+
+            return null;
+        }
+
+        $this->recordCmsOutcome($path, $response);
+
+        $data = $response->json('data');
+        if ($response->successful() && is_array($data)) {
+            return $data;
+        }
+
+        if ($response->status() !== 404) {
+            Log::warning('CMS API - Data tidak diperoleh', ['path' => $path, 'status' => $response->status()]);
+        }
+
+        return null;
+    }
+
+    protected function circuitKey(string $name): string
+    {
+        return "cms_circuit:{$this->scopeKey()}:{$name}";
+    }
+
+    public function isCircuitOpen(): bool
+    {
+        return (int) Cache::get($this->circuitKey('open_until'), 0) > Carbon::now()->getTimestamp();
+    }
+
+    /**
+     * Catat hasil panggilan baca untuk circuit breaker.
+     *
+     * Hanya CMS yang tidak terjangkau (koneksi gagal, timeout, 502/503/504) yang dihitung, karena
+     * itulah yang menahan worker PHP-FPM. Error lain dijawab cepat dan tidak boleh memblokir modul
+     * yang masih sehat. Pengiriman formulir pasien tidak pernah melewati circuit breaker ini.
+     */
+    protected function recordCmsOutcome(string $context, Response|\Throwable $outcome): void
+    {
+        $isUnreachable = $outcome instanceof Response
+            ? in_array($outcome->status(), self::UNREACHABLE_STATUSES, true)
+            : $outcome instanceof ConnectionException;
+
+        if ($isUnreachable) {
+            $this->recordCmsUnreachable($context);
+        } elseif ($outcome instanceof Response) {
+            $this->closeCircuit();
+        }
+    }
+
+    protected function closeCircuit(): void
+    {
+        Cache::forget($this->circuitKey('failures'));
+        Cache::forget($this->circuitKey('open_until'));
+    }
+
+    protected function recordCmsUnreachable(string $context): void
+    {
+        $threshold = max(1, (int) config('cms_api.circuit_breaker.failure_threshold', 3));
+        $cooldown = max(5, (int) config('cms_api.circuit_breaker.cooldown_seconds', 30));
+
+        $failures = (int) Cache::get($this->circuitKey('failures'), 0) + 1;
+        Cache::put($this->circuitKey('failures'), $failures, max($cooldown * 2, 120));
+
+        if ($failures < $threshold) {
+            return;
+        }
+
+        Cache::put($this->circuitKey('open_until'), Carbon::now()->getTimestamp() + $cooldown, $cooldown + 10);
+        Log::error('CMS API circuit breaker terbuka sementara.', [
+            'context' => $context,
+            'failures' => $failures,
+            'cooldown_seconds' => $cooldown,
+        ]);
+    }
+
     protected function versionKey(string $module): string
     {
         return "cms_gen:{$this->scopeKey()}:{$module}";
@@ -263,6 +408,9 @@ class CmsApiService
         if ($module !== 'all' && ! in_array($module, $supportedModules, true)) {
             return ['flushed' => null, 'tags' => [], 'status' => 'unknown_module'];
         }
+
+        // Permintaan invalidasi berasal dari CMS, jadi CMS sedang hidup dan boleh langsung dihubungi.
+        $this->closeCircuit();
 
         if ($module === 'all' || $module === 'site_themes') {
             Cache::forget($this->siteThemeFallbackCacheKey());
@@ -319,8 +467,13 @@ class CmsApiService
         $key = 'cms_doctors_'.$locale.'_'.hash('sha256', json_encode($filters, JSON_THROW_ON_ERROR));
 
         return $this->rememberTagged('doctors', $key, $this->cacheTtl('doctors'), function () use ($filters) {
+            if ($this->isCircuitOpen()) {
+                throw new CmsApiException;
+            }
+
             try {
                 $response = $this->apiRequest()->get("{$this->baseUrl}/doctors", $filters);
+                $this->recordCmsOutcome('doctors', $response);
                 $rows = $response->json('data');
                 if (! $response->successful() || ! is_array($rows)) {
                     throw new CmsApiException($response->status());
@@ -335,6 +488,7 @@ class CmsApiService
             } catch (CmsApiException $e) {
                 throw $e;
             } catch (\Exception $e) {
+                $this->recordCmsOutcome('doctors', $e);
                 Log::warning('CMS doctor list unavailable', ['exception_type' => get_class($e)]);
                 throw new CmsApiException;
             }
@@ -348,8 +502,13 @@ class CmsApiService
         $key = 'cms_doctor_'.$locale.'_'.hash('sha256', $code);
 
         return $this->rememberTagged('doctors', $key, $this->cacheTtl('doctors'), function () use ($code, $locale) {
+            if ($this->isCircuitOpen()) {
+                throw new CmsApiException;
+            }
+
             try {
                 $response = $this->apiRequest()->get("{$this->baseUrl}/doctors/".rawurlencode($code), ['lang' => $locale]);
+                $this->recordCmsOutcome('doctors/detail', $response);
                 if ($response->status() === 404) {
                     return null;
                 }
@@ -362,6 +521,7 @@ class CmsApiService
             } catch (CmsApiException $e) {
                 throw $e;
             } catch (\Exception $e) {
+                $this->recordCmsOutcome('doctors/detail', $e);
                 Log::warning('CMS doctor detail unavailable', ['exception_type' => get_class($e)]);
                 throw new CmsApiException;
             }
@@ -381,7 +541,7 @@ class CmsApiService
      */
     public function warmHomeCache(): int
     {
-        if (trim($this->baseUrl) === '') {
+        if (trim($this->baseUrl) === '' || $this->isCircuitOpen()) {
             return 0;
         }
 
@@ -454,17 +614,28 @@ class CmsApiService
                 $this->warmedPoolFailures["{$target['module']}:{$target['cache_key']}"] = true;
             }
 
-            Log::warning('CMS API - Parallel warmHomeCache gagal; memakai fallback kosong untuk request ini.', [
+            $this->recordCmsOutcome('warmHomeCache', $e);
+            Log::warning('CMS API - Parallel warmHomeCache gagal; memakai salinan terakhir untuk request ini.', [
                 'exception_type' => get_class($e),
             ]);
 
             return 0;
         }
 
+        // Satu pool dihitung sebagai satu hasil: cukup satu modul terjangkau untuk membuktikan CMS hidup.
+        $reachable = collect($responses)->first(
+            fn (mixed $response): bool => $response instanceof Response && ! in_array($response->status(), self::UNREACHABLE_STATUSES, true)
+        );
+        $outcome = $reachable ?? collect($responses)->first();
+        if ($outcome instanceof Response || $outcome instanceof \Throwable) {
+            $this->recordCmsOutcome('warmHomeCache', $outcome);
+        }
+
         $warmed = 0;
         foreach ($missing as $alias => $target) {
             $response = $responses[$alias] ?? null;
-            if (! $response instanceof Response || ! $response->successful()) {
+            $data = $response instanceof Response && $response->successful() ? $response->json('data') : null;
+            if (! is_array($data)) {
                 $this->warmedPoolFailures["{$target['module']}:{$target['cache_key']}"] = true;
                 Log::warning('CMS API - Modul Beranda gagal dihangatkan pada pool paralel.', [
                     'module' => $target['module'],
@@ -475,16 +646,8 @@ class CmsApiService
                 continue;
             }
 
-            $data = $response->json('data', []);
-            if (is_array($data)) {
-                $this->putTaggedCache(
-                    $target['module'],
-                    $target['cache_key'],
-                    $data,
-                    $this->cacheTtl($target['module'])
-                );
-                $warmed++;
-            }
+            $this->storeWithLastGood($target['module'], $target['cache_key'], $data);
+            $warmed++;
         }
 
         return $warmed;
@@ -502,37 +665,9 @@ class CmsApiService
     public function getNews(array $filters = []): array
     {
         $locale = app()->getLocale();
-        // Parameter filters dan locale disertakan pada cache key agar spesifik
         $cacheKey = "cms_news_{$locale}_".md5(serialize($filters));
-        $ttl = $this->cacheTtl('news');
 
-        if ($this->isWarmedPoolFailure('news', $cacheKey)) {
-            return [];
-        }
-
-        return $this->rememberTagged('news', $cacheKey, $ttl, function () use ($filters, $locale) {
-            try {
-                $requestLocale = $this->normalizedLocale($locale);
-                $response = $this->apiRequest()->get("{$this->baseUrl}/news", array_merge(['lang' => $requestLocale], $filters));
-
-                if ($response->successful()) {
-                    // Tergantung pada format response API CMS, biasanya dibungkus key 'data'
-                    return $response->json('data', []);
-                }
-
-                Log::warning('CMS API - Gagal mengambil daftar News', [
-                    'status' => $response->status(),
-                    'body' => $response->body(),
-                ]);
-
-                return [];
-
-            } catch (\Exception $e) {
-                Log::error('CMS API - Error saat fetch News', ['error' => $e->getMessage()]);
-
-                return [];
-            }
-        });
+        return $this->fetchList('news', $cacheKey, 'news', array_merge(['lang' => $this->normalizedLocale($locale)], $filters));
     }
 
     /**
@@ -542,25 +677,9 @@ class CmsApiService
     {
         $locale = $localeOverride ?? app()->getLocale();
         $cacheKey = "cms_news_slug_{$locale}_{$slug}";
-        $ttl = $this->cacheTtl('news');
 
-        return $this->rememberTagged('news', $cacheKey, $ttl, function () use ($slug, $locale) {
-            try {
-                $response = $this->apiRequest()
-                    ->withHeaders(['Accept-Language' => $locale])
-                    ->get("{$this->baseUrl}/news/{$slug}", ['lang' => $locale]);
-
-                if ($response->successful()) {
-                    return $response->json('data', null);
-                }
-
-                return null;
-            } catch (\Exception $e) {
-                Log::error("CMS API - Error saat fetch News Slug {$slug}", ['error' => $e->getMessage()]);
-
-                return null;
-            }
-        });
+        return $this->rememberTagged('news', $cacheKey, $this->cacheTtl('news'),
+            fn (): ?array => $this->fetchCmsData("news/{$slug}", ['lang' => $locale]));
     }
 
     /**
@@ -570,28 +689,8 @@ class CmsApiService
     {
         $locale = app()->getLocale();
         $cacheKey = "cms_articles_{$locale}_".md5(serialize($filters));
-        $ttl = $this->cacheTtl('articles');
 
-        if ($this->isWarmedPoolFailure('articles', $cacheKey)) {
-            return [];
-        }
-
-        return $this->rememberTagged('articles', $cacheKey, $ttl, function () use ($filters, $locale) {
-            try {
-                $requestLocale = $this->normalizedLocale($locale);
-                $response = $this->apiRequest()->get("{$this->baseUrl}/articles", array_merge(['lang' => $requestLocale], $filters));
-
-                if ($response->successful()) {
-                    return $response->json('data', []);
-                }
-
-                return [];
-            } catch (\Exception $e) {
-                Log::error('CMS API - Error saat fetch Articles', ['error' => $e->getMessage()]);
-
-                return [];
-            }
-        });
+        return $this->fetchList('articles', $cacheKey, 'articles', array_merge(['lang' => $this->normalizedLocale($locale)], $filters));
     }
 
     /**
@@ -601,24 +700,9 @@ class CmsApiService
     {
         $locale = app()->getLocale();
         $cacheKey = "cms_article_{$locale}_{$id}";
-        $ttl = $this->cacheTtl('articles');
 
-        return $this->rememberTagged('articles', $cacheKey, $ttl, function () use ($id, $locale) {
-            try {
-                $requestLocale = $this->normalizedLocale($locale);
-                $response = $this->apiRequest()->get("{$this->baseUrl}/articles/{$id}", ['lang' => $requestLocale]);
-
-                if ($response->successful()) {
-                    return $response->json('data', null);
-                }
-
-                return null;
-            } catch (\Exception $e) {
-                Log::error("CMS API - Error saat fetch Article ID {$id}", ['error' => $e->getMessage()]);
-
-                return null;
-            }
-        });
+        return $this->rememberTagged('articles', $cacheKey, $this->cacheTtl('articles'),
+            fn (): ?array => $this->fetchCmsData("articles/{$id}", ['lang' => $this->normalizedLocale($locale)]));
     }
 
     /**
@@ -630,25 +714,9 @@ class CmsApiService
     {
         $locale = $localeOverride ?? app()->getLocale();
         $cacheKey = "cms_article_slug_{$locale}_{$slug}";
-        $ttl = $this->cacheTtl('articles');
 
-        return $this->rememberTagged('articles', $cacheKey, $ttl, function () use ($slug, $locale) {
-            try {
-                $response = $this->apiRequest()
-                    ->withHeaders(['Accept-Language' => $locale])
-                    ->get("{$this->baseUrl}/articles/{$slug}", ['lang' => $locale]);
-
-                if ($response->successful()) {
-                    return $response->json('data', null);
-                }
-
-                return null;
-            } catch (\Exception $e) {
-                Log::error("CMS API - Error saat fetch Article Slug {$slug}", ['error' => $e->getMessage()]);
-
-                return null;
-            }
-        });
+        return $this->rememberTagged('articles', $cacheKey, $this->cacheTtl('articles'),
+            fn (): ?array => $this->fetchCmsData("articles/{$slug}", ['lang' => $locale]));
     }
 
     /**
@@ -658,27 +726,8 @@ class CmsApiService
     {
         $locale = app()->getLocale();
         $cacheKey = "cms_promotions_{$locale}_".md5(serialize($filters));
-        $ttl = $this->cacheTtl('promotions');
 
-        if ($this->isWarmedPoolFailure('promotions', $cacheKey)) {
-            return [];
-        }
-
-        return $this->rememberTagged('promotions', $cacheKey, $ttl, function () use ($filters, $locale) {
-            try {
-                $requestLocale = $this->normalizedLocale($locale);
-                $response = $this->apiRequest()->get("{$this->baseUrl}/promotions", array_merge(['lang' => $requestLocale], $filters));
-                if ($response->successful()) {
-                    return $response->json('data', []);
-                }
-
-                return [];
-            } catch (\Exception $e) {
-                Log::error('CMS API - Error saat fetch Promotions', ['error' => $e->getMessage()]);
-
-                return [];
-            }
-        });
+        return $this->fetchList('promotions', $cacheKey, 'promotions', array_merge(['lang' => $this->normalizedLocale($locale)], $filters));
     }
 
     /**
@@ -688,23 +737,9 @@ class CmsApiService
     {
         $locale = app()->getLocale();
         $cacheKey = "cms_promotion_{$locale}_{$id}";
-        $ttl = $this->cacheTtl('promotions');
 
-        return $this->rememberTagged('promotions', $cacheKey, $ttl, function () use ($id, $locale) {
-            try {
-                $requestLocale = $this->normalizedLocale($locale);
-                $response = $this->apiRequest()->get("{$this->baseUrl}/promotions/{$id}", ['lang' => $requestLocale]);
-                if ($response->successful()) {
-                    return $response->json('data', null);
-                }
-
-                return null;
-            } catch (\Exception $e) {
-                Log::error("CMS API - Error saat fetch Promotion ID {$id}", ['error' => $e->getMessage()]);
-
-                return null;
-            }
-        });
+        return $this->rememberTagged('promotions', $cacheKey, $this->cacheTtl('promotions'),
+            fn (): ?array => $this->fetchCmsData("promotions/{$id}", ['lang' => $this->normalizedLocale($locale)]));
     }
 
     /**
@@ -714,27 +749,8 @@ class CmsApiService
     {
         $locale = app()->getLocale();
         $cacheKey = "cms_facilities_{$locale}_".md5(serialize($filters));
-        $ttl = $this->cacheTtl('facilities');
 
-        if ($this->isWarmedPoolFailure('facilities', $cacheKey)) {
-            return [];
-        }
-
-        return $this->rememberTagged('facilities', $cacheKey, $ttl, function () use ($filters, $locale) {
-            try {
-                $requestLocale = $this->normalizedLocale($locale);
-                $response = $this->apiRequest()->get("{$this->baseUrl}/facilities", array_merge(['lang' => $requestLocale], $filters));
-                if ($response->successful()) {
-                    return $response->json('data', []);
-                }
-
-                return [];
-            } catch (\Exception $e) {
-                Log::error('CMS API - Error saat fetch Facilities', ['error' => $e->getMessage()]);
-
-                return [];
-            }
-        });
+        return $this->fetchList('facilities', $cacheKey, 'facilities', array_merge(['lang' => $this->normalizedLocale($locale)], $filters));
     }
 
     /**
@@ -744,23 +760,9 @@ class CmsApiService
     {
         $locale = app()->getLocale();
         $cacheKey = "cms_facility_{$locale}_{$slug}";
-        $ttl = $this->cacheTtl('facilities');
 
-        return $this->rememberTagged('facilities', $cacheKey, $ttl, function () use ($slug, $locale) {
-            try {
-                $requestLocale = $this->normalizedLocale($locale);
-                $response = $this->apiRequest()->get("{$this->baseUrl}/facilities/{$slug}", ['lang' => $requestLocale]);
-                if ($response->successful()) {
-                    return $response->json('data', null);
-                }
-
-                return null;
-            } catch (\Exception $e) {
-                Log::error("CMS API - Error saat fetch Facility Slug {$slug}", ['error' => $e->getMessage()]);
-
-                return null;
-            }
-        });
+        return $this->rememberTagged('facilities', $cacheKey, $this->cacheTtl('facilities'),
+            fn (): ?array => $this->fetchCmsData("facilities/{$slug}", ['lang' => $this->normalizedLocale($locale)]));
     }
 
     /**
@@ -770,23 +772,8 @@ class CmsApiService
     {
         $locale = app()->getLocale();
         $cacheKey = "cms_room_facilities_{$locale}_".md5(serialize($filters));
-        $ttl = $this->cacheTtl('room_facilities');
 
-        return $this->rememberTagged('room_facilities', $cacheKey, $ttl, function () use ($filters, $locale) {
-            try {
-                $requestLocale = $this->normalizedLocale($locale);
-                $response = $this->apiRequest()->get("{$this->baseUrl}/room-facilities", array_merge(['lang' => $requestLocale], $filters));
-                if ($response->successful()) {
-                    return $response->json('data', []);
-                }
-
-                return [];
-            } catch (\Exception $e) {
-                Log::error('CMS API - Error saat fetch Room Facilities', ['error' => $e->getMessage()]);
-
-                return [];
-            }
-        });
+        return $this->fetchList('room_facilities', $cacheKey, 'room-facilities', array_merge(['lang' => $this->normalizedLocale($locale)], $filters));
     }
 
     /**
@@ -796,24 +783,9 @@ class CmsApiService
     {
         $locale = $localeOverride ?? app()->getLocale();
         $cacheKey = "cms_room_facility_{$locale}_{$slug}";
-        $ttl = $this->cacheTtl('room_facilities');
 
-        return $this->rememberTagged('room_facilities', $cacheKey, $ttl, function () use ($slug, $locale) {
-            try {
-                $response = $this->apiRequest()
-                    ->withHeaders(['Accept-Language' => $locale])
-                    ->get("{$this->baseUrl}/room-facilities/{$slug}", ['lang' => $locale]);
-                if ($response->successful()) {
-                    return $response->json('data', null);
-                }
-
-                return null;
-            } catch (\Exception $e) {
-                Log::error("CMS API - Error saat fetch Room Facility Slug {$slug}", ['error' => $e->getMessage()]);
-
-                return null;
-            }
-        });
+        return $this->rememberTagged('room_facilities', $cacheKey, $this->cacheTtl('room_facilities'),
+            fn (): ?array => $this->fetchCmsData("room-facilities/{$slug}", ['lang' => $locale]));
     }
 
     /**
@@ -822,28 +794,8 @@ class CmsApiService
     public function getBannerPromotions(): array
     {
         $locale = app()->getLocale();
-        $cacheKey = "cms_banner_promotions_{$locale}";
-        $ttl = $this->cacheTtl('banner_promotions');
 
-        if ($this->isWarmedPoolFailure('banner_promotions', $cacheKey)) {
-            return [];
-        }
-
-        return $this->rememberTagged('banner_promotions', $cacheKey, $ttl, function () use ($locale) {
-            try {
-                $requestLocale = $this->normalizedLocale($locale);
-                $response = $this->apiRequest()->get("{$this->baseUrl}/banner-promotions", ['lang' => $requestLocale]);
-                if ($response->successful()) {
-                    return $response->json('data', []);
-                }
-
-                return [];
-            } catch (\Exception $e) {
-                Log::error('CMS API - Error saat fetch Banner Promotions', ['error' => $e->getMessage()]);
-
-                return [];
-            }
-        });
+        return $this->fetchList('banner_promotions', "cms_banner_promotions_{$locale}", 'banner-promotions', ['lang' => $this->normalizedLocale($locale)]);
     }
 
     /**
@@ -853,23 +805,8 @@ class CmsApiService
     {
         $locale = app()->getLocale();
         $cacheKey = "cms_online_libraries_{$locale}_".md5(serialize($filters));
-        $ttl = $this->cacheTtl('online_libraries');
 
-        return $this->rememberTagged('online_libraries', $cacheKey, $ttl, function () use ($filters, $locale) {
-            try {
-                $requestLocale = $this->normalizedLocale($locale);
-                $response = $this->apiRequest()->get("{$this->baseUrl}/online-libraries", array_merge(['lang' => $requestLocale], $filters));
-                if ($response->successful()) {
-                    return $response->json('data', []);
-                }
-
-                return [];
-            } catch (\Exception $e) {
-                Log::error('CMS API - Error saat fetch Online Libraries', ['error' => $e->getMessage()]);
-
-                return [];
-            }
-        });
+        return $this->fetchList('online_libraries', $cacheKey, 'online-libraries', array_merge(['lang' => $this->normalizedLocale($locale)], $filters));
     }
 
     /**
@@ -879,25 +816,9 @@ class CmsApiService
     {
         $locale = $localeOverride ?? app()->getLocale();
         $cacheKey = "cms_online_library_slug_{$locale}_{$slug}";
-        $ttl = $this->cacheTtl('online_libraries');
 
-        return $this->rememberTagged('online_libraries', $cacheKey, $ttl, function () use ($slug, $locale) {
-            try {
-                $response = $this->apiRequest()
-                    ->withHeaders(['Accept-Language' => $locale])
-                    ->get("{$this->baseUrl}/online-libraries/{$slug}", ['lang' => $locale]);
-
-                if ($response->successful()) {
-                    return $response->json('data', null);
-                }
-
-                return null;
-            } catch (\Exception $e) {
-                Log::error("CMS API - Error saat fetch Online Library Slug {$slug}", ['error' => $e->getMessage()]);
-
-                return null;
-            }
-        });
+        return $this->rememberTagged('online_libraries', $cacheKey, $this->cacheTtl('online_libraries'),
+            fn (): ?array => $this->fetchCmsData("online-libraries/{$slug}", ['lang' => $locale]));
     }
 
     /**
@@ -922,6 +843,23 @@ class CmsApiService
         return $this->submitPatientForm('questionnaires/'.$type, $payload);
     }
 
+    /**
+     * Kiriman pasien yang hilang karena gangguan CMS dicatat sebagai error agar terlihat di produksi.
+     * Penolakan isian atau kuota (404/422/429) sudah dijelaskan ke pasien, jadi cukup warning.
+     *
+     * @param  array{http_code: int, endpoint?: string, token_hash?: string}  $context
+     */
+    private function logUnconfirmedSubmission(string $message, array $context): void
+    {
+        if (in_array($context['http_code'], [404, 422, 429], true)) {
+            Log::warning($message, $context);
+
+            return;
+        }
+
+        Log::error($message, $context);
+    }
+
     /** Jangan retry POST otomatis: belum ada kontrak idempotency lintas aplikasi. */
     private function submitPatientForm(string $path, array $payload, bool $requiresTicket = false): array
     {
@@ -936,7 +874,7 @@ class CmsApiService
                     'message' => __('Data berhasil dikirimkan.'),
                 ];
             }
-            Log::warning('CMS patient submission was not confirmed', ['endpoint' => $path, 'http_code' => $response->status()]);
+            $this->logUnconfirmedSubmission('CMS patient submission was not confirmed', ['endpoint' => $path, 'http_code' => $response->status()]);
             $status = in_array($response->status(), [422, 429], true) ? $response->status() : 503;
 
             return [
@@ -949,7 +887,7 @@ class CmsApiService
             ];
         } catch (\Exception $e) {
             // Pesan exception/body HTTP bisa berisi data pasien. Catat jenis kegagalan saja.
-            Log::warning('CMS patient submission unavailable', ['endpoint' => $path, 'exception_type' => get_class($e)]);
+            Log::error('CMS patient submission unavailable', ['endpoint' => $path, 'exception_type' => get_class($e)]);
 
             return [
                 'status' => 'exception',
@@ -1163,7 +1101,7 @@ class CmsApiService
                 ];
             }
 
-            Log::warning('CMS dynamic form upload was not confirmed', [
+            $this->logUnconfirmedSubmission('CMS dynamic form upload was not confirmed', [
                 'token_hash' => substr(hash('sha256', $token), 0, 12),
                 'http_code' => $response->status(),
             ]);
@@ -1183,7 +1121,7 @@ class CmsApiService
                 },
             ];
         } catch (\Exception $e) {
-            Log::warning('CMS dynamic form upload unavailable', [
+            Log::error('CMS dynamic form upload unavailable', [
                 'token_hash' => substr(hash('sha256', $token), 0, 12),
                 'exception_type' => get_class($e),
             ]);
@@ -1226,7 +1164,7 @@ class CmsApiService
                 ];
             }
 
-            Log::warning('CMS dynamic form submission was not confirmed', [
+            $this->logUnconfirmedSubmission('CMS dynamic form submission was not confirmed', [
                 'token_hash' => substr(hash('sha256', $token), 0, 12),
                 'http_code' => $response->status(),
             ]);
@@ -1246,7 +1184,7 @@ class CmsApiService
                 },
             ];
         } catch (\Exception $e) {
-            Log::warning('CMS dynamic form submission unavailable', [
+            Log::error('CMS dynamic form submission unavailable', [
                 'token_hash' => substr(hash('sha256', $token), 0, 12),
                 'exception_type' => get_class($e),
             ]);
@@ -1336,52 +1274,29 @@ class CmsApiService
     public function getLeadTopics(?string $localeOverride = null): array
     {
         $locale = in_array($localeOverride, ['id', 'en'], true) ? $localeOverride : app()->getLocale();
-        $cacheKey = "cms_lead_topics_{$locale}";
-        $ttl = $this->cacheTtl('lead_topics');
 
-        return $this->rememberTagged('lead_topics', $cacheKey, $ttl, function () use ($locale): array {
-            try {
-                $response = $this->apiRequest()
-                    ->withHeaders(['Accept-Language' => $locale])
-                    ->get("{$this->baseUrl}/lead-topics", ['lang' => $locale]);
-
-                if (! $response->successful()) {
-                    return [];
+        return $this->fetchList('lead_topics', "cms_lead_topics_{$locale}", 'lead-topics', ['lang' => $locale], function (array $items): array {
+            $normalized = [];
+            foreach ($items as $item) {
+                if (! is_array($item)) {
+                    continue;
                 }
 
-                $items = $response->json('data', []);
-                if (! is_array($items)) {
-                    return [];
+                $id = isset($item['id']) ? (int) $item['id'] : 0;
+                $name = isset($item['name']) ? trim((string) $item['name']) : '';
+                if ($id < 1 || $name === '') {
+                    continue;
                 }
 
-                $normalized = [];
-                foreach ($items as $item) {
-                    if (! is_array($item)) {
-                        continue;
-                    }
-
-                    $id = isset($item['id']) ? (int) $item['id'] : 0;
-                    $name = isset($item['name']) ? trim((string) $item['name']) : '';
-                    if ($id < 1 || $name === '') {
-                        continue;
-                    }
-
-                    $normalized[] = [
-                        'id' => $id,
-                        'slug' => isset($item['slug']) ? (string) $item['slug'] : '',
-                        'name' => $name,
-                        'sort_order' => isset($item['sort_order']) ? (int) $item['sort_order'] : 0,
-                    ];
-                }
-
-                return $normalized;
-            } catch (\Exception $e) {
-                Log::warning('CMS API - Error saat fetch CRM Lead Topics', [
-                    'exception_type' => get_class($e),
-                ]);
-
-                return [];
+                $normalized[] = [
+                    'id' => $id,
+                    'slug' => isset($item['slug']) ? (string) $item['slug'] : '',
+                    'name' => $name,
+                    'sort_order' => isset($item['sort_order']) ? (int) $item['sort_order'] : 0,
+                ];
             }
+
+            return $normalized;
         });
     }
 
@@ -1408,7 +1323,7 @@ class CmsApiService
                 ];
             }
 
-            Log::warning('CMS CRM lead submission was not confirmed', [
+            $this->logUnconfirmedSubmission('CMS CRM lead submission was not confirmed', [
                 'endpoint' => 'leads',
                 'http_code' => $response->status(),
             ]);
@@ -1427,7 +1342,7 @@ class CmsApiService
                 },
             ];
         } catch (\Exception $e) {
-            Log::warning('CMS CRM lead submission unavailable', [
+            Log::error('CMS CRM lead submission unavailable', [
                 'endpoint' => 'leads',
                 'exception_type' => get_class($e),
             ]);
@@ -1464,10 +1379,15 @@ class CmsApiService
 
         $fallbackKey = $this->siteThemeFallbackCacheKey();
 
+        if ($this->isCircuitOpen()) {
+            return $this->rememberSiteThemeFallback($cacheKey, $fallbackKey, $ttl);
+        }
+
         try {
             $response = $this->apiRequest()
                 ->timeout(min($this->timeout, 5))
                 ->get("{$this->baseUrl}/site-theme");
+            $this->recordCmsOutcome('site-theme', $response);
 
             if ($response->successful()) {
                 $data = $response->json('data');
@@ -1501,14 +1421,27 @@ class CmsApiService
                 'http_code' => $response->status(),
             ]);
         } catch (\Exception $e) {
+            $this->recordCmsOutcome('site-theme', $e);
             Log::warning('CMS API - Site Theme sementara tidak tersedia', [
                 'exception_type' => get_class($e),
             ]);
         }
 
-        $lastGood = Cache::get($fallbackKey);
+        return $this->rememberSiteThemeFallback($cacheKey, $fallbackKey, $ttl);
+    }
 
-        return is_array($lastGood) && $lastGood !== [] ? $lastGood : null;
+    /**
+     * Pakai tema terakhir yang berhasil dan ingat sebentar, karena tema dibaca di setiap halaman.
+     *
+     * @return ?array<string, mixed>
+     */
+    protected function rememberSiteThemeFallback(string $cacheKey, string $fallbackKey, int $ttl): ?array
+    {
+        $lastGood = Cache::get($fallbackKey);
+        $theme = is_array($lastGood) && $lastGood !== [] ? $lastGood : null;
+        $this->putTaggedCache('site_themes', $cacheKey, $theme ?? ['__empty' => true], min($ttl, self::SITE_THEME_RETRY_SECONDS));
+
+        return $theme;
     }
 
     /**
@@ -1605,29 +1538,15 @@ class CmsApiService
             return $cached;
         }
 
-        try {
-            $response = $this->apiRequest()
-                ->timeout(min($this->timeout, 5))
-                ->get("{$this->baseUrl}/questionnaires/schema");
+        $schema = $this->fetchCmsData('questionnaires/schema', [], min($this->timeout, 5));
+        if (! empty($schema['units'])) {
+            $this->storeWithLastGood('questionnaires', $cacheKey, $schema);
 
-            if ($response->successful()) {
-                $data = $response->json('data');
-                if (is_array($data) && ! empty($data['units'])) {
-                    $this->putTaggedCache('questionnaires', $cacheKey, $data, $this->cacheTtl('questionnaires'));
-
-                    return $data;
-                }
-            }
-
-            Log::warning('CMS API - Gagal mengambil skema kuesioner kepuasan', [
-                'http_code' => $response->status(),
-            ]);
-        } catch (\Throwable $e) {
-            Log::warning('CMS API - Skema kuesioner sementara tidak tersedia', [
-                'exception_type' => get_class($e),
-            ]);
+            return $schema;
         }
 
-        return null;
+        $lastGood = $this->getTaggedCache('questionnaires', $cacheKey.self::LAST_GOOD_SUFFIX);
+
+        return is_array($lastGood) ? $lastGood : null;
     }
 }

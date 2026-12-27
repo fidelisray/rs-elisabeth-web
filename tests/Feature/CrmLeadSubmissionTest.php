@@ -194,14 +194,17 @@ class CrmLeadSubmissionTest extends TestCase
             ->assertStatus(503)
             ->assertJsonPath('success', false);
 
-        Log::shouldHaveReceived('warning')->atLeast()->twice()->withArgs(function (string $message, array $context): bool {
+        $hasNoPii = function (string $message, array $context): bool {
             $serialized = $message.' '.json_encode($context, JSON_THROW_ON_ERROR);
 
             return ! str_contains($serialized, 'PiiSecretPatientName')
                 && ! str_contains($serialized, '081299998888')
                 && ! str_contains($serialized, 'pii.patient@example.test')
                 && ! str_contains($serialized, 'PII_SECRET_COMPLAINT_TEXT');
-        });
+        };
+        // Penolakan kuota cukup warning; kiriman yang hilang karena gangguan CMS harus error.
+        Log::shouldHaveReceived('warning')->once()->withArgs($hasNoPii);
+        Log::shouldHaveReceived('error')->once()->withArgs($hasNoPii);
     }
 
     public function test_public_pages_hide_crm_lead_triggers_and_modal_while_preserving_whatsapp_ctas(): void

@@ -2,12 +2,35 @@
 
 namespace App\Http\Requests;
 
+use App\Services\QuestionnaireService;
 use App\Support\QuestionnaireDefinition;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class StoreQuestionnaireRequest extends FormRequest
 {
+    /** @var ?array<string, mixed> */
+    private ?array $unitSchema = null;
+
+    /**
+     * Skema yang sama dengan yang dipakai untuk menampilkan formulir, agar jawaban pasien
+     * atas pertanyaan yang diubah di CMS tidak ditolak.
+     *
+     * @return array<string, mixed>
+     */
+    private function unitSchema(): array
+    {
+        return $this->unitSchema ??= app(QuestionnaireService::class)->resolveUnitSchema($this->getQuestionnaireType());
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function questionCodes(): array
+    {
+        return array_column($this->unitSchema()['questions'], 'name');
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -28,19 +51,20 @@ class StoreQuestionnaireRequest extends FormRequest
     public function rules(): array
     {
         $type = $this->getQuestionnaireType();
+        $schema = $this->unitSchema();
         $rules = [
             'hp_website' => ['nullable', 'size:0'],
             'questionnaire_type' => ['nullable', 'string', Rule::in([$type])],
             'source' => ['nullable', 'string', Rule::in(['qr_barcode', 'web_public'])],
-            'age_group' => ['required', Rule::in(['< 15 tahun', '15 - 64 tahun', '> 64 tahun'])],
-            'gender' => ['required', Rule::in(['Laki-laki', 'Perempuan'])],
-            'payment_method' => ['required', Rule::in(['Tunai', 'BPJS Kesehatan', 'Asuransi', 'Jaminan Perusahaan'])],
-            'suggestions' => $type === 'rawat-jalan'
+            'age_group' => ['required', Rule::in($schema['demographics']['age_groups'])],
+            'gender' => ['required', Rule::in($schema['demographics']['genders'])],
+            'payment_method' => ['required', Rule::in($schema['demographics']['payments'])],
+            'suggestions' => $schema['is_suggestion_required']
                 ? ['required', 'string', 'min:3', 'max:3000']
                 : ['nullable', 'string', 'max:3000'],
         ];
-        foreach (QuestionnaireDefinition::QUESTIONS[$type] ?? [] as $code => $scale) {
-            $rules[$code] = ['required', 'string', Rule::in(QuestionnaireDefinition::SCALES[$scale])];
+        foreach ($schema['questions'] as $question) {
+            $rules[$question['name']] = ['required', 'string', Rule::in($schema['scales'][$question['scale']])];
         }
 
         return $rules;
@@ -49,7 +73,8 @@ class StoreQuestionnaireRequest extends FormRequest
     public function messages(): array
     {
         $type = $this->getQuestionnaireType();
-        $meta = QuestionnaireDefinition::fieldMetadata($type);
+        $schema = $this->unitSchema();
+        $meta = QuestionnaireDefinition::fieldMetadata($type, $schema['suggestion_prompt'], $schema['questions']);
 
         $messages = [
             'hp_website.size' => __('Terdeteksi aktivitas bot yang tidak valid.'),
@@ -71,7 +96,7 @@ class StoreQuestionnaireRequest extends FormRequest
             'suggestions.required' => __(':section (:question) - :reason', [
                 'section' => __('Saran & Masukan'),
                 'question' => $meta['suggestions']['text'] ?? __('Saran & Masukan'),
-                'reason' => __('Mohon tuliskan saran atau masukan Anda untuk peningkatan layanan rawat jalan kami.'),
+                'reason' => QuestionnaireDefinition::suggestionRequiredReason($type),
             ]),
             'suggestions.min' => __(':section - :reason', [
                 'section' => __('Saran & Masukan'),
@@ -84,7 +109,7 @@ class StoreQuestionnaireRequest extends FormRequest
         ];
 
         $idx = 1;
-        foreach (array_keys(QuestionnaireDefinition::QUESTIONS[$type] ?? []) as $code) {
+        foreach ($this->questionCodes() as $code) {
             $numStr = (string) $idx;
             $questionText = $meta[$code]['text'] ?? $code;
             $messages["{$code}.required"] = __('Pertanyaan :number (:question) - :reason', [

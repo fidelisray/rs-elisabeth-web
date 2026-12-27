@@ -30,6 +30,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | CMS API Circuit Breaker
+    |--------------------------------------------------------------------------
+    | Setelah beberapa kali berturut-turut CMS tidak terjangkau, panggilan baca
+    | dihentikan sementara agar worker PHP-FPM tidak habis menunggu timeout.
+    | Pengiriman formulir pasien tidak terpengaruh.
+    */
+    'circuit_breaker' => [
+        'failure_threshold' => max(1, (int) env('CMS_API_CIRCUIT_THRESHOLD', 3)),
+        'cooldown_seconds' => max(5, (int) env('CMS_API_CIRCUIT_COOLDOWN_SECONDS', 30)),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | CMS API Cache TTL (detik)
     |--------------------------------------------------------------------------
     | Lama penyimpanan respons API CMS di dalam cache, dikelompokkan per modul.

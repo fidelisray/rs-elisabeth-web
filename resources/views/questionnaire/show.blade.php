@@ -73,7 +73,7 @@
                         {{-- FORMULIR PENGISIAN --}}
                         @else
                         @php
-                            $fieldMeta = \App\Support\QuestionnaireDefinition::fieldMetadata($type, $suggestionPrompt ?? null);
+                            $fieldMeta = \App\Support\QuestionnaireDefinition::fieldMetadata($type, $suggestionPrompt ?? null, $questions);
                         @endphp
                         <div class="questionnaire-main-card">
 
@@ -94,7 +94,7 @@
                                 tabindex="-1"
                                 data-label-question-prefix="{{ __('Pertanyaan') }}"
                                 data-label-default-required="{{ __('Mohon pilih salah satu penilaian pada pertanyaan ini.') }}"
-                                data-label-suggestions-required="{{ __('Mohon tuliskan saran atau masukan Anda untuk peningkatan layanan rawat jalan kami.') }}"
+                                data-label-suggestions-required="{{ \App\Support\QuestionnaireDefinition::suggestionRequiredReason($type) }}"
                                 data-label-suggestions-min="{{ __('Saran atau masukan minimal memuat :min karakter.', ['min' => 3]) }}"
                             >
                                 <div class="questionnaire-error-summary-header">
@@ -337,7 +337,7 @@
                                     data-is-required="{{ $isSuggestionRequired ? '1' : '0' }}"
                                     data-question-badge="{{ __('Saran & Masukan') }}"
                                     data-question-title="{{ __($suggestionPrompt) }}"
-                                    data-required-reason="{{ __('Mohon tuliskan saran atau masukan Anda untuk peningkatan layanan rawat jalan kami.') }}"
+                                    data-required-reason="{{ \App\Support\QuestionnaireDefinition::suggestionRequiredReason($type) }}"
                                 >
                                     <label for="suggestions" class="question-text d-block">
                                         {{ __($suggestionPrompt) }}
@@ -356,7 +356,7 @@
                                               {{ $isSuggestionRequired ? 'required' : '' }}>{{ old('suggestions') }}</textarea>
                                     <div class="d-flex justify-content-between align-items-center mt-1">
                                         @if($isSuggestionRequired)
-                                        <small class="text-muted">{{ __('Wajib diisi untuk membantu kami mengevaluasi layanan rawat jalan.') }}</small>
+                                        <small class="text-muted">{{ $type === 'rawat-jalan' ? __('Wajib diisi untuk membantu kami mengevaluasi layanan rawat jalan.') : __('Wajib diisi untuk membantu kami mengevaluasi layanan.') }}</small>
                                         @else
                                         <small class="text-muted">{{ __('Masukan Anda akan menjadi bahan pertimbangan utama kami.') }}</small>
                                         @endif

@@ -39,16 +39,16 @@ class StagingHardeningTest extends TestCase
         $router = $this->app->make(Router::class);
 
         $protectedRouteNames = [
-            'feedback.store',
-            'questionnaire.igd.store',
-            'questionnaire.rawat-jalan.store',
-            'questionnaire.rawat-inap.store',
+            'feedback.store' => 'throttle:feedback',
+            'questionnaire.igd.store' => 'throttle:questionnaire-igd',
+            'questionnaire.rawat-jalan.store' => 'throttle:questionnaire-rawat-jalan',
+            'questionnaire.rawat-inap.store' => 'throttle:questionnaire-rawat-inap',
         ];
 
-        foreach ($protectedRouteNames as $routeName) {
+        foreach ($protectedRouteNames as $routeName => $limiter) {
             $route = $router->getRoutes()->getByName($routeName);
             $this->assertNotNull($route, "Route {$routeName} should exist.");
-            $this->assertContains('throttle:15,1', $route->gatherMiddleware(), "Route {$routeName} must enforce throttle:15,1.");
+            $this->assertContains($limiter, $route->gatherMiddleware(), "Route {$routeName} must enforce {$limiter}.");
         }
 
         Http::preventStrayRequests();

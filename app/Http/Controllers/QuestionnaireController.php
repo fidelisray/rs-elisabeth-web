@@ -273,7 +273,7 @@ class QuestionnaireController extends Controller
     protected function handleStore(string $type, StoreQuestionnaireRequest $request): JsonResponse|RedirectResponse
     {
         $validatedData = $request->validated();
-        $result = $this->questionnaireService->sendQuestionnaire($type, $validatedData);
+        $result = $this->questionnaireService->sendQuestionnaire($type, $validatedData, $request->questionCodes());
 
         if ($request->expectsJson() || $request->ajax()) {
             if ($result['success'] ?? false) {

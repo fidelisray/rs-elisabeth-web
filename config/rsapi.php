@@ -4,7 +4,8 @@ return [
     'enabled' => (bool) env('RS_API_ENABLED', true),
     'base_url' => env('RS_API_BASE_URL'),
     'api_key' => env('RS_API_KEY'),
-    'timeout' => env('RS_API_TIMEOUT'),
+    // Nilai kosong atau 0 berarti tanpa batas waktu di Guzzle, jadi selalu kembali ke 10 detik.
+    'timeout' => (int) env('RS_API_TIMEOUT') ?: 10,
     'medin_endpoint' => env('RS_MEDIN_ENDPOINT'),
     'medin_consid' => env('RS_MEDIN_API_CONSID'),
     'medin_secretkey' => env('RS_MEDIN_API_SECRETKEY'),

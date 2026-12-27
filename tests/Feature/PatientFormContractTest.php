@@ -47,13 +47,16 @@ class PatientFormContractTest extends TestCase
         foreach (QuestionnaireDefinition::QUESTIONS as $type => $questions) {
             $data = ['age_group' => '15 - 64 tahun', 'gender' => 'Perempuan', 'payment_method' => 'Tunai',
                 'suggestions' => 'Saran uji', 'hp_website' => '', 'questionnaire_type' => $type, 'unknown_field' => 'not-a-rating'];
-            foreach ($questions as $code => $scale) $data[$code] = QuestionnaireDefinition::SCALES[$scale][3];
-            $this->assertTrue(app(QuestionnaireService::class)->sendQuestionnaire($type, $data)['success']);
+            foreach ($questions as $code => $scale) {
+                $data[$code] = QuestionnaireDefinition::SCALES[$scale][3];
+            }
+            $this->assertTrue(app(QuestionnaireService::class)->sendQuestionnaire($type, $data, array_keys($questions))['success']);
         }
         Http::assertSentCount(3);
         Http::assertSent(function ($request) {
             $payload = json_decode($request->body(), true);
             $type = $payload['questionnaire_type'];
+
             return array_keys($payload['ratings']) === array_keys(QuestionnaireDefinition::QUESTIONS[$type])
                 && ! isset($payload['ratings']['questionnaire_type'], $payload['ratings']['unknown_field']);
         });

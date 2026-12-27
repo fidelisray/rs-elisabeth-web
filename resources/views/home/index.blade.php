@@ -17,6 +17,7 @@
         'resources/css/app-section.css',
         'resources/css/top-bar.css',
         'resources/css/promo-banner.css',
+        'resources/css/promotions.css',
         'resources/css/customer-info-section.css',
         'resources/css/faq-section.css'
       ])
@@ -380,38 +381,10 @@
                 <div class="divider"></div>
             </div>
             <div class="container pb-5">
-                <div class="row g-4 justify-content-center" id="promoTrack">
+                <div class="row g-4 justify-content-center promo-page" id="promoTrack">
                     @forelse($promotions as $promo)
-                        @php
-                            $promoImg = !empty($promo->image_url) ? $promo->image_url : asset('images/placeholder.jpg');
-                            $promoTitle = $promo->title ?? __('Promo');
-                            $promoDesc = $promo->description ?? __('Penawaran spesial dari RS St. Elisabeth Semarang.');
-                            $promoWaText = __('Halo, saya ingin memesan promo :title', ['title' => $promoTitle]);
-                            $promoWaUrl = 'https://wa.me/' . config('services.whatsapp.number') . '?text=' . urlencode($promoWaText);
-                        @endphp
                         <div class="col-md-6 col-lg-4">
-                            <div class="promo-card" 
-                                 data-bs-toggle="modal" 
-                                 data-bs-target="#promoModal" 
-                                 data-promo-id="{{ $promo->id }}"
-                                 data-promo-slug="{{ $promo->slug ?? '' }}"
-                                 data-title="{{ $promoTitle }}" 
-                                 data-desc="{{ $promoDesc }}" 
-                                 data-img="{{ $promoImg }}"
-                                 data-wa-url="{{ $promoWaUrl }}">
-                                <div class="card h-100">
-                                    <div class="promo-img-wrapper">
-                                        <img src="{{ $promoImg }}" class="card-img-top promo-card-img" alt="{{ $promoTitle }}" loading="lazy">
-                                    </div>
-                                    <div class="card-body d-flex flex-column p-4">
-                                        <h5 class="card-title fw-bold text-primary mb-2" style="text-transform: capitalize;">{{ $promoTitle }}</h5>
-                                        <p class="card-text text-muted small flex-grow-1">{{ Str::limit($promo->excerpt ?? strip_tags($promoDesc), 90) }}</p>
-                                        <div class="mt-3 text-end">
-                                            <span class="text-secondary fw-semibold small">{{ __('Lihat Detail') }} <i class="fa-solid fa-arrow-right ms-1"></i></span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            <x-promotions.promo-card :promotion="$promo" />
                         </div>
                     @empty
                     <div class="col-12">

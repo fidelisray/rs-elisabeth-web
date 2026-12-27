@@ -189,7 +189,7 @@ class GlossarySearchTest extends TestCase
         $hyphens->assertJsonPath('total', 0);
         $hyphens->assertJsonPath('items', []);
 
-        $regexChars = $this->getJson('/glosarium/cari?q=' . urlencode('[a-z]+(diabetes)*'));
+        $regexChars = $this->getJson('/glosarium/cari?q='.urlencode('[a-z]+(diabetes)*'));
         $regexChars->assertStatus(200);
         $regexChars->assertJsonPath('mode', 'search');
         $regexChars->assertJsonPath('total', 0);
@@ -257,7 +257,7 @@ class GlossarySearchTest extends TestCase
     {
         $route = app('router')->getRoutes()->getByName('glossary.search');
         $this->assertNotNull($route);
-        $this->assertContains('throttle:120,1', $route->gatherMiddleware());
+        $this->assertContains('throttle:glossary-search', $route->gatherMiddleware());
 
         for ($i = 0; $i < 120; $i++) {
             $res = $this->getJson('/glosarium/cari?q=diabetes');

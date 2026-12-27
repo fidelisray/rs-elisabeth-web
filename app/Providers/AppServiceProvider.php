@@ -16,6 +16,26 @@ use Illuminate\Support\ServiceProvider;
 class AppServiceProvider extends ServiceProvider
 {
     /**
+     * Kuota per menit per IP untuk setiap fitur publik. Setiap nama punya hitungan sendiri,
+     * sehingga memakai satu fitur tidak menghabiskan kuota fitur lain di jaringan yang sama.
+     *
+     * @var array<string, int>
+     */
+    public const PUBLIC_RATE_LIMITS = [
+        'doctor-profile' => 60,
+        'booking' => 60,
+        'content-preview' => 60,
+        'glossary-search' => 120,
+        'crm-leads' => 15,
+        'feedback' => 15,
+        'questionnaire-igd' => 15,
+        'questionnaire-rawat-jalan' => 15,
+        'questionnaire-rawat-inap' => 15,
+        'dynamic-form-uploads' => 20,
+        'dynamic-form-submissions' => 15,
+    ];
+
+    /**
      * Register any application services.
      */
     public function register(): void
@@ -48,5 +68,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->ip());
         });
+
+        foreach (self::PUBLIC_RATE_LIMITS as $name => $perMinute) {
+            RateLimiter::for($name, fn (Request $request): Limit => Limit::perMinute($perMinute)->by($request->ip()));
+        }
     }
 }

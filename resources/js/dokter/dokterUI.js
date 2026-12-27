@@ -40,6 +40,10 @@ export const I18N = {
         doctorNotFoundTitle: "Dokter Tidak Ditemukan",
         doctorNotFoundDesc:
             "Maaf, kami tidak dapat menemukan dokter atau poliklinik yang sesuai dengan pencarian atau filter Anda. Silakan coba kata kunci, spesialisasi, atau poliklinik lain.",
+        doctorsUnavailableTitle: "Data Dokter Belum Dapat Dimuat",
+        doctorsUnavailableDesc:
+            "Maaf, layanan jadwal dokter sedang mengalami gangguan. Silakan coba lagi beberapa saat lagi.",
+        retry: "Coba Lagi",
         loadingDoctors: "Memuat data dokter...",
         modalScheduleNotAvailable:
             "Jadwal praktik belum tersedia untuk saat ini.",
@@ -102,6 +106,10 @@ export const I18N = {
         doctorNotFoundTitle: "Doctor Not Found",
         doctorNotFoundDesc:
             "Sorry, we could not find any doctors or clinics matching your search or filters. Please try a different keyword, specialty, or clinic.",
+        doctorsUnavailableTitle: "Doctor Information Could Not Be Loaded",
+        doctorsUnavailableDesc:
+            "Sorry, the doctor schedule service is temporarily unavailable. Please try again in a moment.",
+        retry: "Try Again",
         loadingDoctors: "Loading doctors data...",
         modalScheduleNotAvailable:
             "Practice schedule is not available at the moment.",
@@ -154,6 +162,14 @@ export function escapeHtml(value) {
                 '"': "&quot;",
                 "'": "&#39;",
             })[character],
+    );
+}
+
+/** Alamat portal RegOnline dari config/services.php, disisipkan oleh halaman dokter. */
+export function getRegOnlineUrl() {
+    return (
+        document.querySelector('meta[name="regonline-url"]')?.content ||
+        "https://regonline.rs-elisabeth.com"
     );
 }
 
@@ -702,9 +718,10 @@ export function createDoctorCard(dokter) {
                                     <span>${t("checkProfile")}</span>
                                 </a>
                                 <a
-                                    href='https://regonline.rs-elisabeth.com/'
+                                    href='${escapeHtml(getRegOnlineUrl())}'
                                     class='btn-buat-janji'
-                                    target='_blank'>
+                                    target='_blank'
+                                    rel='noopener'>
                                     <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
                                     <span>${t("makeAppointment")}</span>
                                 </a>
@@ -927,14 +944,17 @@ export function showError() {
     const container = document.getElementById("daftar-dokter");
     if (container) {
         container.innerHTML = `
-            <div class="doctor-state empty-state-container container text-center py-5 my-4 bg-white rounded-4 shadow-sm" style="max-width: 600px; border: 1px solid rgba(0,0,0,0.05);">
+            <div class="doctor-state empty-state-container container text-center py-5 my-4 bg-white rounded-4 shadow-sm" role="alert" style="max-width: 600px; border: 1px solid rgba(0,0,0,0.05);">
                 <div class="empty-state-icon mb-4">
-                    <i class="fa-solid fa-user-doctor" style="font-size: 4.5rem; color: var(--secondary-color); opacity: 0.2;"></i>
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true" style="font-size: 4.5rem; color: var(--secondary-color); opacity: 0.2;"></i>
                 </div>
-                <h4 class="fw-bold text-dark mb-3">${t("doctorNotFoundTitle")}</h4>
-                <p class="text-muted mb-0 mx-auto" style="max-width: 80%;">
-                    ${t("doctorNotFoundDesc")}
+                <h4 class="fw-bold text-dark mb-3">${t("doctorsUnavailableTitle")}</h4>
+                <p class="text-muted mb-4 mx-auto" style="max-width: 80%;">
+                    ${t("doctorsUnavailableDesc")}
                 </p>
+                <button type="button" class="btn btn-primary-custom" data-retry-doctors>
+                    <i class="fa-solid fa-rotate-right me-2" aria-hidden="true"></i>${t("retry")}
+                </button>
             </div>
         `;
     }
