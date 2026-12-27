@@ -41,6 +41,13 @@ class PatientFormContractTest extends TestCase
         Log::shouldHaveReceived('warning')->once()->with('CMS patient submission was not confirmed', ['endpoint' => 'feedbacks', 'http_code' => 429]);
     }
 
+    public function test_rate_limit_without_retry_information_asks_the_patient_to_wait_a_minute(): void
+    {
+        Http::fake(['https://cms.invalid/api/v1/cms/feedbacks' => Http::response([], 429)]);
+
+        $this->assertSame(60, app(CmsApiService::class)->submitFeedback([])['retry_after']);
+    }
+
     public function test_questionnaire_payload_only_contains_known_rating_fields_for_each_service(): void
     {
         Http::fake(['https://cms.invalid/api/v1/cms/questionnaires/*' => Http::response(['success' => true], 201)]);

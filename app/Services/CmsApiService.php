@@ -1027,6 +1027,14 @@ class CmsApiService
         Log::error($message, $context);
     }
 
+    /** Jeda sebelum mengirim ulang saat CMS menjawab 429; 60 detik bila CMS tidak menyebutkannya. */
+    private function retryAfterSeconds(Response $response): int
+    {
+        $seconds = (int) $response->header('Retry-After');
+
+        return $seconds > 0 ? min(3600, $seconds) : 60;
+    }
+
     /** Jangan retry POST otomatis: belum ada kontrak idempotency lintas aplikasi. */
     private function submitPatientForm(string $path, array $payload, bool $requiresTicket = false): array
     {
@@ -1048,7 +1056,7 @@ class CmsApiService
                 'status' => 'error',
                 'http_code' => $status,
                 'errors' => $status === 422 && is_array($response->json('errors')) ? $response->json('errors') : [],
-                'retry_after' => $status === 429 ? max(1, min(3600, (int) $response->header('Retry-After', '60'))) : null,
+                'retry_after' => $status === 429 ? $this->retryAfterSeconds($response) : null,
                 'message' => $status === 429 ? __('Terlalu banyak pengiriman. Silakan coba lagi nanti.')
                     : ($status === 422 ? __('Data belum dapat diterima. Periksa isian formulir Anda.') : __('Layanan formulir belum tersedia. Silakan coba lagi nanti.')),
             ];
@@ -1279,7 +1287,7 @@ class CmsApiService
                 'status' => 'error',
                 'http_code' => $status,
                 'errors' => $status === 422 && is_array($response->json('errors')) ? $response->json('errors') : [],
-                'retry_after' => $status === 429 ? max(1, min(3600, (int) $response->header('Retry-After', '60'))) : null,
+                'retry_after' => $status === 429 ? $this->retryAfterSeconds($response) : null,
                 'message' => match ($status) {
                     404 => __('Formulir tidak ditemukan.'),
                     429 => __('Terlalu banyak unggahan. Silakan coba lagi nanti.'),
@@ -1342,7 +1350,7 @@ class CmsApiService
                 'status' => 'error',
                 'http_code' => $status,
                 'errors' => $status === 422 && is_array($response->json('errors')) ? $response->json('errors') : [],
-                'retry_after' => $status === 429 ? max(1, min(3600, (int) $response->header('Retry-After', '60'))) : null,
+                'retry_after' => $status === 429 ? $this->retryAfterSeconds($response) : null,
                 'message' => match ($status) {
                     404 => __('Formulir tidak ditemukan.'),
                     429 => __('Terlalu banyak pengiriman. Silakan coba lagi nanti.'),
@@ -1501,7 +1509,7 @@ class CmsApiService
                 'status' => 'error',
                 'http_code' => $status,
                 'errors' => $status === 422 && is_array($response->json('errors')) ? $response->json('errors') : [],
-                'retry_after' => $status === 429 ? max(1, min(3600, (int) $response->header('Retry-After', '60'))) : null,
+                'retry_after' => $status === 429 ? $this->retryAfterSeconds($response) : null,
                 'message' => match ($status) {
                     429 => __('Terlalu banyak pengiriman. Silakan coba lagi nanti.'),
                     422 => __('Data belum dapat diterima. Periksa kembali isian formulir Anda.'),

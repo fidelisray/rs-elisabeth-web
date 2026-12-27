@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\ContentPreviewController;
-// use App\Http\Controllers\HospitalController;
 use App\Http\Controllers\CrmLeadController;
 use App\Http\Controllers\DokterController;
 use App\Http\Controllers\DynamicFormController;
@@ -141,7 +140,6 @@ Route::redirect('/kuisioner/rawat-jalan', '/kuesioner/rawat-jalan');
 Route::redirect('/kuisioner/rawat-inap', '/kuesioner/rawat-inap');
 
 // Glosarium
-// Route::get('/kamus', [HospitalController::class, 'getKamusMedis'])->name('getKamusMedis');
 // Route::prefix('kamus-medis')->name('glossary.')->group(function () {
 Route::prefix('glosarium')->name('glossary.')->group(function () {
     Route::get('/', [GlossaryController::class, 'index'])->name('index');

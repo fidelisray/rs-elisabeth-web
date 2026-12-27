@@ -81,10 +81,7 @@ class DoctorApiService
             'Accept' => 'application/json',
         ])->timeout($this->timeout)
             ->connectTimeout(3)
-            ->retry(2, 100, function ($exception, $request) {
-                return $exception instanceof \Throwable
-                    || ($request->response() && $request->response()->serverError());
-            }, throw: false);
+            ->retry(2, 100, throw: false);
     }
 
     protected function circuitFailureThreshold(): int

@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Services\GlossaryPopularityService;
 use App\Services\GlossarySearchService;
 use App\Services\HospitalApiService;
+use Illuminate\Http\Request;
 
 class GlossaryController extends Controller
 {
@@ -15,7 +15,6 @@ class GlossaryController extends Controller
         protected GlossarySearchService $searchService
     ) {}
 
-    
     /*
     public function index(Request $request) {
 
@@ -34,9 +33,9 @@ class GlossaryController extends Controller
         // Ambil filter huruf dari query string (?letter=A), default 'ALL'
         $rawLetter = $request->query('letter', 'ALL');
         $activeLetter = is_string($rawLetter) ? strtoupper(trim($rawLetter)) : 'ALL';
-        
+
         // Validasi: harus huruf A-Z atau ALL
-        if ($activeLetter !== 'ALL' && !preg_match('/^[A-Z]$/', $activeLetter)) {
+        if ($activeLetter !== 'ALL' && ! preg_match('/^[A-Z]$/', $activeLetter)) {
             $activeLetter = 'ALL';
         }
 
@@ -44,7 +43,7 @@ class GlossaryController extends Controller
         $allItems = $this->apiService->getLocalGlossary();
         $totalTerms = count($allItems);
         $availableLetters = collect($allItems)
-            ->map(fn($item) => strtoupper(substr($item['istilah'], 0, 1)))
+            ->map(fn ($item) => strtoupper(substr($item['istilah'], 0, 1)))
             ->unique()
             ->sort()
             ->values()
@@ -63,7 +62,7 @@ class GlossaryController extends Controller
                 'window_days' => (int) config('glossary.window_days', 30),
             ];
 
-            if (!empty($matchedItems)) {
+            if (! empty($matchedItems)) {
                 $topRelevantTerms = $this->popularityService->getTopRelevantSearchMatches($matchedItems, $keyword);
             } else {
                 $emptySearchLimit = (int) config('glossary.empty_search_limit', 6);
@@ -125,16 +124,16 @@ class GlossaryController extends Controller
      */
     public function show(Request $request, string $term)
     {
-        $all  = $this->apiService->getLocalGlossary();
+        $all = $this->apiService->getLocalGlossary();
         // Pencarian berbasis slug (field 'name' di file JSON) yang sudah di-urlencode,
         // case-insensitive agar "hypertension" dan "Hypertension" sama-sama ditemukan.
         $decodedTerm = strtolower(urldecode($term));
         $sortedAll = collect($all)
-            ->sortBy(fn($entry) => strtolower($entry['istilah']))
+            ->sortBy(fn ($entry) => strtolower($entry['istilah']))
             ->values();
 
         $currentIndex = $sortedAll->search(
-            fn($i) => strtolower($i['slug']) === $decodedTerm
+            fn ($i) => strtolower($i['slug']) === $decodedTerm
                 || strtolower($i['istilah']) === $decodedTerm
         );
 

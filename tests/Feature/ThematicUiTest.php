@@ -139,6 +139,18 @@ class ThematicUiTest extends TestCase
             ->assertDontSee('id="thematicGreetingModal"', false);
     }
 
+    public function test_error_page_follows_the_active_christmas_theme(): void
+    {
+        Http::fake([
+            'http://cms.local.test/api/v1/cms/site-theme*' => Http::response(['data' => $this->christmasCmsPayload()]),
+            'http://cms.local.test/api/v1/cms/*' => Http::response(['message' => 'Not Found'], 404),
+        ]);
+
+        $this->get('/news/berita-yang-tidak-ada')
+            ->assertNotFound()
+            ->assertSee('data-error-theme="christmas"', false);
+    }
+
     public function test_theme_outside_schedule_window_or_inactive_falls_back_to_default(): void
     {
         $now = Carbon::now('Asia/Jakarta');

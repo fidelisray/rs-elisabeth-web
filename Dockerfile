@@ -21,7 +21,7 @@ RUN npm run build
 # Menggunakan Debian 12 (glibc) agar selaras dengan dukungan resmi Tier-1
 # Microsoft ODBC Driver 18 (msodbcsql18) untuk koneksi read-only SQL Server.
 # ==============================================================================
-FROM php:8.4-fpm-bookworm AS fpm_app
+FROM php:8.4.29-fpm-bookworm AS fpm_app
 
 LABEL maintainer="RS Elisabeth" \
       description="PHP-FPM & Scheduler Application Image for RS Elisabeth Web Frontend"
@@ -77,7 +77,7 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
         zip \
         opcache
 
-COPY --from=mlocati/php-extension-installer:latest /usr/bin/install-php-extensions /usr/local/bin/
+COPY --from=mlocati/php-extension-installer:2.13.4 /usr/bin/install-php-extensions /usr/local/bin/
 RUN install-php-extensions pdo_sqlsrv redis \
     && rm -f /usr/local/bin/install-php-extensions \
     && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
@@ -89,7 +89,7 @@ RUN install-php-extensions pdo_sqlsrv redis \
     } > "$PHP_INI_DIR/conf.d/security-hardening.ini"
 
 # 4. Install Composer dari official image (akan dihapus dari image runtime setelah autoload selesai)
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2.11.4 /usr/bin/composer /usr/bin/composer
 
 # 5. Copy konfigurasi Supervisord (PHP-FPM + Laravel Scheduler)
 COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf

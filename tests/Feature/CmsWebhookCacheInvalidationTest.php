@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Services\CmsApiService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class CmsWebhookCacheInvalidationTest extends TestCase
@@ -271,12 +273,12 @@ class CmsWebhookCacheInvalidationTest extends TestCase
     {
         Config::set('cache.default', 'file');
         Cache::store('file')->flush();
-        \Illuminate\Support\Facades\Http::fake([
-            '*' => \Illuminate\Support\Facades\Http::response(['data' => [['id' => 1, 'title' => 'Sample Article']]], 200),
+        Http::fake([
+            '*' => Http::response(['data' => [['id' => 1, 'title' => 'Sample Article']]], 200),
         ]);
 
         try {
-            $service = app(\App\Services\CmsApiService::class);
+            $service = app(CmsApiService::class);
             $articles = $service->getArticles(['id' => 'sample-long-filter-parameter-test']);
             $this->assertNotEmpty($articles);
 

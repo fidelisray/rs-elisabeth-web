@@ -21,7 +21,7 @@
 
     $isChristmas = isset($activeSiteTheme)
         && is_object($activeSiteTheme)
-        && (($activeSiteTheme->theme_key ?? null) === 'christmas');
+        && (($activeSiteTheme->themeKey ?? null) === 'christmas');
 
     $homeHref = '/';
     $doctorHref = '/dokter';

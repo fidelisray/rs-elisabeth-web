@@ -7,6 +7,7 @@ use App\Services\HospitalApiService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class GlossaryPopularTermsTest extends TestCase
@@ -458,7 +459,7 @@ class GlossaryPopularTermsTest extends TestCase
         $this->assertSame(2, (int) DB::table('glossary_term_daily_stats')->where('slug', 'anemia')->value('search_clicks'));
 
         // 3. Fail-open fallback if glossary_term_daily_stats table is unavailable
-        \Illuminate\Support\Facades\Schema::dropIfExists('glossary_term_daily_stats');
+        Schema::dropIfExists('glossary_term_daily_stats');
         app(GlossaryPopularityService::class)->clearRankingCache();
 
         $exploreRes = $this->get('/glosarium');

@@ -56,11 +56,10 @@ Dockerfile
 /playwright-report
 /test-results
 playwright.config.mjs
-replace_navbars.cjs
 switch-env.bat
 switch-env.ps1
 compose.sail.yaml.bak
-vite.config.bak.js
+phpstan.neon
 
 # --- Editor & IDE Files ---
 .vscode
@@ -85,8 +84,6 @@ phpunit.xml
 *.md
 !README.md
 20250727_laporan_analisis_ui
-commit-msg.txt
-commit_msg.txt
 HEADLESS_CMS_CONTEXT.md
 SOP-GIT-REBASE.md
 

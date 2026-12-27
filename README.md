@@ -1,59 +1,115 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Website RS St. Elisabeth Semarang
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Portal web publik RS St. Elisabeth Semarang dalam Bahasa Indonesia dan Inggris. Pengunjung dapat mencari dokter dan membuat janji, membaca berita, artikel, dan promo, melihat ruang perawatan dan fasilitas, membuka kamus medis dan perpustakaan online, serta mengisi kuesioner dan formulir.
 
-## About Laravel
+Aplikasi ini hanya menampilkan konten. Konten dikelola di CMS yang berada di repository terpisah.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Teknologi
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP 8.4, Laravel 12, Blade
+- Vite, Bootstrap 5, GSAP, Font Awesome (semuanya disajikan dari server sendiri)
+- PostgreSQL, atau MySQL/MariaDB pada hosting cPanel
+- Redis untuk cache dan session pada Docker
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Sumber data
 
-## Learning Laravel
+| Sumber | Dipakai untuk | Bila terganggu |
+|---|---|---|
+| CMS API | Berita, artikel, promo, fasilitas, ruang perawatan, dokumen, profil dokter, tema, kuesioner, formulir | Salinan terakhir yang berhasil tetap ditampilkan; halaman tanpa salinan menjawab 503 |
+| SIMRS | Daftar dan jadwal dokter | Jadwal terakhir per spesialisasi tetap ditampilkan |
+| RegOnline | Pendaftaran pasien | Tidak dipanggil langsung; pasien diarahkan dengan tautan terenkripsi |
+| Referensi poliklinik (SQL Server, hanya baca) | Menentukan jadwal yang bisa didaftarkan | Snapshot lokal dipakai |
+| `storage/app/json/glossarium` | Kamus medis | Selalu tersedia |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+CMS mengirim webhook bertanda tangan ke `POST /api/internal/webhook/cache-invalidate` setiap kali konten berubah, sehingga cache yang terkait langsung dihapus.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Menjalankan di komputer lokal
 
-## Laravel Sponsors
+Kebutuhan: PHP 8.4, Composer 2, Node.js 22, dan PostgreSQL.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+composer run setup
+```
 
-### Premium Partners
+Perintah itu memasang dependensi, membuat `.env` dari `.env.example`, menjalankan migrasi, dan membangun aset. Bila database belum siap, isi dulu `DB_*` di `.env`, lalu ulangi.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Dengan Laravel Herd, situs langsung tersedia di `http://rs-elisabeth-web.test`. Jalankan `npm run dev` saat mengubah CSS atau JavaScript.
 
-## Contributing
+### Konfigurasi `.env`
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Setiap kunci dijelaskan di `.env.example`. Kelompok yang perlu diperhatikan:
 
-## Code of Conduct
+| Kunci | Kegunaan |
+|---|---|
+| `CMS_API_*` | Alamat dan kredensial untuk membaca CMS |
+| `CMS_WEBHOOK_*` | Kredensial webhook dari CMS; harus berbeda dari `CMS_API_*` |
+| `RS_API_*`, `RS_MEDIN_*` | Koneksi SIMRS; `RS_API_ENABLED=false` mematikannya |
+| `REGONLINE_*`, `DB_SQLSRV_*` | Tautan pendaftaran dan referensi poliklinik |
+| `TRUSTED_PROXIES`, `APP_FORCE_HTTPS` | Wajib diisi bila situs berada di belakang reverse proxy |
+| `CSP_MODE`, `HSTS_MAX_AGE` | Header keamanan; mulai dari `report-only` |
+| `APP_NOINDEX` | `true` di staging agar tidak terindeks mesin pencari |
+| `CRM_LEADS_ENABLED` | Menyalakan formulir permintaan informasi |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Jangan pernah menyimpan kredensial di repository. Gunakan nilai yang berbeda untuk setiap lingkungan.
 
-## Security Vulnerabilities
+## Perintah yang sering dipakai
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+| Perintah | Kegunaan |
+|---|---|
+| `php artisan dokter:fetch-all --force` | Mengambil ulang seluruh jadwal dokter dari SIMRS |
+| `php artisan dokter:sync-poli-ref` | Memperbarui referensi poliklinik |
+| `php artisan glossary:refresh` | Memeriksa berkas kamus medis |
+| `php artisan glossary:stats` | Melihat istilah kamus medis yang populer |
+| `php artisan theme:status` | Melihat tema musiman yang aktif dan jadwalnya |
+| `php artisan cms:generate-secret --show` | Membuat secret baru untuk CMS API |
 
-## License
+Jadwal otomatisnya ada di `routes/console.php`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Pengujian
+
+```bash
+php artisan test --compact     # tes PHP, memakai SQLite di memori
+npm run test:js                # tes JavaScript
+vendor/bin/pint --dirty        # merapikan format berkas PHP yang diubah
+vendor/bin/phpstan analyse     # analisis statis (Larastan level 3)
+npm run test:e2e               # tes browser Playwright
+```
+
+Tes PHP tidak bisa menghubungi server luar. Setiap panggilan ke CMS atau SIMRS harus dipalsukan dengan `Http::fake()`.
+
+Tes Playwright membuka situs yang sedang berjalan. Atur alamatnya dengan `PLAYWRIGHT_BASE_URL` dan jangan arahkan ke produksi.
+
+GitHub Actions menjalankan tes PHP, tes JavaScript, pemeriksaan format, analisis statis, dan audit dependensi pada setiap pull request dan push ke `main`.
+
+## Deployment dengan Docker
+
+`docker-compose.yml` menjalankan aplikasi (PHP-FPM dan scheduler), Nginx, PostgreSQL, Redis untuk cache, dan Redis untuk session. Situs tersedia di port 2301.
+
+```bash
+docker compose build web_app
+docker compose run --rm web_app php artisan migrate --force
+docker compose up -d
+```
+
+- Isi `REDIS_PASSWORD` dan `DB_*` di `.env` sebelum memulai.
+- Migrasi tidak berjalan otomatis saat container dimulai.
+- Versi image dikunci. Saat memperbarui, ubah tag di `Dockerfile` dan `docker-compose.yml`, lalu uji sebelum rilis. PostgreSQL 15 tidak boleh dinaikkan ke versi utama baru tanpa memindahkan data.
+- Nginx dinyatakan sehat bila `/up` menjawab 200.
+- Log aplikasi disimpan harian di volume `web_logs`.
+
+## Struktur kode
+
+| Lokasi | Isi |
+|---|---|
+| `app/Services` | Klien CMS dan SIMRS, cache, serta penanganan gangguan |
+| `app/DTOs/Cms` | Bentuk data CMS yang dipakai view; HTML dari editor disaring di sini |
+| `app/Support` | Sanitasi HTML, validasi formulir publik, alamat per bahasa, paginasi |
+| `resources/js`, `resources/css` | Aset per halaman, didaftarkan di `vite.config.js` |
+| `resources/css/themes`, `config/thematic_ui.php` | Tema musiman |
+| `lang/id.json`, `lang/en.json` | Teks antarmuka; kedua berkas harus memiliki kunci yang sama |
+
+## Konvensi
+
+- Teks baru selalu dibungkus `__()` dan ditambahkan ke kedua berkas bahasa.
+- URL tanpa parameter berbahasa Indonesia; `?lang=en` menampilkan Bahasa Inggris.
+- Perubahan penting dicatat di [CHANGELOG.md](CHANGELOG.md).
