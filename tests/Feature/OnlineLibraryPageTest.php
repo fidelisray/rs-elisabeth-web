@@ -228,6 +228,27 @@ class OnlineLibraryPageTest extends TestCase
         $response->assertStatus(404);
     }
 
+    public function test_file_endpoint_separates_a_missing_file_from_a_storage_outage(): void
+    {
+        Http::fake([
+            'http://cms.test/api/v1/cms/online-libraries/panduan*' => Http::response(['data' => [
+                'title' => 'Panduan', 'slug' => 'panduan', 'file_url' => 'http://storage.test/panduan.pdf',
+            ]]),
+            'http://storage.test/panduan.pdf' => Http::sequence()
+                ->push('', 404)
+                ->push('Slow down', 503)
+                ->push('%PDF-1.7 isi berkas', 200, ['Content-Length' => '19']),
+        ]);
+        $url = route('online-library.file', ['slug' => 'panduan']);
+
+        $this->get($url)->assertNotFound();
+        $this->get($url)->assertServiceUnavailable();
+
+        $response = $this->get($url)->assertOk()->assertHeader('Content-Length', '19');
+        $this->assertSame('%PDF-1.7 isi berkas', $response->streamedContent());
+        $this->assertSame([], $response->headers->getCookies());
+    }
+
     public function test_cms_api_service_invalidates_online_libraries_cache(): void
     {
         $service = app(CmsApiService::class);

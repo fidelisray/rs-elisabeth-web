@@ -24,6 +24,18 @@ class CmsApiService
     /** Status dari proxy/gateway yang berarti CMS tidak terjangkau. */
     protected const UNREACHABLE_STATUSES = [502, 503, 504];
 
+    /** Modul yang bisa dibaca per halaman beserta path endpoint-nya di CMS. */
+    protected const PAGINATED_MODULE_PATHS = [
+        'news' => 'news',
+        'articles' => 'articles',
+        'promotions' => 'promotions',
+        'room_facilities' => 'room-facilities',
+        'online_libraries' => 'online-libraries',
+    ];
+
+    /** Batas halaman saat seluruh isi modul dikumpulkan (sitemap dan perpustakaan online). */
+    protected const MAX_PAGES_PER_MODULE = 40;
+
     /** Jeda sebelum tema ditanyakan lagi setelah CMS gagal menjawab. */
     protected const SITE_THEME_RETRY_SECONDS = 60;
 
@@ -239,6 +251,17 @@ class CmsApiService
         Cache::put($this->fallbackVersionedKey($module, $key), $value, $ttl);
     }
 
+    protected function forgetTaggedCache(string $module, string $key): void
+    {
+        if (Cache::supportsTags()) {
+            Cache::tags(['cms', "cms_{$module}"])->forget($this->scopeKey().':'.$key);
+
+            return;
+        }
+
+        Cache::forget($this->fallbackVersionedKey($module, $key));
+    }
+
     /**
      * Ambil daftar sebuah modul dari cache atau CMS.
      *
@@ -270,12 +293,90 @@ class CmsApiService
     }
 
     /**
+     * Ambil satu halaman daftar modul yang berpaginasi di CMS (12 item per halaman, promosi hingga 50).
+     * NULL berarti halaman itu tidak ada.
+     *
+     * @param  key-of<self::PAGINATED_MODULE_PATHS>  $module
+     * @return ?array{items: array<int, mixed>, current_page: int, last_page: int, per_page: int, total: int}
+     *
+     * @throws CmsApiException bila CMS terganggu dan belum ada salinan terakhir
+     */
+    public function getPage(string $module, int $page = 1, ?string $locale = null): ?array
+    {
+        if ($page < 1) {
+            return null;
+        }
+
+        $locale = $this->normalizedLocale($locale);
+
+        // Nomor halaman berasal dari URL pengunjung. Batas dari halaman pertama mencegah nomor
+        // sembarang memanggil CMS dan memenuhi cache.
+        if ($page > 1 && $page > ($this->getPage($module, 1, $locale)['last_page'] ?? 1)) {
+            return null;
+        }
+
+        $query = ['lang' => $locale, 'page' => $page] + ($module === 'promotions' ? ['per_page' => 50] : []);
+
+        return $this->rememberOrLastGood($module, "cms_{$module}_page_{$locale}_{$page}", function () use ($module, $query): ?array {
+            $payload = $this->requestCms(self::PAGINATED_MODULE_PATHS[$module], $query);
+            if ($payload === null) {
+                return null;
+            }
+
+            $items = array_values($payload['data']);
+            $meta = is_array($payload['meta'] ?? null) ? $payload['meta'] : [];
+
+            return [
+                'items' => $items,
+                'current_page' => $query['page'],
+                'last_page' => max(1, (int) ($meta['last_page'] ?? 1)),
+                'per_page' => max(1, (int) ($meta['per_page'] ?? count($items))),
+                'total' => max(count($items), (int) ($meta['total'] ?? 0)),
+            ];
+        });
+    }
+
+    /**
+     * Gabungkan seluruh halaman sebuah modul. `complete` bernilai false bila ada halaman yang gagal
+     * diambil, sehingga pemanggil tidak menyimpan daftar yang terpotong.
+     *
+     * @param  key-of<self::PAGINATED_MODULE_PATHS>  $module
+     * @return array{items: array<int, mixed>, complete: bool}
+     */
+    public function getAllPages(string $module, ?string $locale = null): array
+    {
+        $items = [];
+        $page = 1;
+
+        try {
+            do {
+                $result = $this->getPage($module, $page, $locale);
+                $items = [...$items, ...($result['items'] ?? [])];
+                $lastPage = min($result['last_page'] ?? 1, self::MAX_PAGES_PER_MODULE);
+            } while (++$page <= $lastPage);
+        } catch (CmsApiException) {
+            return ['items' => $items, 'complete' => false];
+        }
+
+        if (($result['last_page'] ?? 1) > self::MAX_PAGES_PER_MODULE) {
+            Log::warning('CMS API - Jumlah halaman melebihi batas; sebagian konten lama tidak ikut dimuat.', [
+                'module' => $module,
+                'last_page' => $result['last_page'],
+            ]);
+        }
+
+        return ['items' => $items, 'complete' => true];
+    }
+
+    /**
      * Ambil satu konten berdasarkan slug atau ID dari URL pengunjung.
      *
      * Identifier di-encode agar tetap menjadi satu segmen path. Segmen titik ditolak lebih dulu
      * karena titik tidak ikut ter-encode dan `..` akan mengarah ke endpoint CMS lain.
      *
-     * @return ?array<mixed>
+     * @return ?array<mixed> NULL berarti konten memang tidak ada
+     *
+     * @throws CmsApiException bila CMS terganggu dan belum ada salinan terakhir
      */
     protected function fetchDetail(string $module, string $cacheKey, string $path, string $identifier, string $locale): ?array
     {
@@ -283,8 +384,44 @@ class CmsApiService
             return null;
         }
 
-        return $this->rememberTagged($module, $cacheKey, $this->cacheTtl($module),
-            fn (): ?array => $this->fetchCmsData("{$path}/".rawurlencode($identifier), ['lang' => $locale]));
+        return $this->rememberOrLastGood($module, $cacheKey,
+            fn (): ?array => $this->requestCms("{$path}/".rawurlencode($identifier), ['lang' => $locale])['data'] ?? null);
+    }
+
+    /**
+     * Baca dari cache, lalu CMS, lalu salinan terakhir yang berhasil selama CMS terganggu.
+     *
+     * Konten yang dijawab 404 dihapus salinannya agar tidak muncul lagi saat CMS terganggu.
+     *
+     * @param  \Closure(): ?array<mixed>  $fetch
+     * @return ?array<mixed>
+     *
+     * @throws CmsApiException
+     */
+    protected function rememberOrLastGood(string $module, string $cacheKey, \Closure $fetch): ?array
+    {
+        $cached = $this->getTaggedCache($module, $cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        try {
+            $value = $fetch();
+        } catch (CmsApiException $e) {
+            $lastGood = $this->getTaggedCache($module, $cacheKey.self::LAST_GOOD_SUFFIX);
+
+            return is_array($lastGood) ? $lastGood : throw $e;
+        }
+
+        if ($value === null) {
+            $this->forgetTaggedCache($module, $cacheKey.self::LAST_GOOD_SUFFIX);
+
+            return null;
+        }
+
+        $this->storeWithLastGood($module, $cacheKey, $value);
+
+        return $value;
     }
 
     /**
@@ -304,8 +441,25 @@ class CmsApiService
      */
     protected function fetchCmsData(string $path, array $query, ?int $timeout = null): ?array
     {
-        if ($this->isCircuitOpen()) {
+        try {
+            return $this->requestCms($path, $query, $timeout)['data'] ?? null;
+        } catch (CmsApiException) {
             return null;
+        }
+    }
+
+    /**
+     * GET ke CMS yang membedakan konten yang tidak ada dari CMS yang terganggu.
+     *
+     * @param  array<string, mixed>  $query
+     * @return ?array{data: array<mixed>, meta?: mixed} NULL berarti CMS menjawab 404
+     *
+     * @throws CmsApiException bila CMS terganggu atau jawabannya tidak bisa dibaca
+     */
+    protected function requestCms(string $path, array $query, ?int $timeout = null): ?array
+    {
+        if ($this->isCircuitOpen()) {
+            throw new CmsApiException;
         }
 
         try {
@@ -317,21 +471,23 @@ class CmsApiService
             $this->recordCmsOutcome($path, $e);
             Log::error('CMS API - Gagal terhubung saat mengambil data', ['path' => $path, 'error' => $e->getMessage()]);
 
-            return null;
+            throw new CmsApiException;
         }
 
         $this->recordCmsOutcome($path, $response);
 
-        $data = $response->json('data');
-        if ($response->successful() && is_array($data)) {
-            return $data;
+        if ($response->status() === 404) {
+            return null;
         }
 
-        if ($response->status() !== 404) {
-            Log::warning('CMS API - Data tidak diperoleh', ['path' => $path, 'status' => $response->status()]);
+        $payload = $response->json();
+        if ($response->successful() && is_array($payload) && is_array($payload['data'] ?? null)) {
+            return $payload;
         }
 
-        return null;
+        Log::warning('CMS API - Data tidak diperoleh', ['path' => $path, 'status' => $response->status()]);
+
+        throw new CmsApiException($response->status());
     }
 
     protected function circuitKey(string $name): string

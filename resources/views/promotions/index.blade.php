@@ -1,9 +1,15 @@
+@php
+    $pageDescription = __('Temukan promo vaksinasi, medical check-up, laboratorium, dan rehabilitasi medik. Pesan langsung lewat WhatsApp, tim kami siap membantu.');
+@endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('components.seo-meta', ['title' => __('Promo & Penawaran - RS St. Elisabeth Semarang')])
+    @include('components.seo-meta', [
+        'title' => __('Promo & Penawaran - RS St. Elisabeth Semarang'),
+        'seoDescription' => $pageDescription,
+    ])
     @vite([
         'resources/css/vendor.css',
         'resources/css/footer.css',
@@ -21,13 +27,13 @@
 
     @include('components.navbar')
 
-    <main class="promo-page" data-promo-catalog data-initial-category="{{ $initialCategory ?? '' }}">
+    <main id="main-content" tabindex="-1" class="promo-page" data-promo-catalog data-initial-category="{{ $initialCategory ?? '' }}">
         @include('components.hero-section', [
             'customClass' => 'promo-hero-section',
             'badgeIcon' => 'fa-solid fa-tag',
             'badgeText' => __('PROMO & PAKET LAYANAN'),
             'title' => __('Paket kesehatan pilihan untuk Anda dan keluarga'),
-            'subtitle' => __('Temukan promo vaksinasi, medical check-up, laboratorium, dan rehabilitasi medik. Pesan langsung lewat WhatsApp, tim kami siap membantu.'),
+            'subtitle' => $pageDescription,
             'breadcrumbs' => [
                 ['label' => __('Beranda'), 'url' => url('/')],
                 ['label' => __('Promo dan Penawaran')],

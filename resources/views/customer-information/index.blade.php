@@ -3,7 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('components.seo-meta', ['title' => __('Informasi Pelanggan') . ' - RS St. Elisabeth Semarang'])
+    @include('components.seo-meta', [
+        'title' => __('Informasi Pelanggan') . ' - RS St. Elisabeth Semarang',
+        'seoDescription' => __('Jam kunjungan pasien, ketentuan pengunjung, dan lokasi Rumah Sakit St. Elisabeth Semarang.'),
+    ])
     @vite([
         'resources/css/vendor.css',
         'resources/css/footer.css',
@@ -24,7 +27,7 @@
 
     @include('components.navbar')
 
-<main>
+<main id="main-content" tabindex="-1">
         @include('components.hero-section', [
             'badgeIcon' => 'fa-solid fa-circle-info',
             'badgeText' => __('Panduan Pasien & Pengunjung'),

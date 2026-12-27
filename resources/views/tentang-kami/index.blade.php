@@ -1,9 +1,15 @@
+@php
+    $pageDescription = __('Mengenal lebih dekat Rumah Sakit St. Elisabeth Semarang, sejarah, visi, dan misi kami dalam memberikan pelayanan kesehatan terbaik.');
+@endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
   <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
-      @include('components.seo-meta', ['title' => __('Tentang Kami') . ' | RS St. Elisabeth Semarang'])
+      @include('components.seo-meta', [
+          'title' => __('Tentang Kami') . ' | RS St. Elisabeth Semarang',
+          'seoDescription' => $pageDescription,
+      ])
       @vite([
         'resources/css/vendor.css',
         'resources/css/footer.css',
@@ -24,12 +30,12 @@
 
     @include('components.navbar')
 
-    <main class="tentang-kami-canvas">
+    <main id="main-content" tabindex="-1" class="tentang-kami-canvas">
         @include('components.hero-section', [
             'badgeIcon' => 'fa-solid fa-heart-pulse',
             'badgeText' => __('Profil & Sejarah Rumah Sakit'),
             'title' => __('Tentang Kami'),
-            'subtitle' => __('Mengenal lebih dekat Rumah Sakit St. Elisabeth Semarang, sejarah, visi, dan misi kami dalam memberikan pelayanan kesehatan terbaik.'),
+            'subtitle' => $pageDescription,
             'breadcrumbs' => [
                 ['label' => __('Beranda'), 'url' => url('/')],
                 ['label' => __('Tentang Kami')],

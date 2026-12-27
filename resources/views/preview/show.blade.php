@@ -29,7 +29,7 @@
     @include('components.preview-banner', ['previewMeta' => $previewMeta])
     @include('components.navbar')
 
-    <main>
+    <main id="main-content" tabindex="-1">
         @if($module === 'promotions' && $promotion)
             @php
                 $imgSrc = !empty($promotion->image_url) ? $promotion->image_url : asset('images/placeholder.jpg');
@@ -95,7 +95,7 @@
                                     </div>
                                 @endif
 
-                                <div class="text-secondary lh-lg mb-4">
+                                <div class="text-secondary lh-lg mb-4 cms-content">
                                     {!! $promotion->description !!}
                                 </div>
 
@@ -146,7 +146,7 @@
                                         <p class="lead text-secondary mb-4">{{ $facility->short_description }}</p>
                                     @endif
 
-                                    <div class="text-secondary lh-lg mb-4">
+                                    <div class="text-secondary lh-lg mb-4 cms-content">
                                         {!! $facility->description !!}
                                     </div>
 

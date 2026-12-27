@@ -1,9 +1,15 @@
+@php
+    $pageDescription = __('Kenyamanan dan kesembuhan Anda adalah prioritas kami. Pilih ruang perawatan yang sesuai dengan kebutuhan, dari suite eksklusif hingga kelas yang terjangkau, semua dengan standar pelayanan paripurna.');
+@endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('components.seo-meta', ['title' => __('Ruang Perawatan') . ' - RS St. Elisabeth Semarang'])
+    @include('components.seo-meta', [
+        'title' => __('Ruang Perawatan') . ' - RS St. Elisabeth Semarang',
+        'seoDescription' => $pageDescription,
+    ])
     @vite([
         'resources/css/vendor.css',
         'resources/css/style.css',
@@ -23,14 +29,14 @@
 
     @include('components.navbar')
 
-    <main class="ruang-perawatan-canvas">
+    <main id="main-content" tabindex="-1" class="ruang-perawatan-canvas">
         <h1 class="visually-hidden">{{ __('Ruang Perawatan RS Santa Elisabeth Semarang') }}</h1>
 
         @include('components.hero-section', [
             'badgeIcon' => 'fa-solid fa-bed-pulse',
             'badgeText' => __('Akomodasi & Rawat Inap'),
             'title' => __('Ruang Perawatan'),
-            'subtitle' => __('Kenyamanan dan kesembuhan Anda adalah prioritas kami. Pilih ruang perawatan yang sesuai dengan kebutuhan, dari suite eksklusif hingga kelas yang terjangkau, semua dengan standar pelayanan paripurna.'),
+            'subtitle' => $pageDescription,
             'headingTag' => 'h2',
             'breadcrumbs' => [
                 ['label' => __('Beranda'), 'url' => url('/')],
@@ -120,7 +126,7 @@
                                 <div class="room-thumb-wrapper">
                                     <a href="{{ route('ruang-perawatan.show', $room->slug) }}" class="room-thumb-link" aria-label="{{ __('Lihat Detail') }} {{ $room->name }}">
                                         <img
-                                            src="{{ $room->image_url ?? Vite::asset('resources/images/feature.jfif') }}"
+                                            src="{{ $room->image_url ?? Vite::asset('resources/images/feature-640.webp') }}"
                                             alt="{{ $room->name }} RS St. Elisabeth Semarang"
                                             loading="lazy"
                                         >

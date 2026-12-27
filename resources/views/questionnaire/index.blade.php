@@ -20,7 +20,7 @@
 
     @include('components.navbar')
 
-    <main class="questionnaire-page-wrapper">
+    <main id="main-content" tabindex="-1" class="questionnaire-page-wrapper">
 
         @include('components.hero-section', [
             'badgeIcon' => 'fa-solid fa-clipboard-check',

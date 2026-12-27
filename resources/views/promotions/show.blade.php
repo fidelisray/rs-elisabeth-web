@@ -21,7 +21,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('components.seo-meta', ['title' => $promotion->title . ' - ' . __('Promo & Penawaran - RS St. Elisabeth Semarang')])
+    @include('components.seo-meta', [
+        'title' => $promotion->title . ' - ' . __('Promo & Penawaran - RS St. Elisabeth Semarang'),
+        'seoDescription' => $promotion->shortSummary(),
+        'seoImage' => $promotion->image_url,
+        'seoUrls' => \App\Support\LocalizedUrl::forContent('promotions.show', $promotion->slug ?? (string) $promotion->id, $promotion->alternate_slugs),
+    ])
     @vite([
         'resources/css/vendor.css',
         'resources/css/footer.css',
@@ -39,7 +44,7 @@
 
     @include('components.navbar')
 
-    <main class="promo-page promo-detail-page">
+    <main id="main-content" tabindex="-1" class="promo-page promo-detail-page">
         @include('components.hero-section', [
             'badgeIcon' => 'fa-solid fa-tag',
             'badgeText' => $promotion->category_name ?: __('PROMO & PAKET LAYANAN'),
@@ -117,7 +122,7 @@
                         @if (!empty($promotion->description))
                             <div class="promo-detail-description">
                                 <h3 class="promo-detail-subhead">{{ __('Informasi Lengkap Paket') }}</h3>
-                                <div class="promo-detail-richtext">
+                                <div class="promo-detail-richtext cms-content">
                                     {!! $promotion->description !!}
                                 </div>
                             </div>

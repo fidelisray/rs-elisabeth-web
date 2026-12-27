@@ -5,13 +5,51 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Services\CmsApiService;
+use App\Support\LocalizedUrl;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
 
+/**
+ * @phpstan-type SitemapEntry array{urls: array<string, string>, lastmod: ?string, changefreq: string, priority: string}
+ */
 class SitemapController extends Controller
 {
+    private const CACHE_SECONDS = 3600;
+
+    /** Sitemap yang belum lengkap karena CMS terganggu hanya disimpan sebentar. */
+    private const INCOMPLETE_CACHE_SECONDS = 60;
+
+    /**
+     * Halaman tetap: path => [changefreq, priority].
+     */
+    private const STATIC_PAGES = [
+        '/' => ['daily', '1.0'],
+        '/tentang-kami' => ['monthly', '0.8'],
+        '/dokter' => ['daily', '0.9'],
+        '/fasilitas' => ['weekly', '0.8'],
+        '/ruang-perawatan' => ['weekly', '0.8'],
+        '/promotions' => ['daily', '0.8'],
+        '/informasi-pelanggan' => ['monthly', '0.7'],
+        '/kritik-dan-saran' => ['monthly', '0.6'],
+        '/glosarium' => ['weekly', '0.7'],
+        '/articles' => ['daily', '0.8'],
+        '/news' => ['daily', '0.8'],
+        '/perpustakaan-online' => ['weekly', '0.7'],
+    ];
+
+    /**
+     * Modul CMS yang punya halaman detail: modul => [nama route, changefreq, priority].
+     */
+    private const CONTENT_MODULES = [
+        'room_facilities' => ['ruang-perawatan.show', 'weekly', '0.7'],
+        'promotions' => ['promotions.show', 'weekly', '0.7'],
+        'articles' => ['articles.show', 'weekly', '0.7'],
+        'news' => ['news.show', 'weekly', '0.7'],
+        'online_libraries' => ['online-library.show', 'monthly', '0.6'],
+    ];
+
     public function __construct(
         protected CmsApiService $cmsApiService
     ) {}
@@ -44,130 +82,130 @@ class SitemapController extends Controller
 
     public function sitemap(): Response
     {
-        $baseUrl = rtrim((string) url('/'), '/');
-        $cacheKey = 'web_sitemap_xml_v1_'.substr(hash('sha256', $baseUrl), 0, 12);
+        $cacheKey = 'web_sitemap_xml_v2_'.substr(hash('sha256', (string) url('/')), 0, 12);
 
-        $xml = Cache::remember($cacheKey, 3600, function () use ($baseUrl): string {
-            $urls = $this->collectPublicUrls($baseUrl);
+        $xml = Cache::get($cacheKey);
+        $maxAge = self::CACHE_SECONDS;
 
-            return $this->renderXml($urls);
-        });
+        if (! is_string($xml)) {
+            ['entries' => $contentEntries, 'complete' => $complete] = $this->contentEntries();
+            $xml = $this->renderXml([...$this->staticEntries(), ...$contentEntries]);
+            $maxAge = $complete ? self::CACHE_SECONDS : self::INCOMPLETE_CACHE_SECONDS;
+
+            Cache::put($cacheKey, $xml, $maxAge);
+        }
 
         return response($xml, 200, [
             'Content-Type' => 'application/xml; charset=UTF-8',
-            'Cache-Control' => 'public, max-age=3600',
+            'Cache-Control' => 'public, max-age='.$maxAge,
         ]);
     }
 
     /**
-     * @return list<array{loc: string, lastmod: ?string, changefreq: string, priority: string}>
+     * @return list<SitemapEntry>
      */
-    protected function collectPublicUrls(string $baseUrl): array
+    protected function staticEntries(): array
     {
-        $entries = [
-            ['loc' => $baseUrl.'/', 'lastmod' => null, 'changefreq' => 'daily', 'priority' => '1.0'],
-            ['loc' => $baseUrl.'/tentang-kami', 'lastmod' => null, 'changefreq' => 'monthly', 'priority' => '0.8'],
-            ['loc' => $baseUrl.'/dokter', 'lastmod' => null, 'changefreq' => 'daily', 'priority' => '0.9'],
-            ['loc' => $baseUrl.'/fasilitas', 'lastmod' => null, 'changefreq' => 'weekly', 'priority' => '0.8'],
-            ['loc' => $baseUrl.'/ruang-perawatan', 'lastmod' => null, 'changefreq' => 'weekly', 'priority' => '0.8'],
-            ['loc' => $baseUrl.'/promotions', 'lastmod' => null, 'changefreq' => 'daily', 'priority' => '0.8'],
-            ['loc' => $baseUrl.'/informasi-pelanggan', 'lastmod' => null, 'changefreq' => 'monthly', 'priority' => '0.7'],
-            ['loc' => $baseUrl.'/kritik-dan-saran', 'lastmod' => null, 'changefreq' => 'monthly', 'priority' => '0.6'],
-            ['loc' => $baseUrl.'/glosarium', 'lastmod' => null, 'changefreq' => 'weekly', 'priority' => '0.7'],
-            ['loc' => $baseUrl.'/articles', 'lastmod' => null, 'changefreq' => 'daily', 'priority' => '0.8'],
-            ['loc' => $baseUrl.'/news', 'lastmod' => null, 'changefreq' => 'daily', 'priority' => '0.8'],
-            ['loc' => $baseUrl.'/perpustakaan-online', 'lastmod' => null, 'changefreq' => 'weekly', 'priority' => '0.7'],
-        ];
+        $baseUrl = rtrim((string) url('/'), '/');
 
-        $this->appendDynamicSlugUrls($entries, $baseUrl, '/ruang-perawatan/', fn (): array => $this->cmsApiService->getRoomFacilities(), 'weekly', '0.7');
-        $this->appendDynamicSlugUrls($entries, $baseUrl, '/promotions/', fn (): array => $this->cmsApiService->getPromotions(['per_page' => 50]), 'weekly', '0.7');
-        $this->appendDynamicSlugUrls($entries, $baseUrl, '/articles/', fn (): array => $this->cmsApiService->getArticles(['per_page' => 50]), 'weekly', '0.7');
-        $this->appendDynamicSlugUrls($entries, $baseUrl, '/news/', fn (): array => $this->cmsApiService->getNews(['per_page' => 50]), 'weekly', '0.7');
-        $this->appendDynamicSlugUrls($entries, $baseUrl, '/perpustakaan-online/', fn (): array => $this->cmsApiService->getOnlineLibraries(['per_page' => 50]), 'monthly', '0.6');
-
-        $seen = [];
-        $unique = [];
-        foreach ($entries as $entry) {
-            if (isset($seen[$entry['loc']])) {
-                continue;
-            }
-            $seen[$entry['loc']] = true;
-            $unique[] = $entry;
-        }
-
-        return $unique;
-    }
-
-    /**
-     * @param  list<array{loc: string, lastmod: ?string, changefreq: string, priority: string}>  $entries
-     * @param  callable(): array<int, mixed>  $fetcher
-     */
-    protected function appendDynamicSlugUrls(
-        array &$entries,
-        string $baseUrl,
-        string $prefix,
-        callable $fetcher,
-        string $changefreq,
-        string $priority
-    ): void {
-        try {
-            $items = $fetcher();
-        } catch (Throwable) {
-            return;
-        }
-
-        if (isset($items['data']) && is_array($items['data'])) {
-            $items = $items['data'];
-        }
-
-        foreach ($items as $item) {
-            if (! is_array($item)) {
-                continue;
-            }
-
-            $slug = trim((string) ($item['slug'] ?? ''));
-            if ($slug === '' || str_contains($slug, '/')) {
-                continue;
-            }
-
-            $rawDate = $item['updated_at'] ?? $item['published_at'] ?? null;
-            $lastmod = null;
-            if (is_string($rawDate) && trim($rawDate) !== '') {
-                try {
-                    $lastmod = Carbon::parse($rawDate)->toAtomString();
-                } catch (Throwable) {
-                    $lastmod = null;
-                }
-            }
-
+        $entries = [];
+        foreach (self::STATIC_PAGES as $path => [$changefreq, $priority]) {
             $entries[] = [
-                'loc' => $baseUrl.$prefix.rawurlencode($slug),
-                'lastmod' => $lastmod,
+                'urls' => LocalizedUrl::forPage($baseUrl.$path),
+                'lastmod' => null,
                 'changefreq' => $changefreq,
                 'priority' => $priority,
             ];
         }
+
+        return $entries;
     }
 
     /**
-     * @param  list<array{loc: string, lastmod: ?string, changefreq: string, priority: string}>  $urls
+     * Seluruh konten CMS yang terbit. Selalu dibaca dalam bahasa bawaan; alamat bahasa lain diambil
+     * dari `alternate_slugs`, sehingga isinya tidak bergantung pada siapa yang pertama membuka sitemap.
+     *
+     * @return array{entries: list<SitemapEntry>, complete: bool}
      */
-    protected function renderXml(array $urls): string
+    protected function contentEntries(): array
+    {
+        $entries = [];
+        $complete = true;
+
+        foreach (self::CONTENT_MODULES as $module => [$routeName, $changefreq, $priority]) {
+            $result = $this->cmsApiService->getAllPages($module, LocalizedUrl::DEFAULT_LOCALE);
+            $complete = $complete && $result['complete'];
+
+            foreach ($result['items'] as $item) {
+                $slug = is_array($item) ? trim((string) ($item['slug'] ?? '')) : '';
+                if ($slug === '' || str_contains($slug, '/')) {
+                    continue;
+                }
+
+                $alternateSlugs = is_array($item['alternate_slugs'] ?? null) ? $item['alternate_slugs'] : null;
+                $entries[] = [
+                    'urls' => LocalizedUrl::forContent($routeName, $slug, $alternateSlugs),
+                    'lastmod' => $this->lastModified($item),
+                    'changefreq' => $changefreq,
+                    'priority' => $priority,
+                ];
+            }
+        }
+
+        return ['entries' => $entries, 'complete' => $complete];
+    }
+
+    /**
+     * @param  array<mixed>  $item
+     */
+    protected function lastModified(array $item): ?string
+    {
+        $rawDate = $item['updated_at'] ?? $item['published_at'] ?? $item['created_at'] ?? null;
+        if (! is_string($rawDate) || trim($rawDate) === '') {
+            return null;
+        }
+
+        try {
+            return Carbon::parse($rawDate)->toAtomString();
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Tiap bahasa mendapat <url> sendiri yang saling menunjuk lewat hreflang.
+     *
+     * @param  list<SitemapEntry>  $entries
+     */
+    protected function renderXml(array $entries): string
     {
         $lines = [
             '<?xml version="1.0" encoding="UTF-8"?>',
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
         ];
 
-        foreach ($urls as $item) {
-            $lines[] = '  <url>';
-            $lines[] = '    <loc>'.e($item['loc']).'</loc>';
-            if ($item['lastmod'] !== null) {
-                $lines[] = '    <lastmod>'.e($item['lastmod']).'</lastmod>';
+        $seen = [];
+        foreach ($entries as $entry) {
+            foreach ($entry['urls'] as $url) {
+                if (isset($seen[$url])) {
+                    continue;
+                }
+                $seen[$url] = true;
+
+                $lines[] = '  <url>';
+                $lines[] = '    <loc>'.e($url).'</loc>';
+                if (count($entry['urls']) > 1) {
+                    foreach ([...$entry['urls'], 'x-default' => reset($entry['urls'])] as $hreflang => $alternateUrl) {
+                        $lines[] = '    <xhtml:link rel="alternate" hreflang="'.$hreflang.'" href="'.e($alternateUrl).'"/>';
+                    }
+                }
+                if ($entry['lastmod'] !== null) {
+                    $lines[] = '    <lastmod>'.e($entry['lastmod']).'</lastmod>';
+                }
+                $lines[] = '    <changefreq>'.e($entry['changefreq']).'</changefreq>';
+                $lines[] = '    <priority>'.e($entry['priority']).'</priority>';
+                $lines[] = '  </url>';
             }
-            $lines[] = '    <changefreq>'.e($item['changefreq']).'</changefreq>';
-            $lines[] = '    <priority>'.e($item['priority']).'</priority>';
-            $lines[] = '  </url>';
         }
 
         $lines[] = '</urlset>';

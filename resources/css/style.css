@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300..900;1,300..900&family=Outfit:wght@100..900&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700;1,800&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Crimson+Text:ital,wght@0,600;1,600&display=swap");
+@import "./fonts.css";
 @import "./hero.css";
 
 :root {
@@ -28,7 +28,6 @@
 
     --font-primary: "Montserrat", sans-serif;
     --font-secondary: "Poppins", sans-serif;
-    --font-tertiary: "Outfit", sans-serif;
 }
 
 .btn-primary-custom {
@@ -92,6 +91,60 @@ html:has(body.modal-open) {
 
 section[id] {
     scroll-margin-top: 95px;
+}
+
+/* Tautan pertama di tiap halaman agar pengguna keyboard dapat melewati navbar */
+.skip-link {
+    position: fixed;
+    top: 0;
+    left: 1rem;
+    z-index: 2000;
+    padding: 0.75rem 1.25rem;
+    border-radius: 0 0 10px 10px;
+    background-color: var(--secondary-darker-color);
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-110%);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+    outline: 3px solid #ffffff;
+    outline-offset: -6px;
+}
+
+#main-content {
+    scroll-margin-top: 95px;
+}
+
+#main-content:focus {
+    outline: none;
+}
+
+/* Media dan tabel dari editor CMS tidak boleh melebihi lebar layar */
+.cms-content {
+    overflow-wrap: break-word;
+}
+
+.cms-content :is(img, video, iframe) {
+    max-width: 100%;
+}
+
+.cms-content :is(img, video) {
+    height: auto;
+    object-fit: contain;
+}
+
+.cms-content iframe:is([src*="youtube"], [src*="vimeo"]) {
+    height: auto;
+    aspect-ratio: 16 / 9;
+}
+
+.cms-content :is(table, pre) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
 }
 
 * {

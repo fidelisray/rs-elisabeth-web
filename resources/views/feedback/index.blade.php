@@ -1,9 +1,15 @@
+@php
+    $pageDescription = __('Kritik, saran, dan masukan Anda sangat berharga bagi kami dalam menjaga komitmen mutu pelayanan medis dan kenyamanan pasien di RS St. Elisabeth Semarang.');
+@endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('components.seo-meta', ['title' => __('Kritik & Saran') . ' - RS St. Elisabeth Semarang'])
+    @include('components.seo-meta', [
+        'title' => __('Kritik & Saran') . ' - RS St. Elisabeth Semarang',
+        'seoDescription' => $pageDescription,
+    ])
     @vite([
         'resources/css/vendor.css',
         'resources/css/footer.css',
@@ -20,13 +26,13 @@
 
     @include('components.navbar')
 
-    <main class="feedback-page-wrapper">
+    <main id="main-content" tabindex="-1" class="feedback-page-wrapper">
 
         @include('components.hero-section', [
             'badgeIcon' => 'fa-solid fa-comment-medical',
             'badgeText' => __('Suara Pelanggan'),
             'title' => __('Formulir Keluhan & Masukan Pasien'),
-            'subtitle' => __('Kritik, saran, dan masukan Anda sangat berharga bagi kami dalam menjaga komitmen mutu pelayanan medis dan kenyamanan pasien di RS St. Elisabeth Semarang.'),
+            'subtitle' => $pageDescription,
             'breadcrumbs' => [
                 ['label' => __('Beranda'), 'url' => url('/')],
                 ['label' => __('Kritik & Saran')],
@@ -82,7 +88,7 @@
                             <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-4" role="alert">
                                 <i class="fa-solid fa-circle-exclamation me-2"></i>
                                 {{ session('feedback_error') }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Tutup') }}"></button>
                             </div>
                             @endif
 
@@ -173,10 +179,10 @@
 
                                     <!-- Hubungan dengan Pasien -->
                                     <div class="col-12 mt-3">
-                                        <label class="feedback-label">
+                                        <div class="feedback-label" id="relationLabel">
                                             {{ __('Hubungan dengan Pasien') }} <span class="text-danger">*</span>
-                                        </label>
-                                        <div class="relation-pills-group">
+                                        </div>
+                                        <div class="relation-pills-group" role="radiogroup" aria-labelledby="relationLabel" aria-describedby="relationError" aria-required="true">
                                             @foreach($relations as $rel)
                                             <label class="relation-pill-label">
                                                 <input type="radio" 
@@ -191,13 +197,14 @@
                                             </label>
                                             @endforeach
                                         </div>
-                                        <div class="small mt-1 feedback-group-error @if(!$errors->has('relation_to_patient')) d-none @endif" style="color: #b91c1c;" data-error-for="relation_to_patient" role="alert">@error('relation_to_patient'){{ $message }}@enderror</div>
+                                        <div id="relationError" class="small mt-1 feedback-group-error @if(!$errors->has('relation_to_patient')) d-none @endif" style="color: #b91c1c;" data-error-for="relation_to_patient" role="alert">@error('relation_to_patient'){{ $message }}@enderror</div>
 
                                         <!-- Input dinamis jika pilih "Lainnya" -->
                                         <div class="mt-2 {{ old('relation_to_patient') === 'Lainnya' ? '' : 'd-none' }}" id="relationOtherContainer">
                                             <input type="text"
                                                    name="relation_other"
                                                    id="relation_other"
+                                                   aria-label="{{ __('Sebutkan hubungan lainnya (misal: Kerabat, Tetangga, dll)') }}"
                                                    maxlength="100"
                                                    class="form-control feedback-input @error('relation_other') is-invalid @enderror"
                                                    placeholder="{{ __('Sebutkan hubungan lainnya (misal: Kerabat, Tetangga, dll)') }}"
@@ -233,12 +240,12 @@
                                 </div>
 
                                 <div class="mb-4">
-                                    <p class="text-muted small mb-3">
-                                        <i class="fa-solid fa-circle-info text-primary me-1"></i>
+                                    <p class="text-muted small mb-3" id="categoryLabel">
+                                        <i class="fa-solid fa-circle-info text-primary me-1" aria-hidden="true"></i>
                                         {{ __('Mohon pilih kategori sesuai keluhan Anda (bisa lebih dari satu):') }}
                                     </p>
 
-                                    <div class="category-checkbox-list">
+                                    <div class="category-checkbox-list" role="group" aria-labelledby="categoryLabel" aria-describedby="categoryError">
                                         @foreach($categories as $idx => $cat)
                                         <label class="category-card-label">
                                             <input type="checkbox" 
@@ -258,7 +265,7 @@
                                         @endforeach
                                     </div>
 
-                                    <div class="small mt-2 feedback-group-error @if(!$errors->has('complaint_categories')) d-none @endif" style="color: #b91c1c;" data-error-for="complaint_categories" role="alert">@error('complaint_categories'){{ $message }}@enderror</div>
+                                    <div id="categoryError" class="small mt-2 feedback-group-error @if(!$errors->has('complaint_categories')) d-none @endif" style="color: #b91c1c;" data-error-for="complaint_categories" role="alert">@error('complaint_categories'){{ $message }}@enderror</div>
 
                                     <!-- Input dinamis jika checkbox 'Lainnya' dicentang -->
                                     <div class="mt-3 {{ (is_array(old('complaint_categories')) && in_array('Lainnya', old('complaint_categories'))) ? '' : 'd-none' }}" id="categoryOtherContainer">

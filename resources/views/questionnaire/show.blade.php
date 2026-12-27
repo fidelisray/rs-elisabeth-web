@@ -20,7 +20,7 @@
 
     @include('components.navbar')
 
-    <main class="questionnaire-page-wrapper">
+    <main id="main-content" tabindex="-1" class="questionnaire-page-wrapper">
 
         @include('components.hero-section', [
             'badgeIcon' => $badgeIcon,
@@ -58,7 +58,7 @@
                                 </a>
                                 <a href="{{ url('/') }}" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-2 questionnaire-success-btn">
                                     <img
-                                        src="{{ Vite::asset('resources/images/web-icon.webp') }}"
+                                        src="{{ Vite::asset('resources/images/web-icon-256.webp') }}"
                                         alt=""
                                         width="22"
                                         height="22"
@@ -82,7 +82,7 @@
                             <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-4" role="alert">
                                 <i class="fa-solid fa-circle-exclamation me-2"></i>
                                 {{ session('questionnaire_error') }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Tutup') }}"></button>
                             </div>
                             @endif
 
@@ -179,11 +179,11 @@
                                         data-question-title="{{ __('Berapakah usia anda?') }}"
                                         data-required-reason="{{ __('Mohon pilih kelompok usia Anda.') }}"
                                     >
-                                        <div class="question-text">
+                                        <div class="question-text" id="question_age_group">
                                             <span class="question-number-badge">A</span>
                                             {{ __('Berapakah usia anda?') }} <span class="text-danger">*</span>
                                         </div>
-                                        <div class="demography-pill-group">
+                                        <div class="demography-pill-group" role="radiogroup" aria-labelledby="question_age_group" aria-describedby="error_age_group" aria-required="true">
                                             @foreach($demographics['age_groups'] as $age)
                                             <label class="demography-pill-label">
                                                 <input type="radio" 
@@ -198,7 +198,7 @@
                                             </label>
                                             @endforeach
                                         </div>
-                                        <div class="questionnaire-inline-error text-danger small mt-2 {{ $errors->has('age_group') ? '' : 'd-none' }}" data-inline-error="age_group">
+                                        <div id="error_age_group" class="questionnaire-inline-error text-danger small mt-2 {{ $errors->has('age_group') ? '' : 'd-none' }}" data-inline-error="age_group">
                                             <i class="fa-solid fa-circle-exclamation me-1" aria-hidden="true"></i>
                                             <span class="inline-error-text">{{ $errors->first('age_group') }}</span>
                                         </div>
@@ -214,11 +214,11 @@
                                         data-question-title="{{ __('Apakah jenis kelamin anda?') }}"
                                         data-required-reason="{{ __('Mohon pilih jenis kelamin Anda.') }}"
                                     >
-                                        <div class="question-text">
+                                        <div class="question-text" id="question_gender">
                                             <span class="question-number-badge">B</span>
                                             {{ __('Apakah jenis kelamin anda?') }} <span class="text-danger">*</span>
                                         </div>
-                                        <div class="demography-pill-group">
+                                        <div class="demography-pill-group" role="radiogroup" aria-labelledby="question_gender" aria-describedby="error_gender" aria-required="true">
                                             @foreach($demographics['genders'] as $gen)
                                             <label class="demography-pill-label">
                                                 <input type="radio" 
@@ -233,7 +233,7 @@
                                             </label>
                                             @endforeach
                                         </div>
-                                        <div class="questionnaire-inline-error text-danger small mt-2 {{ $errors->has('gender') ? '' : 'd-none' }}" data-inline-error="gender">
+                                        <div id="error_gender" class="questionnaire-inline-error text-danger small mt-2 {{ $errors->has('gender') ? '' : 'd-none' }}" data-inline-error="gender">
                                             <i class="fa-solid fa-circle-exclamation me-1" aria-hidden="true"></i>
                                             <span class="inline-error-text">{{ $errors->first('gender') }}</span>
                                         </div>
@@ -249,11 +249,11 @@
                                         data-question-title="{{ __('Apakah cara bayar yang anda gunakan untuk melakukan pemeriksaan di Rumah Sakit ST. Elisabeth Semarang saat ini?') }}"
                                         data-required-reason="{{ __('Mohon pilih cara bayar yang Anda gunakan.') }}"
                                     >
-                                        <div class="question-text">
+                                        <div class="question-text" id="question_payment_method">
                                             <span class="question-number-badge">C</span>
                                             {{ __('Apakah cara bayar yang anda gunakan untuk melakukan pemeriksaan di Rumah Sakit ST. Elisabeth Semarang saat ini?') }} <span class="text-danger">*</span>
                                         </div>
-                                        <div class="demography-pill-group">
+                                        <div class="demography-pill-group" role="radiogroup" aria-labelledby="question_payment_method" aria-describedby="error_payment_method" aria-required="true">
                                             @foreach($demographics['payments'] as $pay)
                                             <label class="demography-pill-label">
                                                 <input type="radio" 
@@ -268,7 +268,7 @@
                                             </label>
                                             @endforeach
                                         </div>
-                                        <div class="questionnaire-inline-error text-danger small mt-2 {{ $errors->has('payment_method') ? '' : 'd-none' }}" data-inline-error="payment_method">
+                                        <div id="error_payment_method" class="questionnaire-inline-error text-danger small mt-2 {{ $errors->has('payment_method') ? '' : 'd-none' }}" data-inline-error="payment_method">
                                             <i class="fa-solid fa-circle-exclamation me-1" aria-hidden="true"></i>
                                             <span class="inline-error-text">{{ $errors->first('payment_method') }}</span>
                                         </div>
@@ -297,11 +297,11 @@
                                         data-question-title="{{ $qTranslated }}"
                                         data-required-reason="{{ __('Mohon pilih salah satu penilaian pada pertanyaan ini.') }}"
                                     >
-                                        <div class="question-text">
+                                        <div class="question-text" id="question_{{ $qName }}">
                                             <span class="question-number-badge">{{ $qNumber }}</span>
                                             {{ $qTranslated }} <span class="text-danger">*</span>
                                         </div>
-                                        <div class="rating-pill-group">
+                                        <div class="rating-pill-group" role="radiogroup" aria-labelledby="question_{{ $qName }}" aria-describedby="error_{{ $qName }}" aria-required="true">
                                             @foreach($scales[$q['scale']] as $scaleOpt)
                                             <label class="rating-pill-label">
                                                 <input type="radio" 
@@ -316,7 +316,7 @@
                                             </label>
                                             @endforeach
                                         </div>
-                                        <div class="questionnaire-inline-error text-danger small mt-2 {{ $errors->has($qName) ? '' : 'd-none' }}" data-inline-error="{{ $qName }}">
+                                        <div id="error_{{ $qName }}" class="questionnaire-inline-error text-danger small mt-2 {{ $errors->has($qName) ? '' : 'd-none' }}" data-inline-error="{{ $qName }}">
                                             <i class="fa-solid fa-circle-exclamation me-1" aria-hidden="true"></i>
                                             <span class="inline-error-text">{{ $errors->first($qName) }}</span>
                                         </div>

@@ -1,3 +1,6 @@
+@php
+    $pageDescription = __('Tim Dokter Berpengalaman kami akan selalu siap sedia untuk memberikan pelayanan kesehatan terbaik dan professional untuk anda dan keluarga.');
+@endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
   <head>
@@ -5,7 +8,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="regonline-url" content="{{ config('services.regonline.base_url') }}">
-    @include('components.seo-meta', ['title' => __('Dokter Kami') . ' - RS St. Elisabeth Semarang'])
+    @include('components.seo-meta', [
+        'title' => __('Dokter Kami') . ' - RS St. Elisabeth Semarang',
+        'seoDescription' => $pageDescription,
+    ])
     @vite([
         'resources/css/vendor.css',
         'resources/css/footer.css',
@@ -26,12 +32,12 @@
 
     @include('components.navbar')
 
-    <main class="doctor-page-canvas">
+    <main id="main-content" tabindex="-1" class="doctor-page-canvas">
         @include('components.hero-section', [
             'badgeIcon' => 'fa-solid fa-user-doctor',
             'badgeText' => __('Tenaga Medis Profesional'),
             'title' => __('Dokter Kami'),
-            'subtitle' => __('Tim Dokter Berpengalaman kami akan selalu siap sedia untuk memberikan pelayanan kesehatan terbaik dan professional untuk anda dan keluarga.'),
+            'subtitle' => $pageDescription,
             'headingTag' => 'h2',
         ])
     {{-- Data spesialisasi untuk mapping dan pencarian client-side --}}
@@ -246,7 +252,7 @@
             <!-- ---------------Detail Dokter Modal--------------- -->
             <!-- ================================================= -->
     
-            <div class="modal fade" id="detailDokter" tabindex="-1">
+            <div class="modal fade" id="detailDokter" tabindex="-1" aria-labelledby="namaDokter" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered modal-dokter">
                     <div class="modal-content border-0 bg-transparent">
                         <div class="doctor-card">
@@ -409,7 +415,7 @@
                                 </div>
                                 <h5 class="modal-title fw-bold" id="bookingModalTitle">{{ __('Konfirmasi Janji Dokter') }}</h5>
                             </div>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Tutup') }}"></button>
                         </div>
                         <form id="bookingConfirmForm" method="POST" action="{{ route('dokter.booking.dispatch') }}" target="_blank">
                             @csrf

@@ -7,7 +7,8 @@ import { gsap } from "gsap";
  * 1. Smart scroll auto-hide & smooth reveal: menyembunyikan navbar saat scroll ke bawah,
  *    dan memunculkan navbar kembali saat scroll ke atas, dengan elevasi glassmorphism halus.
  * 2. Hover dropdown: mengubah trigger .nav-tentang-kami dari klik ke hover
- *    dengan delay menutup agar user bisa memindahkan kursor ke dalam menu.
+ *    dengan delay menutup agar user bisa memindahkan kursor ke dalam menu,
+ *    dan membukanya saat menerima fokus keyboard (Escape menutup, panah berpindah item).
  * 3. Staggered animasi menu offcanvas mobile.
  * 4. Pembersihan modal backdrop pencarian.
  */
@@ -80,6 +81,12 @@ import { gsap } from "gsap";
             ticking = false;
         }
 
+        // Navbar yang tersembunyi harus terlihat saat pengguna keyboard masuk ke dalamnya
+        navbar.addEventListener("focusin", () => {
+            navbar.classList.remove("navbar-hidden");
+            navbar.classList.add("navbar-visible");
+        });
+
         window.addEventListener("scroll", () => {
             if (!ticking) {
                 window.requestAnimationFrame(updateNavbar);
@@ -97,22 +104,30 @@ import { gsap } from "gsap";
     }
 
     function attachHoverDropdown(navItem) {
+        const menuToggle = navItem.querySelector(".nav-link.dropdown-toggle");
         let closeTimer = null;
+
+        function setOpen(isOpen) {
+            navItem.classList.toggle("hover-open", isOpen);
+            menuToggle?.setAttribute("aria-expanded", String(isOpen));
+        }
 
         function openDropdown() {
             if (closeTimer) {
                 clearTimeout(closeTimer);
                 closeTimer = null;
             }
-            navItem.classList.add("hover-open");
+            setOpen(true);
         }
 
         function scheduleClose() {
             closeTimer = setTimeout(() => {
-                navItem.classList.remove("hover-open");
+                setOpen(false);
                 closeTimer = null;
             }, CLOSE_DELAY_MS);
         }
+
+        attachKeyboardSupport(navItem, menuToggle, openDropdown, setOpen);
 
         const canHover = window.matchMedia("(hover: hover)").matches;
 
@@ -146,6 +161,37 @@ import { gsap } from "gsap";
                 if (!navItem.contains(e.target)) scheduleClose();
             });
         }
+    }
+
+    function attachKeyboardSupport(navItem, menuToggle, openDropdown, setOpen) {
+        // :focus-visible membedakan fokus keyboard dari ketukan, yang punya penanganan klik sendiri
+        navItem.addEventListener("focusin", (e) => {
+            if (e.target.matches(":focus-visible")) openDropdown();
+        });
+        navItem.addEventListener("focusout", (e) => {
+            if (!navItem.contains(e.relatedTarget)) setOpen(false);
+        });
+
+        // Bootstrap menangkap tombol ini di document pada setiap .dropdown-menu dan gagal karena
+        // data-bs-toggle sudah dicabut, jadi harus ditangani lebih dulu di window.
+        window.addEventListener("keydown", (e) => {
+            if (!navItem.contains(e.target) || !navItem.classList.contains("hover-open")) return;
+            if (!["Escape", "ArrowDown", "ArrowUp"].includes(e.key)) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            if (e.key === "Escape") {
+                menuToggle?.focus();
+                setOpen(false);
+                return;
+            }
+
+            const stops = [menuToggle, ...navItem.querySelectorAll(".dropdown-item")].filter(Boolean);
+            const step = e.key === "ArrowDown" ? 1 : -1;
+            const next = stops.indexOf(document.activeElement) + step;
+            stops[Math.min(Math.max(next, 0), stops.length - 1)]?.focus();
+        }, true);
     }
 
     function initHoverDropdown() {

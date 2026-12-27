@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\DTOs\Cms\NewsDto;
 use App\Services\CmsApiService;
+use App\Support\CmsPaginator;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 
 class NewsController extends Controller
 {
@@ -11,15 +14,18 @@ class NewsController extends Controller
         protected CmsApiService $cmsApiService
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $rawNews = $this->cmsApiService->getNews();
-        $newsList = array_map(fn ($item) => NewsDto::fromArray($item), $rawNews);
+        $newsList = CmsPaginator::make(
+            $this->cmsApiService->getPage('news', Paginator::resolveCurrentPage()),
+            NewsDto::fromArray(...),
+            $request,
+        );
 
         return view('news.index', compact('newsList'));
     }
 
-    public function show($slug)
+    public function show(Request $request, $slug)
     {
         $activeLocale = app()->getLocale();
         $rawNews = $this->cmsApiService->getNewsBySlug($slug, $activeLocale);
@@ -32,7 +38,7 @@ class NewsController extends Controller
                 $translatedSlug = $fallbackNews['alternate_slugs'][$activeLocale] ?? null;
 
                 if (is_string($translatedSlug) && $translatedSlug !== '' && $translatedSlug !== $slug) {
-                    return redirect()->route('news.show', ['slug' => $translatedSlug]);
+                    return redirect()->route('news.show', ['slug' => $translatedSlug] + $request->only('lang'));
                 }
 
                 $rawNews = $fallbackNews;

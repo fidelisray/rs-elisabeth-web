@@ -19,7 +19,7 @@
 
     @include('components.navbar')
 
-    <main class="py-5" style="min-height: 60vh; background: linear-gradient(180deg, #ffffff 0%, #eef7fd 100%);">
+    <main id="main-content" tabindex="-1" class="py-5" style="min-height: 60vh; background: linear-gradient(180deg, #ffffff 0%, #eef7fd 100%);">
         <div class="container py-5">
             <div class="row justify-content-center">
                 <div class="col-md-8 col-lg-6">

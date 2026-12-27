@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\DTOs\Cms\OnlineLibraryDto;
+use App\Exceptions\CmsApiException;
 use App\Services\CmsApiService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
@@ -18,7 +19,12 @@ class OnlineLibraryController extends Controller
 
     public function index()
     {
-        $rawDocuments = $this->cmsApiService->getOnlineLibraries();
+        // Seluruh dokumen dimuat karena pencarian dan filter kategori bekerja di browser.
+        ['items' => $rawDocuments, 'complete' => $complete] = $this->cmsApiService->getAllPages('online_libraries');
+        if ($rawDocuments === [] && ! $complete) {
+            throw new CmsApiException;
+        }
+
         $documentsList = array_map(fn ($item) => OnlineLibraryDto::fromArray($item), $rawDocuments);
 
         $categories = collect($documentsList)
@@ -31,7 +37,7 @@ class OnlineLibraryController extends Controller
         return view('online-library.index', compact('documentsList', 'categories'));
     }
 
-    public function show(string $slug)
+    public function show(Request $request, string $slug)
     {
         $activeLocale = app()->getLocale();
         $rawDocument = $this->cmsApiService->getOnlineLibraryBySlug($slug, $activeLocale);
@@ -44,7 +50,7 @@ class OnlineLibraryController extends Controller
                 $translatedSlug = $fallbackDocument['alternate_slugs'][$activeLocale] ?? null;
 
                 if (is_string($translatedSlug) && $translatedSlug !== '' && $translatedSlug !== $slug) {
-                    return redirect()->route('online-library.show', ['slug' => $translatedSlug]);
+                    return redirect()->route('online-library.show', ['slug' => $translatedSlug] + $request->only('lang'));
                 }
 
                 $rawDocument = $fallbackDocument;
@@ -110,26 +116,51 @@ class OnlineLibraryController extends Controller
             }
         }
 
-        // 2. Fallback: Ambil berkas PDF via HTTP Server-to-Server dari file_url
-        if (! empty($document->file_url)) {
-            try {
-                $upstream = Http::connectTimeout(5)->timeout(30)->get($document->file_url);
-
-                if ($upstream->successful()) {
-                    return response($upstream->body(), 200, array_merge($headers, [
-                        'Content-Disposition' => $this->buildContentDisposition($dispositionType, $fileName),
-                    ]));
-                }
-            } catch (\Throwable $e) {
-                Log::error('OnlineLibrary - Gagal mengambil berkas PDF dari file_url', [
-                    'slug' => $slug,
-                    'file_url' => $document->file_url,
-                    'error' => $e->getMessage(),
-                ]);
-            }
+        // 2. Fallback: teruskan berkas PDF dari file_url sedikit demi sedikit tanpa memuatnya ke memori
+        if (empty($document->file_url)) {
+            abort(404, __('Dokumen tidak ditemukan.'));
         }
 
-        abort(404, __('Dokumen tidak ditemukan.'));
+        try {
+            $upstream = Http::connectTimeout(5)->timeout(30)->withOptions(['stream' => true, 'read_timeout' => 30])->get($document->file_url);
+        } catch (\Throwable $e) {
+            Log::error('OnlineLibrary - Gagal mengambil berkas PDF dari file_url', [
+                'slug' => $slug,
+                'file_url' => $document->file_url,
+                'error' => $e->getMessage(),
+            ]);
+
+            throw new CmsApiException;
+        }
+
+        if (in_array($upstream->status(), [404, 410], true)) {
+            abort(404, __('Dokumen tidak ditemukan.'));
+        }
+
+        if (! $upstream->successful()) {
+            Log::error('OnlineLibrary - Penyimpanan menolak permintaan berkas PDF', [
+                'slug' => $slug,
+                'status' => $upstream->status(),
+            ]);
+
+            throw new CmsApiException($upstream->status());
+        }
+
+        $headers['Content-Disposition'] = $this->buildContentDisposition($dispositionType, $fileName);
+        if ($upstream->header('Content-Length') !== '' && $upstream->header('Content-Encoding') === '') {
+            $headers['Content-Length'] = $upstream->header('Content-Length');
+        }
+
+        $body = $upstream->toPsrResponse()->getBody();
+
+        return response()->stream(function () use ($body): void {
+            // Bacaan kosong sebelum akhir berkas berarti penyimpanan berhenti mengirim.
+            while (! $body->eof() && ($chunk = $body->read(8192)) !== '') {
+                echo $chunk;
+                flush();
+            }
+            $body->close();
+        }, 200, $headers);
     }
 
     public function isDirectS3Configured(): bool

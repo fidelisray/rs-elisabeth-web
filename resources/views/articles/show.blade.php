@@ -3,7 +3,15 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        @include('components.seo-meta', ['title' => ($article->title ?? __('Artikel Kesehatan')) . ' - RS St. Elisabeth Semarang', 'noindex' => $noindex ?? false])
+        @include('components.seo-meta', [
+            'title' => ($article->title ?? __('Artikel Kesehatan')) . ' - RS St. Elisabeth Semarang',
+            'noindex' => $noindex ?? false,
+            'seoDescription' => $article->excerpt ?: $article->content,
+            'seoImage' => $article->image_url,
+            'seoType' => 'article',
+            'seoPublishedAt' => $article->effectivePublishedAt(),
+            'seoUrls' => \App\Support\LocalizedUrl::forContent('articles.show', $article->slug, $article->alternate_slugs),
+        ])
         @vite([
             'resources/css/vendor.css',
             'resources/css/footer.css',
@@ -23,6 +31,8 @@
         @include('components.preview-banner', ['previewMeta' => $previewMeta])
     @endif
     @include('components.navbar')
+
+    <main id="main-content" tabindex="-1">
 
         @include('components.hero-section', [
             'badgeIcon' => 'fa-solid fa-book-medical',
@@ -46,9 +56,9 @@
                             </div>
                         </div>
                         
-                        <img src="{{ $article->image_url ?? Vite::asset('resources/images/hero-v2.png') }}" class="article-featured-image" alt="{{ $article->title }}">
+                        <img src="{{ $article->image_url ?? Vite::asset('resources/images/hero.webp') }}" class="article-featured-image" alt="{{ $article->title }}">
                         
-                        <div class="article-content">
+                        <div class="article-content cms-content">
                             {!! $article->content !!}
                         </div>
                         
@@ -61,6 +71,8 @@
                 </div>
             </div>
         </section>
+
+        </main>
 
         @include('components.footer')
         @vite([

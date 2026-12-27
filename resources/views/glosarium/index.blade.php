@@ -1,9 +1,16 @@
+@php
+    $pageDescription = __('Temukan penjelasan komprehensif dan mudah dipahami mengenai berbagai istilah medis, nama penyakit, dan nama gangguan kesehatan lainnya');
+@endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        @include('components.seo-meta', ['title' => __('Kamus Medis')])
+        @include('components.seo-meta', [
+            'title' => __('Kamus Medis'),
+            'seoDescription' => $pageDescription,
+            'seoUrls' => \App\Support\LocalizedUrl::forPage(route('glossary.index', $activeLetter !== 'ALL' ? ['letter' => $activeLetter] : [])),
+        ])
         @vite([
             'resources/css/vendor.css',
             'resources/css/footer.css',
@@ -25,6 +32,8 @@
 
     @include('components.navbar')
 
+    <main id="main-content" tabindex="-1">
+
     @php
         $glossaryBreadcrumbs = [
             ['label' => __('Beranda'), 'url' => url('/')],
@@ -42,7 +51,7 @@
         badgeIcon="fa-solid fa-spell-check"
         :badgeText="__('Kamus Istilah Medis')"
         :title="__('Ensiklopedia Istilah Medis & Kesehatan')"
-        :subtitle="__('Temukan penjelasan komprehensif dan mudah dipahami mengenai berbagai istilah medis, nama penyakit, dan nama gangguan kesehatan lainnya')"
+        :subtitle="$pageDescription"
         :breadcrumbs="$glossaryBreadcrumbs"
     >
         <x-glossary-search-box :keyword="$keyword ?? ''" variant="hero" />
@@ -610,6 +619,8 @@
                 </section>
             @endif
         </div>
+
+        </main>
 
         @include('components.footer')
         @vite([

@@ -1,9 +1,15 @@
+@php
+    $pageDescription = __('Akses dan unduh koleksi dokumen resmi, panduan kesehatan, modul edukasi pasien, serta publikasi dari Rumah Sakit St. Elisabeth Semarang.');
+@endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        @include('components.seo-meta', ['title' => __('Perpustakaan Online - RS St. Elisabeth Semarang')])
+        @include('components.seo-meta', [
+            'title' => __('Perpustakaan Online - RS St. Elisabeth Semarang'),
+            'seoDescription' => $pageDescription,
+        ])
         @vite([
             'resources/css/vendor.css',
             'resources/css/footer.css',
@@ -21,12 +27,12 @@
 
         @include('components.navbar')
 
-        <main>
+        <main id="main-content" tabindex="-1">
             @include('components.hero-section', [
                 'badgeIcon' => 'fa-solid fa-book-open-reader',
                 'badgeText' => __('Pusat Dokumen & Edukasi'),
                 'title' => __('Perpustakaan Online'),
-                'subtitle' => __('Akses dan unduh koleksi dokumen resmi, panduan kesehatan, modul edukasi pasien, serta publikasi dari Rumah Sakit St. Elisabeth Semarang.'),
+                'subtitle' => $pageDescription,
                 'breadcrumbs' => [
                     ['label' => __('Beranda'), 'url' => url('/')],
                     ['label' => __('Perpustakaan Online')],

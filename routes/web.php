@@ -18,6 +18,7 @@ use App\Http\Controllers\RoomController;
 use App\Http\Controllers\SitemapController;
 use App\Services\CmsApiService;
 use App\Support\CrmLeadFeature;
+use App\Support\LocalizedUrl;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 
@@ -28,8 +29,12 @@ Route::pattern('slug', '[A-Za-z0-9][A-Za-z0-9._-]*');
 //     return view('welcome');
 // });
 Route::get('/', [HomeController::class, 'index'])->name('home.index');
-Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('seo.robots');
-Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('seo.sitemap');
+
+// Respons yang boleh disimpan cache publik tidak boleh membawa cookie session maupun bahasa pengunjung.
+Route::withoutMiddleware('web')->group(function () {
+    Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('seo.robots');
+    Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('seo.sitemap');
+});
 
 // Route::get('/dokter', function() {
 //     return view('dokter');
@@ -43,9 +48,8 @@ Route::prefix('dokter')->name('dokter.')->group(function () {
     Route::get('/init', [DokterController::class, 'dokterInit'])->name('dokterInit');
     Route::get('/{specialtyCode}', [DokterController::class, 'dokterBySpesialisasi'])->name('dokterBySpesialisasi')
         ->where('specialtyCode', '[A-Z]{3}-[0-9]{2}');
-    Route::get('/jadwal', function () {
-        return view('dokter.jadwal-dokter');
-    });
+    // Jadwal tampil di profil tiap dokter. Halaman lama ini berisi jadwal contoh.
+    Route::permanentRedirect('/jadwal', '/dokter');
     Route::get('/all-dokter', [DokterController::class, 'allDokter'])->name('allDokter');
     Route::post('/booking/dispatch', [DokterController::class, 'dispatchBooking'])->name('booking.dispatch')->middleware('throttle:booking');
     // Route::get('/{id}',   [DokterController::class, 'dokterByUnitId'])->name('dokterByUnitId')
@@ -160,7 +164,7 @@ Route::prefix('news')->name('news.')->group(function () {
 // Perpustakaan Online (Online Library)
 Route::prefix('perpustakaan-online')->name('online-library.')->group(function () {
     Route::get('/', [OnlineLibraryController::class, 'index'])->name('index');
-    Route::get('/{slug}/file', [OnlineLibraryController::class, 'file'])->name('file');
+    Route::get('/{slug}/file', [OnlineLibraryController::class, 'file'])->name('file')->withoutMiddleware('web');
     Route::get('/{slug}', [OnlineLibraryController::class, 'show'])->name('show');
 });
 
@@ -183,7 +187,7 @@ Route::get('lang/{locale}', function ($locale) {
     $previousHost = parse_url($previous, PHP_URL_HOST);
     $appHost = parse_url(url('/'), PHP_URL_HOST);
 
-    $target = ($previous !== $current && $previousHost === $appHost) ? $previous : url('/');
+    $target = ($previous !== $current && $previousHost === $appHost) ? LocalizedUrl::withoutLocale($previous) : url('/');
 
     return redirect($target);
 })->name('lang.switch');

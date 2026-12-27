@@ -3,7 +3,11 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        @include('components.seo-meta', ['title' => ($document->title ?: __('Perpustakaan Online')) . ' - RS St. Elisabeth Semarang'])
+        @include('components.seo-meta', [
+            'title' => ($document->title ?: __('Perpustakaan Online')) . ' - RS St. Elisabeth Semarang',
+            'seoDescription' => $document->description,
+            'seoUrls' => \App\Support\LocalizedUrl::forContent('online-library.show', $document->slug, $document->alternate_slugs),
+        ])
         @vite([
             'resources/css/vendor.css',
             'resources/css/footer.css',
@@ -21,7 +25,7 @@
 
         @include('components.navbar')
 
-        <main>
+        <main id="main-content" tabindex="-1">
             @include('components.hero-section', [
                 'badgeIcon' => 'fa-solid fa-file-pdf',
                 'badgeText' => $document->category ?: __('Dokumen Perpustakaan'),
@@ -66,7 +70,7 @@
                                 </div>
 
                                 @if(!empty($document->description))
-                                    <div class="library-description-content mb-4">
+                                    <div class="library-description-content cms-content mb-4">
                                         {!! $document->description !!}
                                     </div>
                                 @endif

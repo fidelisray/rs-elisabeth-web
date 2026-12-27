@@ -1,9 +1,16 @@
+@php
+    $pageDescription = __('Kumpulan artikel kesehatan, tips medis, dan info penyakit dari dokter Rumah Sakit St. Elisabeth Semarang.');
+@endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        @include('components.seo-meta', ['title' => __('Artikel Kesehatan - RS St. Elisabeth Semarang')])
+        @include('components.seo-meta', [
+            'title' => __('Artikel Kesehatan - RS St. Elisabeth Semarang'),
+            'seoDescription' => $pageDescription,
+            'seoUrls' => \App\Support\LocalizedUrl::forPage($articlesList->currentPage() > 1 ? route('articles.index', ['page' => $articlesList->currentPage()]) : route('articles.index')),
+        ])
         @vite([
             'resources/css/vendor.css',
             'resources/css/footer.css',
@@ -21,11 +28,13 @@
 
     @include('components.navbar')
 
+    <main id="main-content" tabindex="-1">
+
         @include('components.hero-section', [
             'badgeIcon' => 'fa-solid fa-book-medical',
             'badgeText' => __('Edukasi & Tips Kesehatan'),
             'title' => __('Artikel Kesehatan'),
-            'subtitle' => __('Kumpulan artikel kesehatan, tips medis, dan info penyakit dari dokter Rumah Sakit St. Elisabeth Semarang.'),
+            'subtitle' => $pageDescription,
             'breadcrumbs' => [
                 ['label' => __('Beranda'), 'url' => url('/')],
                 ['label' => __('Artikel')],
@@ -40,7 +49,7 @@
                         <div class="news-card">
                             <div class="news-card-img-wrapper">
                                 <a href="{{{ route('articles.show', ['slug' => $item->slug]) }}}">
-                                    <img src="{{ $item->image_url ?? Vite::asset('resources/images/hero-v2.png') }}" class="news-card-img" alt="{{ $item->title }}">
+                                    <img src="{{ $item->image_url ?? Vite::asset('resources/images/hero-960.webp') }}" class="news-card-img" alt="{{ $item->title }}">
                                 </a>
                             </div>
                             <div class="news-card-body">
@@ -69,8 +78,12 @@
                     </div>
                     @endforelse
                 </div>
+
+                {{ $articlesList->onEachSide(1)->links('components.pagination') }}
             </div>
         </section>
+
+        </main>
 
         @include('components.footer')
         @vite([

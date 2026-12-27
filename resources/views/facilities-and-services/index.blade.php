@@ -1,9 +1,15 @@
+@php
+    $pageDescription = __('Kami menyediakan fasilitas dan layanan berteknologi canggih demi memberikan pelayanan yang berkualitas dan paripurna kepada setiap pasien.');
+@endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('components.seo-meta', ['title' => __('Fasilitas & Layanan') . ' - RS St. Elisabeth Semarang'])
+    @include('components.seo-meta', [
+        'title' => __('Fasilitas & Layanan') . ' - RS St. Elisabeth Semarang',
+        'seoDescription' => $pageDescription,
+    ])
     @vite([
         'resources/css/vendor.css',
         'resources/css/footer.css',
@@ -24,14 +30,14 @@
 
     @include('components.navbar')
 
-    <main class="facilities-page-canvas">
+    <main id="main-content" tabindex="-1" class="facilities-page-canvas">
         <h1 class="visually-hidden">{{ __('Fasilitas dan Layanan RS Santa Elisabeth Semarang') }}</h1>
 
         @include('components.hero-section', [
             'badgeIcon' => 'fa-solid fa-hospital',
             'badgeText' => __('Fasilitas & Layanan Unggulan'),
             'title' => __('Fasilitas & Layanan Unggulan'),
-            'subtitle' => __('Kami menyediakan fasilitas dan layanan berteknologi canggih demi memberikan pelayanan yang berkualitas dan paripurna kepada setiap pasien.'),
+            'subtitle' => $pageDescription,
             'headingTag' => 'h2',
             'breadcrumbs' => [
                 ['label' => __('Beranda'), 'url' => url('/')],
@@ -183,7 +189,7 @@
                                     <h3 class="facility-name">{{ $facility->name }}</h3>
                                     <hr class="facility-divider">
 
-                                    <div class="facility-desc-wrapper facility-desc">
+                                    <div class="facility-desc-wrapper facility-desc cms-content">
                                         {!! $facility->description !!}
                                     </div>
 

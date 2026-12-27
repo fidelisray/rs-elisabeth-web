@@ -1,6 +1,7 @@
 <?php
 
 use App\Console\Commands\RefreshGlossaryCache;
+use App\Exceptions\CmsApiException;
 use App\Http\Middleware\ApplySecurityHeaders;
 use App\Http\Middleware\ApplyStagingNoindexHeaders;
 use App\Http\Middleware\Localization;
@@ -15,6 +16,7 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -49,6 +51,10 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->throttleApi('api');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Gangguan CMS bersifat sementara. 503 membuat mesin pencari mencoba lagi, sedangkan 404
+        // menghapus halaman dari hasil pencarian. Rinciannya sudah dicatat oleh CmsApiService.
+        $exceptions->map(CmsApiException::class, fn (CmsApiException $e): ServiceUnavailableHttpException => new ServiceUnavailableHttpException(60, $e->getMessage(), $e));
+
         // Pastikan semua error pada request API (/api/*) selalu dikembalikan
         // dalam format JSON yang konsisten, bukan halaman HTML error bawaan Laravel.
         $exceptions->render(function (Throwable $e, Request $request) {

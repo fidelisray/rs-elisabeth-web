@@ -1,4 +1,5 @@
 import { state, getSpecialtyMap } from "./dokterService.js";
+import { toIsoDate, toJakartaDate } from "../utils/jakarta-date.js";
 
 export const DEFAULT_DOCTOR_PHOTO = new URL(
     "../../images/default.png",
@@ -173,10 +174,11 @@ export function getRegOnlineUrl() {
     );
 }
 
-export function calculateNextDate(targetDayNumber, timeSlotStr = "") {
-    const now = new Date();
-    // JavaScript getDay(): 0 is Sunday, 1 is Monday ... 6 is Saturday
-    const currentDayNumber = now.getDay() === 0 ? 7 : now.getDay();
+export function calculateNextDate(targetDayNumber, timeSlotStr = "", instant = new Date()) {
+    // Jadwal praktik memakai WIB, jadi zona waktu perangkat pengunjung tidak boleh ikut menentukan harinya
+    const now = toJakartaDate(instant);
+    // JavaScript getUTCDay(): 0 is Sunday, 1 is Monday ... 6 is Saturday
+    const currentDayNumber = now.getUTCDay() === 0 ? 7 : now.getUTCDay();
 
     let daysUntil = parseInt(targetDayNumber, 10) - currentDayNumber;
     if (daysUntil < 0) {
@@ -190,7 +192,7 @@ export function calculateNextDate(targetDayNumber, timeSlotStr = "") {
             const endHour = parseInt(timeMatch[1], 10);
             const endMin = parseInt(timeMatch[2], 10);
             const slotEndTime = new Date(now);
-            slotEndTime.setHours(endHour, endMin, 0, 0);
+            slotEndTime.setUTCHours(endHour, endMin, 0, 0);
             if (now > slotEndTime) {
                 // Jam praktik hari ini sudah lewat, jadwalkan minggu depan
                 daysUntil = 7;
@@ -199,12 +201,8 @@ export function calculateNextDate(targetDayNumber, timeSlotStr = "") {
     }
 
     const targetDate = new Date(now);
-    targetDate.setDate(now.getDate() + daysUntil);
-
-    const yyyy = targetDate.getFullYear();
-    const mm = String(targetDate.getMonth() + 1).padStart(2, "0");
-    const dd = String(targetDate.getDate()).padStart(2, "0");
-    const dateIso = `${yyyy}-${mm}-${dd}`;
+    targetDate.setUTCDate(now.getUTCDate() + daysUntil);
+    const dateIso = toIsoDate(targetDate);
 
     const locale = getLocale();
     const formatted = new Intl.DateTimeFormat(
@@ -214,11 +212,11 @@ export function calculateNextDate(targetDayNumber, timeSlotStr = "") {
             day: "numeric",
             month: "long",
             year: "numeric",
+            timeZone: "UTC",
         },
     ).format(targetDate);
 
     return {
-        date: targetDate,
         dateIso,
         formatted,
         isToday: daysUntil === 0,

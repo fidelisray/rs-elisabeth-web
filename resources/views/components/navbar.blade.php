@@ -1,3 +1,4 @@
+    <a class="skip-link" href="#main-content">{{ __('Lewati ke konten utama') }}</a>
     <x-thematic-ornaments zone="topbar-ribbon" />
     <!-- 1. Top Bar -->
     <div class="top-bar d-none d-xl-block border-bottom">
@@ -49,20 +50,20 @@
     </div>
 
     <!-- 2. Main Navbar (Logo, Menu, dan CTA tergabung) -->
-    <nav id="main-navbar" class="navbar navbar-expand-xl sticky-top navbar-glassmorphism">
+    <nav id="main-navbar" class="navbar navbar-expand-xl sticky-top navbar-glassmorphism" aria-label="{{ __('Navigasi utama') }}">
         <div class="container-fluid px-3 px-xl-4 px-xxl-5 align-items-center">
             <!-- Logo -->
             <a class="navbar-brand d-flex align-items-center gap-2 m-0" href="/">
-                <img src="{{ Vite::asset('resources/images/logo.png') }}" alt="Logo RS St. Elisabeth Semarang" height="45" class="logo-main navbar-logo">
-                <img src="{{ Vite::asset('resources/images/100-tahun-rses.png') }}" alt="{{ __('100 Tahun RS St. Elisabeth') }}" height="45" class="d-none d-sm-block navbar-logo">
+                <img src="{{ Vite::asset('resources/images/logo.webp') }}" alt="Logo RS St. Elisabeth Semarang" height="45" class="logo-main navbar-logo">
+                <img src="{{ Vite::asset('resources/images/100-tahun-rses.webp') }}" alt="{{ __('100 Tahun RS St. Elisabeth') }}" height="45" class="d-none d-sm-block navbar-logo">
             </a>
 
             <!-- Mobile Toggles (Kanan) -->
             <div class="d-flex align-items-center gap-2 d-xl-none">
-                <a class="btn btn-outline-danger btn-sm rounded-circle p-2 mobile-igd-btn" href="tel:+62248502244"><i class="fa-solid fa-phone"></i></a>
+                <a class="btn btn-outline-danger btn-sm rounded-circle p-2 mobile-igd-btn" href="tel:+62248502244" aria-label="{{ __('Panggilan Darurat IGD 24 Jam: (024) 8502244') }}"><i class="fa-solid fa-phone" aria-hidden="true"></i></a>
                 <!-- Tombol Offcanvas Toggler -->
-                <button class="navbar-toggler border-0 shadow-none px-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileOffcanvas">
-                    <i class="fa-solid fa-bars fs-3 text-dark"></i>
+                <button class="navbar-toggler border-0 shadow-none px-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileOffcanvas" aria-controls="mobileOffcanvas" aria-label="{{ __('Buka menu navigasi') }}">
+                    <i class="fa-solid fa-bars fs-3 text-dark" aria-hidden="true"></i>
                 </button>
             </div>
 
@@ -72,7 +73,7 @@
                 <ul class="navbar-nav mx-auto mb-2 mb-xl-0 fw-medium gap-xl-1">
                     <li class="nav-item"><a class="nav-link nav-link-animated {{ request()->routeIs('home.index') || request()->is('/') ? 'active' : '' }}" href="{{ url('/') }}">{{ __('Beranda') }}</a></li>
                     <li class="nav-item dropdown nav-tentang-kami">
-                        <a class="nav-link nav-link-animated dropdown-toggle {{ request()->routeIs('tentang-kami.*') ? 'active' : '' }}" href="{{ route('tentang-kami.index') }}" data-bs-toggle="dropdown">{{ __('Tentang Kami') }}</a>
+                        <a class="nav-link nav-link-animated dropdown-toggle {{ request()->routeIs('tentang-kami.*') ? 'active' : '' }}" href="{{ route('tentang-kami.index') }}" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">{{ __('Tentang Kami') }}</a>
                         <ul class="dropdown-menu main-dropdown-menu shadow-sm border-0 mt-2">
                             <li><a class="dropdown-item" href="{{ route('tentang-kami.index') }}">{{ __('Profil') }}</a></li>
                             <li><a class="dropdown-item" href="{{ route('tentang-kami.index') }}#sejarah-singkat">{{ __('Sejarah') }}</a></li>
@@ -92,7 +93,7 @@
                 <div class="d-flex align-items-center gap-3">
                     {{-- Dropdown Bahasa (ID / EN) --}}
                     <div class="dropdown nav-lang-dropdown">
-                        <button class="btn dropdown-toggle d-flex align-items-center gap-2 shadow-sm" type="button" id="languageDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <button class="btn dropdown-toggle d-flex align-items-center gap-2 shadow-sm" type="button" id="languageDropdown" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('Pilih Bahasa') }}: {{ strtoupper(app()->getLocale()) }}">
                             @if(app()->getLocale() === 'id')
                                 <svg class="flag-icon rounded-1 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="18" height="13" style="border: 1px solid rgba(0,0,0,0.15);">
                                     <path fill="#e70011" d="M0 0h640v240H0z"/>
@@ -150,15 +151,15 @@
     </nav>
 
     <!-- 3. Search Modal Overlay (Untuk Desktop & Mobile) -->
-    <div class="modal fade search-modal" id="searchModal" tabindex="-1" aria-hidden="true">
+    <div class="modal fade search-modal" id="searchModal" tabindex="-1" aria-labelledby="searchModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content search-modal-content border-0">
                 <div class="modal-body p-4">
-                    <p class="search-modal-label">{{ __('Apa yang Anda cari?') }}</p>
+                    <p class="search-modal-label" id="searchModalLabel">{{ __('Apa yang Anda cari?') }}</p>
                     <form class="d-flex w-100 search-modal-form" role="search" action="{{ route('dokter.index') }}" method="GET">
                         <div class="search-input-wrapper flex-grow-1 me-2">
                             <i class="fa-solid fa-magnifying-glass search-input-icon"></i>
-                            <input class="form-control form-control-lg search-input" name="nama" type="search" placeholder="{{ __('Dokter, klinik, jadwal, layanan...') }}" autofocus>
+                            <input class="form-control form-control-lg search-input" name="nama" type="search" placeholder="{{ __('Dokter, klinik, jadwal, layanan...') }}" aria-labelledby="searchModalLabel" autofocus>
                         </div>
                         <button class="btn btn-primary-custom btn-lg px-4" type="submit">{{ __('Cari') }}</button>
                     </form>
@@ -176,10 +177,10 @@
     </div>
 
     <!-- 4. Mobile Offcanvas Menu (Menggantikan Modal Lama) -->
-    <div class="offcanvas offcanvas-end offcanvas-menu" tabindex="-1" id="mobileOffcanvas">
+    <div class="offcanvas offcanvas-end offcanvas-menu" tabindex="-1" id="mobileOffcanvas" aria-label="{{ __('Menu navigasi') }}">
         <div class="offcanvas-header offcanvas-menu-header">
             <div class="offcanvas-logo-container">
-                <img src="{{ Vite::asset('resources/images/logo.png') }}" alt="Logo RS St. Elisabeth" height="32" class="offcanvas-logo">
+                <img src="{{ Vite::asset('resources/images/logo.webp') }}" alt="Logo RS St. Elisabeth" height="32" class="offcanvas-logo">
             </div>
             <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="offcanvas" aria-label="{{ __('Tutup') }}"></button>
         </div>

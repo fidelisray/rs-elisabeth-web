@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\DTOs\Cms\PromotionDto;
+use App\Exceptions\CmsApiException;
 use App\Services\CmsApiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -63,7 +64,14 @@ class PromotionsController extends Controller
             abort(404);
         }
 
-        $raw = $this->cmsApiService->getPromotionById($cleanSlug);
+        $outage = null;
+        try {
+            $raw = $this->cmsApiService->getPromotionById($cleanSlug);
+        } catch (CmsApiException $e) {
+            // Promo mungkin masih ada di daftar yang tersimpan.
+            $raw = null;
+            $outage = $e;
+        }
         $promotion = is_array($raw) ? PromotionDto::fromArray($raw) : null;
 
         $activePromotions = $this->fetchActivePromotions();
@@ -75,10 +83,14 @@ class PromotionsController extends Controller
             );
 
             if ($matched !== null && $matched->slug !== null && $matched->slug !== $cleanSlug) {
-                return redirect()->to($matched->detailUrl());
+                return redirect()->route('promotions.show', ['slug' => $matched->slug] + $request->only('lang'));
             }
 
             $promotion = $matched;
+        }
+
+        if ($promotion === null && $outage !== null) {
+            throw $outage;
         }
 
         if ($promotion === null || ! $promotion->isCurrentlyActive()) {

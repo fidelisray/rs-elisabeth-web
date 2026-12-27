@@ -31,7 +31,7 @@
         ];
     @endphp
 
-    <main class="dynamic-form-page">
+    <main id="main-content" tabindex="-1" class="dynamic-form-page">
         @if($loadError)
             @include('components.hero-section', [
                 'badgeIcon' => 'fa-solid fa-triangle-exclamation',
@@ -112,7 +112,7 @@
                                     <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
                                         <a href="{{ url('/') }}" class="df-btn-primary">
                                             <img
-                                                src="{{ Vite::asset('resources/images/web-icon.webp') }}"
+                                                src="{{ Vite::asset('resources/images/web-icon-256.webp') }}"
                                                 alt=""
                                                 width="22"
                                                 height="22"

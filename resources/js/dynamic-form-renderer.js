@@ -1,3 +1,5 @@
+import { toIsoDate, toJakartaDate } from './utils/jakarta-date.js';
+
 const OTHER_CHOICE_KEY = '__other__';
 const SUBMIT_SENTINEL = '__submit__';
 
@@ -180,18 +182,11 @@ function formatBytes(bytes) {
     return `${num} B`;
 }
 
-function localTodayIso() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
-}
 
 function resolveBoundDate(bound) {
     if (typeof bound !== 'string' || bound.trim() === '') return null;
     const trimmed = bound.trim().toLowerCase();
-    if (trimmed === 'today') return localTodayIso();
+    if (trimmed === 'today') return toIsoDate(toJakartaDate());
     return /^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? trimmed : null;
 }
 

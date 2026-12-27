@@ -3,7 +3,15 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        @include('components.seo-meta', ['title' => ($news->title ?? 'ElisaNews') . ' - RS St. Elisabeth Semarang', 'noindex' => $noindex ?? false])
+        @include('components.seo-meta', [
+            'title' => ($news->title ?? 'ElisaNews') . ' - RS St. Elisabeth Semarang',
+            'noindex' => $noindex ?? false,
+            'seoDescription' => $news->excerpt ?: $news->content,
+            'seoImage' => $news->image_url,
+            'seoType' => 'article',
+            'seoPublishedAt' => $news->effectivePublishedAt(),
+            'seoUrls' => \App\Support\LocalizedUrl::forContent('news.show', $news->slug, $news->alternate_slugs),
+        ])
         @vite([
             'resources/css/vendor.css',
             'resources/css/footer.css',
@@ -23,6 +31,8 @@
         @include('components.preview-banner', ['previewMeta' => $previewMeta])
     @endif
     @include('components.navbar')
+
+    <main id="main-content" tabindex="-1">
 
         @include('components.hero-section', [
             'badgeIcon' => 'fa-solid fa-newspaper',
@@ -46,9 +56,9 @@
                             </div>
                         </div>
                         
-                        <img src="{{ $news->image_url ?? Vite::asset('resources/images/hero-v2.png') }}" class="article-featured-image" alt="{{ $news->title }}">
+                        <img src="{{ $news->image_url ?? Vite::asset('resources/images/hero.webp') }}" class="article-featured-image" alt="{{ $news->title }}">
                         
-                        <div class="article-content">
+                        <div class="article-content cms-content">
                             {!! $news->content !!}
                         </div>
                         
@@ -61,6 +71,8 @@
                 </div>
             </div>
         </section>
+
+        </main>
 
         @include('components.footer')
         @vite([

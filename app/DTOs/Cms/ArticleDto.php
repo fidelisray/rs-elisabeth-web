@@ -7,6 +7,9 @@ use Illuminate\Support\Carbon;
 
 class ArticleDto
 {
+    /**
+     * @param  array<string, string|null>  $alternate_slugs
+     */
     public function __construct(
         public readonly int|string $id,
         public readonly string $title,
@@ -19,7 +22,8 @@ class ArticleDto
         public readonly ?string $author,
         public readonly int $views,
         public readonly ?Carbon $created_at,
-        public readonly ?Carbon $published_at = null
+        public readonly ?Carbon $published_at = null,
+        public readonly array $alternate_slugs = []
     ) {}
 
     public static function fromArray(array $data): self
@@ -39,6 +43,7 @@ class ArticleDto
             published_at: isset($data['published_at']) && is_string($data['published_at']) && trim($data['published_at']) !== ''
                 ? Carbon::parse($data['published_at'])
                 : null,
+            alternate_slugs: is_array($data['alternate_slugs'] ?? null) ? $data['alternate_slugs'] : [],
         );
     }
 

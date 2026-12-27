@@ -125,6 +125,70 @@ class CmsOutageResilienceTest extends TestCase
         $this->assertSame([], $this->service()->getPromotions());
     }
 
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function detailPages(): array
+    {
+        return [
+            'berita' => ['/news/konten-lama'],
+            'artikel' => ['/articles/konten-lama'],
+            'promosi' => ['/promotions/konten-lama'],
+            'ruang perawatan' => ['/ruang-perawatan/konten-lama'],
+            'dokumen' => ['/perpustakaan-online/konten-lama'],
+            'berkas dokumen' => ['/perpustakaan-online/konten-lama/file'],
+        ];
+    }
+
+    #[DataProvider('detailPages')]
+    public function test_detail_page_tells_search_engines_that_an_outage_is_temporary(string $url): void
+    {
+        Http::fake([self::CMS.'/*' => Http::response(['message' => 'Server Error'], 500)]);
+
+        $this->get($url)
+            ->assertServiceUnavailable()
+            ->assertHeader('Retry-After', '60')
+            ->assertSee('Konten Belum Dapat Dimuat');
+    }
+
+    #[DataProvider('detailPages')]
+    public function test_detail_page_that_does_not_exist_is_still_not_found(string $url): void
+    {
+        Http::fake([self::CMS.'/promotions?*' => Http::response(['data' => []]), self::CMS.'/*' => Http::response(['message' => 'Not Found'], 404)]);
+
+        $this->get($url)->assertNotFound();
+    }
+
+    public function test_detail_page_shows_the_last_successful_copy_until_the_content_is_withdrawn(): void
+    {
+        Http::fake([
+            self::CMS.'/site-themes/*' => Http::response(['data' => null]),
+            self::CMS.'/articles/tips-sehat?lang=en' => Http::response(['message' => 'Not Found'], 404),
+            self::CMS.'/articles/tips-sehat?lang=id' => Http::sequence()
+                ->push(['data' => ['title' => 'Tips Sehat', 'slug' => 'tips-sehat']])
+                ->push(['message' => 'Server Error'], 500)
+                ->push(['message' => 'Not Found'], 404)
+                ->push(['message' => 'Server Error'], 500),
+        ]);
+
+        $this->get('/articles/tips-sehat')->assertOk();
+        $this->travelPastCacheTtl();
+        $this->get('/articles/tips-sehat')->assertOk()->assertSee('Tips Sehat');
+        $this->get('/articles/tips-sehat')->assertNotFound();
+        $this->get('/articles/tips-sehat')->assertServiceUnavailable();
+    }
+
+    public function test_active_promotion_stays_open_while_only_its_detail_endpoint_fails(): void
+    {
+        Http::fake([
+            self::CMS.'/promotions/paket-mcu*' => Http::response(['message' => 'Server Error'], 500),
+            self::CMS.'/promotions?*' => Http::response(['data' => [['id' => 1, 'title' => 'Paket MCU', 'slug' => 'paket-mcu', 'is_active' => true]]]),
+            self::CMS.'/*' => Http::response(['data' => null]),
+        ]);
+
+        $this->get('/promotions/paket-mcu')->assertOk()->assertSee('Paket MCU');
+    }
+
     public function test_repeated_outage_stops_calling_the_cms_and_recovers_after_cooldown(): void
     {
         Http::fake([self::CMS.'/*' => Http::sequence()
@@ -137,7 +201,7 @@ class CmsOutageResilienceTest extends TestCase
             $this->assertSame([], $this->service()->getNews());
         }
         $this->assertTrue($this->service()->isCircuitOpen());
-        $this->assertNull($this->service()->getArticleBySlug('artikel-sehat'));
+        $this->assertSame([], $this->service()->getArticles());
         Http::assertSentCount(3);
 
         Carbon::setTestNow(Carbon::now()->addSeconds(31));

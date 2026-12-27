@@ -3,7 +3,11 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        @include('components.seo-meta', ['title' => ($item['istilah'] ?? __('Kamus Medis')) . ' - ' . __('Kamus Medis')])
+        @include('components.seo-meta', [
+            'title' => ($item['istilah'] ?? __('Kamus Medis')) . ' - ' . __('Kamus Medis'),
+            'seoDescription' => $item['deskripsi'] ?? null,
+            'seoUrls' => \App\Support\LocalizedUrl::forPage(route('glossary.show', ['term' => $item['slug']])),
+        ])
         @vite([
             'resources/css/vendor.css',
             'resources/css/footer.css',
@@ -20,6 +24,8 @@
     <body>
 
         @include('components.navbar')
+
+        <main id="main-content" tabindex="-1">
 
         @php
             $letter = $activeLetter ?? strtoupper(substr($item['istilah'] ?? 'A', 0, 1));
@@ -243,6 +249,8 @@
                 </div>
             </div>
         </section>
+
+        </main>
 
         @include('components.footer')
         @vite([

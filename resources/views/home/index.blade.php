@@ -29,7 +29,7 @@
 
     @include('components.navbar')
 
-    <main class="home-canvas">
+    <main id="main-content" tabindex="-1" class="home-canvas">
         <h1 class="visually-hidden">Rumah Sakit Santa Elisabeth Semarang</h1>
 
         <!-- Modern Promo Banner Section (Hero Baru) -->
@@ -201,7 +201,11 @@
                         <div class="about-visual-wrapper">
                             <div class="about-glow-aura"></div>
                             <div class="about-img-frame">
-                                <img src="{{ Vite::asset('resources/images/feature.jfif') }}" class="img-fluid about-main-img" alt="{{ __('Fasilitas RS St. Elisabeth Semarang') }}">
+                                <img src="{{ Vite::asset('resources/images/feature-1200.webp') }}"
+                                     srcset="{{ Vite::asset('resources/images/feature-640.webp') }} 640w, {{ Vite::asset('resources/images/feature-1200.webp') }} 1200w"
+                                     sizes="(max-width: 991.98px) 100vw, 50vw"
+                                     width="1200" height="1200" loading="lazy"
+                                     class="img-fluid about-main-img" alt="{{ __('Fasilitas RS St. Elisabeth Semarang') }}">
                             </div>
                             <!-- Floating Badge 1: Akreditasi Paripurna KARS -->
                             <div class="about-floating-badge badge-akreditasi">
@@ -288,7 +292,7 @@
         <section id="home-hero">
             <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-pause="false">
                 <div class="carousel-inner">
-                    <div class="carousel-item active hero-bg-image" style="background-image: url('{{ Vite::asset('resources/images/hero-v2.png') }}');"></div>
+                    <div class="carousel-item active hero-bg-image" style="background-image: url('{{ Vite::asset('resources/images/hero.webp') }}');"></div>
                 </div>
             </div>
 
@@ -400,7 +404,7 @@
             </div>
 
             <!-- Modal Promotion -->
-            <div class="modal fade" id="promoModal" tabindex="-1" aria-labelledby="promoModalLabel" aria-hidden="true">
+            <div class="modal fade" id="promoModal" tabindex="-1" aria-labelledby="promoModalTitle" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered modal-xl">
                     <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
                         <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-3 bg-white p-2 rounded-circle shadow-sm" data-bs-dismiss="modal" aria-label="{{ __('Tutup') }}" style="opacity: 0.9;"></button>
@@ -455,7 +459,7 @@
                         <div class="news-card h-100">
                             <div class="news-card-img-wrapper">
                                 <a href="{{ $articleUrl }}" aria-label="{{ $item->title }}">
-                                    <img src="{{ $item->image_url ?? Vite::asset('resources/images/hero-v2.png') }}" class="news-card-img" alt="{{ $item->title }}" loading="lazy">
+                                    <img src="{{ $item->image_url ?? Vite::asset('resources/images/hero-960.webp') }}" class="news-card-img" alt="{{ $item->title }}" loading="lazy">
                                 </a>
                             </div>
                             <div class="news-card-body">
@@ -511,7 +515,7 @@
                         <div class="news-card h-100">
                             <div class="news-card-img-wrapper">
                                 <a href="{{ $newsUrl }}" aria-label="{{ $item->title }}">
-                                    <img src="{{ $item->image_url ?? Vite::asset('resources/images/hero-v2.png') }}" class="news-card-img" alt="{{ $item->title }}" loading="lazy">
+                                    <img src="{{ $item->image_url ?? Vite::asset('resources/images/hero-960.webp') }}" class="news-card-img" alt="{{ $item->title }}" loading="lazy">
                                 </a>
                             </div>
                             <div class="news-card-body">
@@ -1068,10 +1072,10 @@
                     <div class="col-lg-6">
                         <div class="app-mockup-container">
                             <div class="mobile-frame app-mockup-secondary">
-                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-2.webp') }}" alt="Elisameds Feature">
+                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-2.webp') }}" alt="Elisameds Feature" loading="lazy">
                             </div>
                             <div class="mobile-frame app-mockup-main">
-                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-1.webp') }}" alt="Elisameds Main App">
+                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-1.webp') }}" alt="Elisameds Main App" loading="lazy">
                             </div>
                             
                             <div class="floating-badge">
@@ -1094,7 +1098,7 @@
                         <div class="static-mockup-wrapper">
                             <div class="mockup-glow"></div>
                             <div class="static-mobile-frame">
-                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-2.webp') }}" alt="{{ __('Layanan Digital Terpadu ElisaMeds') }}">
+                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-2.webp') }}" alt="{{ __('Layanan Digital Terpadu ElisaMeds') }}" loading="lazy">
                             </div>
                         </div>
                     </div>
@@ -1105,7 +1109,7 @@
                         <div class="static-mockup-wrapper">
                             <div class="mockup-glow"></div>
                             <div class="static-mobile-frame">
-                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-3.webp') }}" alt="{{ __('Reservasi Dokter Online') }}">
+                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-3.webp') }}" alt="{{ __('Reservasi Dokter Online') }}" loading="lazy">
                             </div>
                         </div>
                     </div>
@@ -1116,7 +1120,7 @@
                         <div class="static-mockup-wrapper">
                             <div class="mockup-glow"></div>
                             <div class="static-mobile-frame">
-                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-4.webp') }}" alt="{{ __('Pantau Antrean Real-Time') }}">
+                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-4.webp') }}" alt="{{ __('Pantau Antrean Real-Time') }}" loading="lazy">
                             </div>
                         </div>
                     </div>
@@ -1127,7 +1131,7 @@
                         <div class="static-mockup-wrapper">
                             <div class="mockup-glow"></div>
                             <div class="static-mobile-frame">
-                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-5.webp') }}" alt="{{ __('Rekam Medis & E-Resep') }}">
+                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-5.webp') }}" alt="{{ __('Rekam Medis & E-Resep') }}" loading="lazy">
                             </div>
                         </div>
                     </div>

@@ -67,8 +67,8 @@ class ApplySecurityHeaders
             // Booking dikirim ke situs ini lalu dialihkan ke RegOnline; browser memeriksa kedua tujuan.
             trim("form-action 'self' ".$this->origin((string) config('services.regonline.base_url'))),
             "script-src 'self' 'nonce-{$nonce}'",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-            "font-src 'self' data: https://fonts.gstatic.com",
+            "style-src 'self' 'unsafe-inline'",
+            "font-src 'self' data:",
             "img-src 'self' data: blob: {$mediaSources}",
             "media-src 'self' {$mediaSources}",
             "connect-src 'self'",

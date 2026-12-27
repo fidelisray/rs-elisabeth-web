@@ -84,7 +84,7 @@ class DynamicFormController extends Controller
             'source' => $normalizedSource,
             'siteLocale' => app()->getLocale(),
             'homeUrl' => url('/'),
-            'hospitalIconUrl' => Vite::asset('resources/images/web-icon.webp'),
+            'hospitalIconUrl' => Vite::asset('resources/images/web-icon-256.webp'),
         ];
 
         return $this->withPrivateHeaders(response()->view('dynamic-forms.show', [

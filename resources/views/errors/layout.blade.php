@@ -25,13 +25,13 @@
 
     $homeHref = '/';
     $doctorHref = '/dokter';
-    $logoSrc = '/images/logo.png';
-    $iconSrc = '/images/web-icon.webp';
+    $logoSrc = '/images/logo.webp';
+    $iconSrc = '/images/favicon.png';
     try {
         $homeHref = url('/');
         $doctorHref = url('/dokter');
-        $logoSrc = asset('images/logo.png');
-        $iconSrc = asset('images/web-icon.webp');
+        $logoSrc = asset('images/logo.webp');
+        $iconSrc = asset('images/favicon.png');
     } catch (\Throwable) {
         // Fallback ke path relatif agar halaman error tetap dirender saat bootstrap gagal.
     }
@@ -43,7 +43,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>@yield('code') | @yield('title') | RS St. Elisabeth Semarang</title>
-    <link rel="icon" type="image/webp" href="{{ $iconSrc }}">
+    <link rel="icon" type="image/png" href="{{ $iconSrc }}">
     <style>
         :root {
             --err-bg: {{ $isChristmas ? '#fdf8f5' : '#f4f8fb' }};

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use Illuminate\Routing\Router;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
@@ -107,6 +108,21 @@ class StagingHardeningTest extends TestCase
             $this->assertStringContainsString($code, $html);
             $this->assertStringNotContainsString('@vite', $html);
         }
+    }
+
+    public function test_expired_form_page_links_back_to_the_form_instead_of_resubmitting_it(): void
+    {
+        Route::post('/_uji/sesi-kedaluwarsa', fn () => throw new TokenMismatchException);
+
+        $this->withHeader('Referer', url('/kritik-dan-saran'))
+            ->post('/_uji/sesi-kedaluwarsa')
+            ->assertStatus(419)
+            ->assertSee('<a href="'.url('/kritik-dan-saran').'" class="error-btn error-btn-primary">', false);
+
+        $this->withHeader('Referer', 'https://situs-lain.example/jebakan')
+            ->post('/_uji/sesi-kedaluwarsa')
+            ->assertStatus(419)
+            ->assertDontSee('situs-lain.example');
     }
 
     public function test_api_500_exception_handler_uses_config_app_debug_safely(): void

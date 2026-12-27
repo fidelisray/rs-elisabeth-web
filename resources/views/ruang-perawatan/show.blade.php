@@ -3,7 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('components.seo-meta', ['title' => $room->name . ' - ' . __('Ruang Perawatan') . ' - RS St. Elisabeth Semarang', 'noindex' => $noindex ?? false])
+    @include('components.seo-meta', [
+        'title' => $room->name . ' - ' . __('Ruang Perawatan') . ' - RS St. Elisabeth Semarang',
+        'noindex' => $noindex ?? false,
+        'seoDescription' => $room->description ?: $room->tagline,
+        'seoImage' => $room->image_url,
+        'seoUrls' => \App\Support\LocalizedUrl::forContent('ruang-perawatan.show', $room->slug, $room->alternate_slugs),
+    ])
     @vite([
         'resources/css/vendor.css',
         'resources/css/footer.css',
@@ -24,7 +30,7 @@
     @endif
     @include('components.navbar')
 
-<main>
+<main id="main-content" tabindex="-1">
         <h1 class="visually-hidden">{{ __('Detail Ruang Perawatan') }} {{ $room->name }} - RS Santa Elisabeth Semarang</h1>
 
         @include('components.hero-section', [
@@ -44,7 +50,7 @@
                     {{-- KIRI: Gambar Utama & Deskripsi --}}
                     <div class="col-lg-8">
                         <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
-                            <img src="{{ $room->image_url ?? Vite::asset('resources/images/feature.jfif') }}" class="w-100 object-fit-cover" alt="{{ $room->name }}" style="height: 400px;">
+                            <img src="{{ $room->image_url ?? Vite::asset('resources/images/feature-1200.webp') }}" class="w-100 object-fit-cover" alt="{{ $room->name }}" style="height: 400px;">
                             <div class="card-body p-4 p-md-5">
                                 <span class="badge bg-primary px-3 py-2 rounded-pill fw-normal mb-3 text-uppercase" style="letter-spacing: 1px;">
                                     {{ $room->category === 'premium' ? __('Premium & Eksklusif') : __('Standar') }}
@@ -74,7 +80,7 @@
 
                                 <hr class="mb-4">
 
-                                <div class="room-description fs-5" style="line-height: 1.8; color: #4b5563;">
+                                <div class="room-description cms-content fs-5" style="line-height: 1.8; color: #4b5563;">
                                     {!! $room->description !!}
                                 </div>
                             </div>

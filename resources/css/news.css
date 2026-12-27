@@ -188,6 +188,57 @@
     margin-bottom: 1.5rem;
 }
 
+/* Navigasi halaman daftar berita & artikel (components/pagination.blade.php) */
+.content-pagination {
+    margin-top: 2.5rem;
+}
+
+.content-pagination-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.content-pagination-link,
+.content-pagination-gap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+}
+
+.content-pagination-link {
+    padding: 0 0.75rem;
+    border: 1px solid rgba(15, 39, 68, 0.18);
+    border-radius: 10px;
+    background-color: #ffffff;
+    color: var(--secondary-color);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.content-pagination-link:hover,
+.content-pagination-link:focus-visible {
+    border-color: var(--secondary-color);
+}
+
+.content-pagination-link:focus-visible {
+    outline: 3px solid var(--secondary-color);
+    outline-offset: 2px;
+}
+
+.content-pagination-link.is-current {
+    border-color: var(--secondary-color);
+    background-color: var(--secondary-color);
+    color: #ffffff;
+}
+
 /* ==========================================================================
    MOBILE HANDPHONE OVERHAUL (< 768px)
    Desktop (>= 768px) tidak disentuh sama sekali.
