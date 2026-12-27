@@ -530,8 +530,8 @@ section#hero-section .letter-btn.btn-muted {
 }
 
 section#hero-section .letter-btn:hover {
-    background: rgba(255, 255, 255, 0.26);
-    border-color: rgba(255, 255, 255, 0.42);
+    background: rgba(0, 0, 0, 0.25);
+    border-color: rgba(255, 255, 255, 0.7);
     color: #fff;
     transform: translateY(-1px);
 }
@@ -543,7 +543,7 @@ section#hero-section .letter-btn:active {
 section#hero-section .letter-btn:focus-visible {
     outline: 2.5px solid #fff000;
     outline-offset: 2px;
-    background: rgba(255, 255, 255, 0.26);
+    background: rgba(0, 0, 0, 0.25);
     color: #fff;
 }
 
