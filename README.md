@@ -18,7 +18,7 @@ Aplikasi ini hanya menampilkan konten. Konten dikelola di CMS yang berada di rep
 | CMS API | Berita, artikel, promo, fasilitas, ruang perawatan, dokumen, profil dokter, tema, kuesioner, formulir | Salinan terakhir yang berhasil tetap ditampilkan; halaman tanpa salinan menjawab 503 |
 | SIMRS | Daftar dan jadwal dokter | Jadwal terakhir per spesialisasi tetap ditampilkan |
 | RegOnline | Pendaftaran pasien | Tidak dipanggil langsung; pasien diarahkan dengan tautan terenkripsi |
-| Referensi poliklinik (SQL Server, hanya baca) | Menentukan jadwal yang bisa didaftarkan | Snapshot lokal dipakai |
+| CMS API: referensi poliklinik RegOnline | Menentukan jadwal yang bisa didaftarkan | Data terakhir dari cache atau snapshot lokal dipakai |
 | `storage/app/json/glossarium` | Kamus medis | Selalu tersedia |
 
 CMS mengirim webhook bertanda tangan ke `POST /api/internal/webhook/cache-invalidate` setiap kali konten berubah, sehingga cache yang terkait langsung dihapus.
@@ -44,7 +44,7 @@ Setiap kunci dijelaskan di `.env.example`. Kelompok yang perlu diperhatikan:
 | `CMS_API_*` | Alamat dan kredensial untuk membaca CMS |
 | `CMS_WEBHOOK_*` | Kredensial webhook dari CMS; harus berbeda dari `CMS_API_*` |
 | `RS_API_*`, `RS_MEDIN_*` | Koneksi SIMRS; `RS_API_ENABLED=false` mematikannya |
-| `REGONLINE_*`, `DB_SQLSRV_*` | Tautan pendaftaran dan referensi poliklinik |
+| `REGONLINE_*` | Tautan pendaftaran dan cache referensi poliklinik |
 | `TRUSTED_PROXIES`, `APP_FORCE_HTTPS` | Wajib diisi bila situs berada di belakang reverse proxy |
 | `CSP_MODE`, `HSTS_MAX_AGE` | Header keamanan; mulai dari `report-only` |
 | `APP_NOINDEX` | `true` di staging agar tidak terindeks mesin pencari |
@@ -57,7 +57,7 @@ Jangan pernah menyimpan kredensial di repository. Gunakan nilai yang berbeda unt
 | Perintah | Kegunaan |
 |---|---|
 | `php artisan dokter:fetch-all --force` | Mengambil ulang seluruh jadwal dokter dari SIMRS |
-| `php artisan dokter:sync-poli-ref` | Memperbarui referensi poliklinik |
+| `php artisan dokter:sync-poli-ref` | Memperbarui referensi poliklinik dari CMS; `--status` menampilkan umur datanya |
 | `php artisan glossary:refresh` | Memeriksa berkas kamus medis |
 | `php artisan glossary:stats` | Melihat istilah kamus medis yang populer |
 | `php artisan theme:status` | Melihat tema musiman yang aktif dan jadwalnya |

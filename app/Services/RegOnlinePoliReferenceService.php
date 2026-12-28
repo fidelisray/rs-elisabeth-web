@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
@@ -14,6 +15,12 @@ class RegOnlinePoliReferenceService
     public const LIST_CACHE_KEY = 'regonline_poli_references';
 
     public const LIST_FALLBACK_CACHE_KEY = 'regonline_poli_references_fallback';
+
+    /** Waktu pemeriksaan terakhir yang berhasil dan umur data di CMS. */
+    public const LAST_CHECK_CACHE_KEY = 'regonline_poli_last_check';
+
+    /** CMS menyinkronkan tiap jam dan bisa menahan `synced_at` di cache API-nya sampai 6 jam. */
+    public const SOURCE_STALE_AFTER_HOURS = 24;
 
     /**
      * Mencegah percobaan panggilan CMS API berulang dalam satu request
@@ -64,35 +71,18 @@ class RegOnlinePoliReferenceService
 
         try {
             $cms = $this->cmsApiService ?? app(CmsApiService::class);
-            $rawItems = $cms->getPoliReferences($forceRefresh);
-
-            if (! is_array($rawItems) || $rawItems === []) {
-                $this->failedFetchInRequest = true;
-                $this->logUnavailableOnce(
-                    'Referensi poli RegOnline belum tersedia dari CMS API; menggunakan fallback lokal.',
-                    ['reason' => 'cms_unavailable']
-                );
-
-                return $this->resolveAndCacheFallbackPoliReferences($ttl);
-            }
-
-            $items = $this->normalizeSnapshotItems($rawItems);
-            if ($items === []) {
-                $this->failedFetchInRequest = true;
-                $this->logUnavailableOnce(
-                    'Data referensi poli RegOnline dari CMS API kosong setelah normalisasi; menggunakan fallback lokal.',
-                    ['reason' => 'empty_payload']
-                );
-
-                return $this->resolveAndCacheFallbackPoliReferences($ttl);
-            }
-
+            $payload = $cms->getPoliReferences();
+            $items = $this->normalizeSnapshotItems($payload['items']);
             $activeCodes = $this->extractActiveCodes($items);
 
             Cache::put(self::LIST_CACHE_KEY, $items, $ttl);
             Cache::forever(self::LIST_FALLBACK_CACHE_KEY, $items);
             Cache::put(self::CACHE_KEY, $activeCodes, $ttl);
             Cache::forever(self::FALLBACK_CACHE_KEY, $activeCodes);
+            Cache::forever(self::LAST_CHECK_CACHE_KEY, [
+                'checked_at' => now()->toIso8601String(),
+                'source_synced_at' => $payload['synced_at'],
+            ]);
 
             // Perbarui snapshot lokal otomatis hanya jika daftar item berubah dari berkas di disk.
             $currentSnapshot = $this->readSnapshotFile();
@@ -207,6 +197,9 @@ class RegOnlinePoliReferenceService
      * @return array{
      *     source_mode: string,
      *     cms_base_url_configured: bool,
+     *     last_checked_at: string|null,
+     *     source_synced_at: string|null,
+     *     source_is_stale: bool,
      *     cache_fresh_count: int|null,
      *     cache_fallback_count: int|null,
      *     active_codes_cache_count: int|null,
@@ -227,9 +220,15 @@ class RegOnlinePoliReferenceService
         $snapshotPayload = $this->readSnapshotPayload($snapshotPath);
         $snapshotItems = $snapshotPayload['items'] ?? null;
 
+        $lastCheck = Cache::get(self::LAST_CHECK_CACHE_KEY);
+        $sourceSyncedAt = $lastCheck['source_synced_at'] ?? null;
+
         return [
             'source_mode' => 'cms_api',
             'cms_base_url_configured' => trim((string) config('cms_api.base_url', '')) !== '',
+            'last_checked_at' => $lastCheck['checked_at'] ?? null,
+            'source_synced_at' => $sourceSyncedAt,
+            'source_is_stale' => $this->isSourceStale($sourceSyncedAt),
             'cache_fresh_count' => is_array($freshCache) ? count($freshCache) : null,
             'cache_fallback_count' => is_array($fallbackCache) ? count($fallbackCache) : null,
             'active_codes_cache_count' => is_array($activeCache) ? count($activeCache) : null,
@@ -239,6 +238,15 @@ class RegOnlinePoliReferenceService
             'snapshot_count' => is_array($snapshotItems) ? count($snapshotItems) : null,
             'snapshot_active_count' => is_array($snapshotItems) ? count($this->extractActiveCodes($snapshotItems)) : null,
         ];
+    }
+
+    protected function isSourceStale(?string $sourceSyncedAt): bool
+    {
+        if ($sourceSyncedAt === null || strtotime($sourceSyncedAt) === false) {
+            return false;
+        }
+
+        return Carbon::parse($sourceSyncedAt)->lt(now()->subHours(self::SOURCE_STALE_AFTER_HOURS));
     }
 
     /**

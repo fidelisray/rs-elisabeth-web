@@ -110,7 +110,7 @@ function isElisabethClinic(unitName = "") {
     return String(unitName).toLowerCase().includes("elisabeth");
 }
 
-// Menentukan status bookable dari referensi aktif dbo.ref_poli_online, batas sesi RegOnline, dan aturan Elisabeth vs Reguler.
+// Menentukan status bookable dari referensi poli aktif di CMS, batas sesi RegOnline, dan aturan Elisabeth vs Reguler.
 function markRegOnlineBookableSlots(doc, activePoliSet = null) {
     state.days.forEach((day) => {
         const dayItems = doc.schedule[day] || [];
@@ -363,7 +363,7 @@ export function getAvailablePolis(doctors = state.fullDoctorList, poliReferences
     let sourceItems = [];
 
     if (Array.isArray(poliRefList) && poliRefList.length > 0) {
-        // Menampilkan seluruh poli dari ref_poli_online (isActive y/n) yang punya jadwal dokter di halaman
+        // Menampilkan seluruh poli dari referensi CMS (aktif maupun nonaktif) yang punya jadwal dokter di halaman
         sourceItems = poliRefList
             .filter((item) => doctorUnitStats.has(item.code))
             .map((item) => ({
@@ -373,7 +373,7 @@ export function getAvailablePolis(doctors = state.fullDoctorList, poliReferences
                 totalDoctors: doctorUnitStats.get(item.code)?.totalDoctors || 0,
             }));
     } else {
-        // Fallback aman saat referensi SQL Server dan cache fallback belum tersedia
+        // Fallback aman saat referensi poli dari CMS dan cache fallback belum tersedia
         sourceItems = [...doctorUnitStats.values()]
             .filter((item) => item.fallbackName)
             .map((item) => ({

@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Services\RegOnlinePoliReferenceService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 
 class SyncRegOnlinePoliReference extends Command
 {
@@ -42,7 +43,7 @@ class SyncRegOnlinePoliReference extends Command
             if (! $diagnostics['cms_base_url_configured']) {
                 $this->error('Sinkronisasi gagal: konfigurasi CMS_API_BASE_URL belum diisi.');
             } else {
-                $this->error('Sinkronisasi gagal: endpoint CMS /api/v1/cms/poli-references tidak dapat dijangkau atau masih kosong.');
+                $this->error('Sinkronisasi gagal: endpoint CMS /api/v1/cms/poli-references tidak dapat dijangkau atau datanya tidak utuh. Lihat log aplikasi untuk penyebabnya.');
             }
 
             if ($diagnostics['snapshot_exists'] && $diagnostics['snapshot_count'] !== null) {
@@ -61,6 +62,13 @@ class SyncRegOnlinePoliReference extends Command
         $this->info("Sinkronisasi selesai: {$total} poli ({$active} aktif, {$inactive} non-aktif).");
         $this->line("Snapshot tersimpan di: {$diagnostics['snapshot_path']}");
 
+        if ($diagnostics['source_is_stale']) {
+            $this->warn('Data poli di CMS sudah lebih dari '.RegOnlinePoliReferenceService::SOURCE_STALE_AFTER_HOURS." jam tidak disinkronkan (terakhir {$diagnostics['source_synced_at']}). Periksa poli:sync di CMS.");
+            Log::warning('Data referensi poli di CMS sudah lama tidak disinkronkan dari RegOnline.', [
+                'source_synced_at' => $diagnostics['source_synced_at'],
+            ]);
+        }
+
         return self::SUCCESS;
     }
 
@@ -73,6 +81,8 @@ class SyncRegOnlinePoliReference extends Command
             [
                 ['Mode Sumber', 'CMS API (/api/v1/cms/poli-references)'],
                 ['Konfigurasi CMS_API_BASE_URL', $diagnostics['cms_base_url_configured'] ? 'Terisi' : 'Belum diisi'],
+                ['Terakhir Berhasil Dicek ke CMS', $diagnostics['last_checked_at'] ?? 'Belum pernah'],
+                ['Sinkronisasi Terakhir di CMS', ($diagnostics['source_synced_at'] ?? 'Tidak diketahui').($diagnostics['source_is_stale'] ? ' (sudah lama)' : '')],
                 ['Cache Fresh (poli list)', $diagnostics['cache_fresh_count'] !== null ? "{$diagnostics['cache_fresh_count']} poli" : 'Kosong'],
                 ['Cache Fallback Permanen', $diagnostics['cache_fallback_count'] !== null ? "{$diagnostics['cache_fallback_count']} poli" : 'Kosong'],
                 ['Cache Kode Poli Aktif', $diagnostics['active_codes_cache_count'] !== null ? "{$diagnostics['active_codes_cache_count']} kode aktif" : 'Kosong'],

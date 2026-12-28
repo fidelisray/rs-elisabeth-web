@@ -6,6 +6,7 @@ use App\Exceptions\CmsApiException;
 use App\Services\CmsApiService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
 class DoctorProfileIntegrationTest extends TestCase
@@ -151,6 +152,30 @@ class DoctorProfileIntegrationTest extends TestCase
 
         $this->expectException(CmsApiException::class);
         $service->getDoctorByCode('DOC-1');
+    }
+
+    public function test_rejected_credentials_are_logged_while_the_last_good_doctors_are_served(): void
+    {
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/doctors?*' => Http::sequence()
+                ->push(['data' => [$this->profile()]], 200)
+                ->push(['message' => 'Unauthorized'], 401),
+            'https://cms.invalid/api/v1/cms/doctors/DOC-1*' => Http::sequence()
+                ->push(['data' => $this->profile()], 200)
+                ->push(['message' => 'Unauthorized'], 401),
+        ]);
+        $service = app(CmsApiService::class);
+        $list = $service->getDoctors();
+        $detail = $service->getDoctorByCode('DOC-1');
+        $this->travel(601)->seconds();
+        Log::spy();
+
+        $listDuringOutage = $service->getDoctors();
+        $detailDuringOutage = $service->getDoctorByCode('DOC-1');
+
+        $this->assertSame($list, $listDuringOutage);
+        $this->assertSame($detail, $detailDuringOutage);
+        Log::shouldHaveReceived('warning')->twice();
     }
 
     private function profile(): array

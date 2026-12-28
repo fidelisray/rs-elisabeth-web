@@ -4,9 +4,11 @@ namespace Tests\Unit;
 
 use App\Services\CmsApiService;
 use App\Services\RegOnlinePoliReferenceService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class RegOnlinePoliReferenceServiceTest extends TestCase
@@ -270,5 +272,186 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
         $this->artisan('dokter:sync-poli-ref', ['--import' => $missingPath])
             ->expectsOutputToContain('Berkas snapshot tidak ditemukan')
             ->assertExitCode(1);
+    }
+
+    /**
+     * @return array<string, array{0: int}>
+     */
+    public static function cmsFailureStatuses(): array
+    {
+        return [
+            'gateway tidak menjawab' => [503],
+            'kredensial ditolak' => [401],
+            'endpoint belum tersedia' => [404],
+        ];
+    }
+
+    #[DataProvider('cmsFailureStatuses')]
+    public function test_sync_command_fails_during_a_cms_outage_even_after_an_earlier_success(int $status): void
+    {
+        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/poli-references*' => Http::sequence()
+                ->push($this->cmsPayload(), 200)
+                ->whenEmpty(Http::response([], $status)),
+        ]);
+        $this->artisan('dokter:sync-poli-ref')->assertExitCode(0);
+
+        $this->artisan('dokter:sync-poli-ref')
+            ->expectsOutputToContain('Sinkronisasi gagal')
+            ->assertExitCode(1);
+
+        $this->assertSame($this->cmsPayload()['data'], app(RegOnlinePoliReferenceService::class)->getPoliReferences());
+    }
+
+    public function test_open_circuit_serves_the_last_references_but_still_reports_a_failed_fetch(): void
+    {
+        config([
+            'cms_api.base_url' => 'https://cms.invalid/api/v1/cms',
+            'cms_api.circuit_breaker.failure_threshold' => 3,
+        ]);
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/poli-references*' => Http::sequence()
+                ->push($this->cmsPayload(), 200)
+                ->whenEmpty(Http::response([], 503)),
+        ]);
+        foreach (range(1, 4) as $ignored) {
+            app(RegOnlinePoliReferenceService::class)->getPoliReferences(true);
+        }
+        $service = app(RegOnlinePoliReferenceService::class);
+
+        $references = $service->getPoliReferences(true);
+
+        $this->assertTrue(app(CmsApiService::class)->isCircuitOpen());
+        $this->assertSame($this->cmsPayload()['data'], $references);
+        $this->assertTrue($service->lastFetchFailed());
+        Http::assertSentCount(4);
+    }
+
+    public function test_emergency_import_is_not_overwritten_while_the_cms_is_down(): void
+    {
+        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/poli-references*' => Http::sequence()
+                ->push($this->cmsPayload(), 200)
+                ->whenEmpty(Http::response([], 503)),
+        ]);
+        $imported = [['code' => 'PL-02', 'name' => 'KLINIK BEDAH', 'is_active' => false]];
+        app(RegOnlinePoliReferenceService::class)->getPoliReferences(true);
+        app(RegOnlinePoliReferenceService::class)->importSnapshot($imported);
+
+        $this->travel(11)->minutes();
+        $references = app(RegOnlinePoliReferenceService::class)->getPoliReferences();
+
+        $this->assertSame($imported, $references);
+        $this->assertSame($imported, $this->snapshotItems());
+    }
+
+    /**
+     * @return array<string, array{0: array<string, mixed>}>
+     */
+    public static function incompleteCmsPayloads(): array
+    {
+        $complete = ['code' => 'PL-02', 'name' => 'KLINIK BEDAH', 'is_active' => true];
+
+        return [
+            'baris tanpa nama' => [['data' => [$complete, ['code' => 'PL-11', 'name' => '', 'is_active' => true]], 'meta' => ['total' => 2]]],
+            'status aktif bukan boolean' => [['data' => [$complete, ['code' => 'PL-11', 'name' => 'KLINIK NYERI', 'is_active' => 'n']], 'meta' => ['total' => 2]]],
+            'baris kurang dari total' => [['data' => [$complete], 'meta' => ['total' => 2]]],
+            'daftar kosong' => [['data' => [], 'meta' => ['total' => 0]]],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    #[DataProvider('incompleteCmsPayloads')]
+    public function test_incomplete_cms_response_never_replaces_the_stored_references(array $payload): void
+    {
+        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/poli-references*' => Http::sequence()
+                ->push($this->cmsPayload(), 200)
+                ->push($payload, 200),
+        ]);
+        app(RegOnlinePoliReferenceService::class)->getPoliReferences(true);
+        $service = app(RegOnlinePoliReferenceService::class);
+
+        $references = $service->getPoliReferences(true);
+
+        $this->assertTrue($service->lastFetchFailed());
+        $this->assertSame($this->cmsPayload()['data'], $references);
+        $this->assertSame($this->cmsPayload()['data'], $this->snapshotItems());
+    }
+
+    public function test_status_shows_the_last_successful_check_and_the_age_of_the_cms_mirror(): void
+    {
+        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response($this->cmsPayload('2026-12-28T09:00:00+07:00'), 200),
+        ]);
+        $this->travelTo('2026-12-28 10:00:00');
+        $this->artisan('dokter:sync-poli-ref')->assertExitCode(0);
+        $this->travelTo('2026-12-28 11:00:00');
+        $this->artisan('dokter:sync-poli-ref')->assertExitCode(0);
+
+        $this->artisan('dokter:sync-poli-ref', ['--status' => true])
+            ->expectsOutputToContain('2026-12-28T11:00:00')
+            ->expectsOutputToContain('2026-12-28T09:00:00+07:00')
+            ->assertExitCode(0);
+    }
+
+    public function test_sync_command_warns_when_the_cms_mirror_is_older_than_a_day(): void
+    {
+        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response($this->cmsPayload('2026-12-27T08:59:00+07:00'), 200),
+        ]);
+        $this->travelTo(Carbon::parse('2026-12-28T09:00:00+07:00'));
+        Log::spy();
+
+        $this->artisan('dokter:sync-poli-ref')
+            ->expectsOutputToContain('lebih dari 24 jam')
+            ->assertExitCode(0);
+
+        Log::shouldHaveReceived('warning')->once();
+    }
+
+    public function test_sync_command_does_not_warn_when_the_cms_mirror_is_recent(): void
+    {
+        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response($this->cmsPayload('2026-12-27T09:01:00+07:00'), 200),
+        ]);
+        $this->travelTo(Carbon::parse('2026-12-28T09:00:00+07:00'));
+        Log::spy();
+
+        $this->artisan('dokter:sync-poli-ref')
+            ->doesntExpectOutputToContain('lebih dari 24 jam')
+            ->assertExitCode(0);
+
+        Log::shouldNotHaveReceived('warning');
+    }
+
+    /**
+     * @return array{data: list<array{code: string, name: string, is_active: bool}>, meta: array{total: int, synced_at: string}}
+     */
+    private function cmsPayload(string $syncedAt = '2026-12-28T09:00:00+07:00'): array
+    {
+        return [
+            'data' => [
+                ['code' => 'PL-02', 'name' => 'KLINIK BEDAH', 'is_active' => true],
+                ['code' => 'PL-11', 'name' => 'KLINIK NYERI', 'is_active' => false],
+            ],
+            'meta' => ['total' => 2, 'synced_at' => $syncedAt],
+        ];
+    }
+
+    /**
+     * @return array<int, array{code: string, name: string, is_active: bool}>
+     */
+    private function snapshotItems(): array
+    {
+        return json_decode((string) file_get_contents($this->snapshotPath), true, 512, JSON_THROW_ON_ERROR)['items'];
     }
 }

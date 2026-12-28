@@ -42,9 +42,9 @@
         ])
     {{-- Data spesialisasi untuk mapping dan pencarian client-side --}}
     <script id="specialties-json" type="application/json">@json($spesialisasi ?? [])</script>
-    {{-- Daftar kode poli aktif RegOnline (read-only dari dbo.ref_poli_online) --}}
+    {{-- Daftar kode poli aktif RegOnline dari CMS --}}
     <script id="regonline-active-poli-json" type="application/json">@json($activePoliCodes ?? null)</script>
-    {{-- Daftar referensi poliklinik (read-only dari dbo.ref_poli_online) --}}
+    {{-- Daftar referensi poliklinik dari CMS --}}
     <script id="regonline-poli-list-json" type="application/json">@json($poliReferences ?? null)</script>
 
     <div class="doctor-layout main-content py-4">

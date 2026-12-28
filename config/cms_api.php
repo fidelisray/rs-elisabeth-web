@@ -59,7 +59,6 @@ return [
         'room_facilities' => (int) env('CMS_CACHE_TTL_ROOM_FACILITIES', 600),
         'banner_promotions' => (int) env('CMS_CACHE_TTL_BANNER_PROMOTIONS', 600),
         'doctors' => (int) env('CMS_CACHE_TTL_DOCTORS', 600),
-        'poli_references' => (int) env('CMS_CACHE_TTL_POLI_REFERENCES', 600),
         'online_libraries' => (int) env('CMS_CACHE_TTL_ONLINE_LIBRARIES', 600),
         'dynamic_forms' => (int) env('CMS_CACHE_TTL_DYNAMIC_FORMS', 600),
         'dynamic_forms_quota_ttl' => (int) env('CMS_CACHE_TTL_DYNAMIC_FORMS_QUOTA', 60),

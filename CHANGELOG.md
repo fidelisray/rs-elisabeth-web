@@ -30,11 +30,14 @@ Perubahan penting pada website RS St. Elisabeth Semarang. Format mengikuti [Keep
 - Session memakai server Redis tersendiri pada Docker Compose.
 - Versi image Docker dikunci dan healthcheck Nginx memakai `/up`.
 - `/dokter/jadwal` dialihkan ke `/dokter`.
+- Referensi poliklinik RegOnline diambil dari CMS; website tidak lagi terhubung ke SQL Server.
 
 ### Diperbaiki
 
 - Tanggal booking mengikuti WIB, bukan zona waktu perangkat pengunjung.
 - Gangguan server di halaman dokter tidak lagi tampil sebagai "Dokter Tidak Ditemukan".
+- Sinkronisasi referensi poli melaporkan gagal saat CMS terganggu, dan menolak data yang tidak utuh.
+- Impor darurat referensi poli tidak lagi tertimpa data lama selama CMS terganggu.
 - Tombol Buat Janji tidak lagi terpotong pada layar 1200 sampai 1699 piksel.
 - Pasien yang mencapai batas pengiriman formulir diminta menunggu 60 detik bila CMS tidak menyebutkan jedanya, bukan 1 detik.
 - Nomor telepon rumah, nomor luar negeri, dan keluhan dengan tanda baca umum diterima oleh formulir.
