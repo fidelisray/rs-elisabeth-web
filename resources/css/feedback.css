@@ -260,6 +260,21 @@
     box-shadow: 0 4px 10px rgba(2, 97, 153, 0.25);
 }
 
+/* Penanda radio: lingkaran kosong, titiknya baru muncul saat pilihan dipilih (sama dengan .demography-pill-btn) */
+.relation-pill-btn::before {
+    content: "";
+    flex: 0 0 18px;
+    height: 18px;
+    border: 1.5px solid;
+    border-color: inherit;
+    border-radius: 50%;
+}
+
+.relation-pill-input:checked + .relation-pill-btn::before {
+    border-color: #ffffff;
+    background: radial-gradient(circle, #ffffff 4px, transparent 4.5px);
+}
+
 /* Category Checkbox Cards */
 .category-checkbox-list {
     display: flex;

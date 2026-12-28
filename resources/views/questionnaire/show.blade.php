@@ -193,7 +193,7 @@
                                                        {{ old('age_group') === $age ? 'checked' : '' }} 
                                                        required>
                                                 <span class="demography-pill-btn">
-                                                    <i class="fa-regular fa-circle-dot"></i> {{ __($age) }}
+                                                    {{ __($age) }}
                                                 </span>
                                             </label>
                                             @endforeach
@@ -228,7 +228,7 @@
                                                        {{ old('gender') === $gen ? 'checked' : '' }} 
                                                        required>
                                                 <span class="demography-pill-btn">
-                                                    <i class="fa-regular fa-circle-dot"></i> {{ __($gen) }}
+                                                    {{ __($gen) }}
                                                 </span>
                                             </label>
                                             @endforeach
@@ -263,7 +263,7 @@
                                                        {{ old('payment_method') === $pay ? 'checked' : '' }} 
                                                        required>
                                                 <span class="demography-pill-btn">
-                                                    <i class="fa-regular fa-circle-dot"></i> {{ __($pay) }}
+                                                    {{ __($pay) }}
                                                 </span>
                                             </label>
                                             @endforeach
@@ -302,7 +302,8 @@
                                             {{ $qTranslated }}&nbsp;<span class="text-danger">*</span>
                                         </div>
                                         <div class="rating-pill-group" role="radiogroup" aria-labelledby="question_{{ $qName }}" aria-describedby="error_{{ $qName }}" aria-required="true">
-                                            @foreach($scales[$q['scale']] as $scaleOpt)
+                                            {{-- Skala dari kontrak CMS berurutan negatif ke positif; pasien melihatnya dari yang paling positif --}}
+                                            @foreach(array_reverse($scales[$q['scale']]) as $scaleOpt)
                                             <label class="rating-pill-label">
                                                 <input type="radio" 
                                                        name="{{ $qName }}" 

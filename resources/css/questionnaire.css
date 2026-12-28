@@ -390,9 +390,11 @@
     gap: 0.65rem;
 }
 
+/* Satu skala berurutan: di ponsel dibaca dari atas ke bawah, sama dengan .df-choice-list */
 @media (max-width: 767.98px) {
     .rating-pill-group {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
     }
 }
 
@@ -413,6 +415,7 @@
     align-items: center;
     justify-content: center;
     text-align: center;
+    height: 100%;
     min-height: 46px;
     padding: 0.6rem 0.85rem;
     border: 1.5px solid var(--field-border);
@@ -484,6 +487,27 @@
     color: #ffffff;
     font-weight: 600;
     box-shadow: 0 4px 10px rgba(2, 97, 153, 0.25);
+}
+
+/* Penanda radio: lingkaran kosong, titiknya baru muncul saat pilihan dipilih.
+   Pada .rating-pill-btn penanda ini hanya tampil di ponsel (lihat akhir file). */
+.rating-pill-btn::before,
+.demography-pill-btn::before {
+    flex: 0 0 18px;
+    height: 18px;
+    border: 1.5px solid;
+    border-color: inherit;
+    border-radius: 50%;
+}
+
+.demography-pill-btn::before {
+    content: "";
+}
+
+.rating-pill-input:checked + .rating-pill-btn::before,
+.demography-pill-input:checked + .demography-pill-btn::before {
+    border-color: #ffffff;
+    background: radial-gradient(circle, #ffffff 4px, transparent 4.5px);
 }
 
 /* Inputs & Textareas */
@@ -691,9 +715,15 @@
         min-height: var(--m-tap-min);
     }
     .rating-pill-btn {
-        min-height: var(--m-control-height);
-        padding: 0.5rem;
-        font-size: var(--m-text-support);
+        justify-content: flex-start;
+        gap: 0.7rem;
+        min-height: var(--m-tap-min);
+        padding: 0.5rem 0.875rem;
+        font-size: var(--m-text-compact);
+        text-align: left;
+    }
+    .rating-pill-btn::before {
+        content: "";
     }
     .btn-submit-questionnaire {
         width: 100%;

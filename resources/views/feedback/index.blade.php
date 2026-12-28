@@ -192,7 +192,7 @@
                                                        {{ old('relation_to_patient') === $rel ? 'checked' : '' }}
                                                        required>
                                                 <span class="relation-pill-btn">
-                                                    <i class="fa-regular fa-circle-dot"></i> {{ __($rel) }}
+                                                    {{ __($rel) }}
                                                 </span>
                                             </label>
                                             @endforeach

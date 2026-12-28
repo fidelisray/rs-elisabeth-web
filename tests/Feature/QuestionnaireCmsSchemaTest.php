@@ -55,6 +55,18 @@ class QuestionnaireCmsSchemaTest extends TestCase
             ->assertJsonMissingValidationErrors(['triage_efficiency', 'speed_triage_arrival']);
     }
 
+    public function test_answer_options_are_listed_from_most_positive_to_most_negative(): void
+    {
+        $this->fakeCms($this->schema());
+
+        $this->get('/kuesioner/igd')
+            ->assertOk()
+            ->assertSeeInOrder([
+                'value="Bagus"', 'value="Buruk"',
+                'value="Sangat Puas"', 'value="Puas"', 'value="Tidak Puas"', 'value="Sangat Tidak Puas"',
+            ], false);
+    }
+
     public function test_suggestion_requirement_follows_the_cms(): void
     {
         $this->fakeCms($this->schema(['is_suggestion_required' => true]));
