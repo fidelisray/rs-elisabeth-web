@@ -55,15 +55,15 @@ class QuestionnaireCmsSchemaTest extends TestCase
             ->assertJsonMissingValidationErrors(['triage_efficiency', 'speed_triage_arrival']);
     }
 
-    public function test_answer_options_are_listed_from_most_positive_to_most_negative(): void
+    public function test_answer_options_keep_the_scale_order_that_the_mobile_layout_reverses(): void
     {
         $this->fakeCms($this->schema());
 
         $this->get('/kuesioner/igd')
             ->assertOk()
             ->assertSeeInOrder([
-                'value="Bagus"', 'value="Buruk"',
-                'value="Sangat Puas"', 'value="Puas"', 'value="Tidak Puas"', 'value="Sangat Tidak Puas"',
+                'value="Buruk"', 'value="Bagus"',
+                'value="Sangat Tidak Puas"', 'value="Tidak Puas"', 'value="Puas"', 'value="Sangat Puas"',
             ], false);
     }
 

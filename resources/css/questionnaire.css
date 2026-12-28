@@ -390,11 +390,14 @@
     gap: 0.65rem;
 }
 
-/* Satu skala berurutan: di ponsel dibaca dari atas ke bawah, sama dengan .df-choice-list */
+/* Di ponsel skala menjadi 1 kolom dan dibaca dari yang paling positif, kebalikan dari urutan di HTML.
+   reading-flow menyamakan urutan Tab dan pembaca layar dengan urutan yang terlihat, di browser yang mendukung. */
 @media (max-width: 767.98px) {
     .rating-pill-group {
-        grid-template-columns: 1fr;
+        display: flex;
+        flex-direction: column-reverse;
         gap: 0.5rem;
+        reading-flow: flex-visual;
     }
 }
 

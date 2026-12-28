@@ -302,8 +302,7 @@
                                             {{ $qTranslated }}&nbsp;<span class="text-danger">*</span>
                                         </div>
                                         <div class="rating-pill-group" role="radiogroup" aria-labelledby="question_{{ $qName }}" aria-describedby="error_{{ $qName }}" aria-required="true">
-                                            {{-- Skala dari kontrak CMS berurutan negatif ke positif; pasien melihatnya dari yang paling positif --}}
-                                            @foreach(array_reverse($scales[$q['scale']]) as $scaleOpt)
+                                            @foreach($scales[$q['scale']] as $scaleOpt)
                                             <label class="rating-pill-label">
                                                 <input type="radio" 
                                                        name="{{ $qName }}" 
