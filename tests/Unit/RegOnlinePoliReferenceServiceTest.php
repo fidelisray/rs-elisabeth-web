@@ -2,8 +2,10 @@
 
 namespace Tests\Unit;
 
+use App\Services\CmsApiService;
 use App\Services\RegOnlinePoliReferenceService;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
@@ -22,14 +24,15 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
         config([
             'cache.default' => 'array',
-            'services.regonline.poli_db_connection' => 'sqlsrv',
+            'cms_api.base_url' => '',
+            'cms_api.cons_id' => 'TEST-READER',
+            'cms_api.secret_key' => 'test-secret',
             'services.regonline.poli_cache_ttl' => 300,
             'services.regonline.poli_snapshot_path' => $this->snapshotPath,
-            'database.connections.sqlsrv.host' => '',
-            'database.connections.sqlsrv.database' => '',
         ]);
 
         Cache::flush();
+        Http::preventStrayRequests();
     }
 
     protected function tearDown(): void
@@ -59,7 +62,40 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
         $this->assertSame(['PL-02', 'PL-31'], $service->getActivePoliCodes());
     }
 
-    public function test_get_poli_references_falls_back_to_permanent_cache_when_sql_server_unconfigured(): void
+    public function test_get_poli_references_fetches_from_cms_api_and_writes_local_snapshot_atomically(): void
+    {
+        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response([
+                'data' => [
+                    ['code' => 'PL-31', 'name' => 'KLINIK ELISABETH BEDAH', 'is_active' => true],
+                    ['code' => 'PL-27', 'name' => 'KLINIK UMUM', 'is_active' => false],
+                    ['code' => 'PL-02', 'name' => 'KLINIK BEDAH', 'is_active' => true],
+                ],
+            ], 200),
+        ]);
+
+        $service = new RegOnlinePoliReferenceService(app(CmsApiService::class));
+        $references = $service->getPoliReferences(true);
+
+        $expected = [
+            ['code' => 'PL-02', 'name' => 'KLINIK BEDAH', 'is_active' => true],
+            ['code' => 'PL-31', 'name' => 'KLINIK ELISABETH BEDAH', 'is_active' => true],
+            ['code' => 'PL-27', 'name' => 'KLINIK UMUM', 'is_active' => false],
+        ];
+
+        $this->assertSame($expected, $references);
+        $this->assertSame(['PL-02', 'PL-31'], $service->getActivePoliCodes());
+        $this->assertFalse($service->lastFetchFailed());
+        $this->assertFileExists($this->snapshotPath);
+
+        $snapshot = json_decode((string) file_get_contents($this->snapshotPath), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame('cms_api', $snapshot['source']);
+        $this->assertSame($expected, $snapshot['items']);
+    }
+
+    public function test_get_poli_references_falls_back_to_permanent_cache_when_cms_unconfigured(): void
     {
         $fallbackReferences = [
             ['code' => 'PL-22', 'name' => 'KLINIK TELEKONSULTASI', 'is_active' => true],
@@ -111,7 +147,6 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
         $this->assertSame(1, $summary['inactive']);
         $this->assertFileExists($this->snapshotPath);
 
-        // Simulasi cache:clear dan migrate:fresh --force pada database lokal.
         Cache::flush();
 
         $freshService = new RegOnlinePoliReferenceService;
@@ -128,15 +163,12 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
         $this->assertTrue(Cache::has(RegOnlinePoliReferenceService::CACHE_KEY));
     }
 
-    public function test_get_poli_references_recovers_from_fallback_when_db_query_throws(): void
+    public function test_get_poli_references_recovers_from_fallback_when_cms_api_returns_error(): void
     {
-        config([
-            'services.regonline.poli_db_connection' => 'nonexistent_readonly_conn',
-            'database.connections.nonexistent_readonly_conn' => [
-                'driver' => 'sqlite',
-                'database' => ':memory:',
-                'host' => '127.0.0.1',
-            ],
+        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response([], 503),
         ]);
 
         $fallbackReferences = [
@@ -145,42 +177,36 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
         ];
         Cache::forever(RegOnlinePoliReferenceService::LIST_FALLBACK_CACHE_KEY, $fallbackReferences);
 
-        $service = new RegOnlinePoliReferenceService;
+        $service = new RegOnlinePoliReferenceService(app(CmsApiService::class));
 
         $this->assertSame($fallbackReferences, $service->getPoliReferences(true));
         $this->assertSame(['PL-31'], $service->getActivePoliCodes());
     }
 
-    public function test_get_active_poli_codes_does_not_retry_failing_db_twice_in_same_request(): void
+    public function test_get_active_poli_codes_does_not_retry_failing_cms_twice_in_same_request(): void
     {
-        config([
-            'services.regonline.poli_db_connection' => 'failing_readonly_conn',
-            'database.connections.failing_readonly_conn' => [
-                'driver' => 'sqlite',
-                'database' => ':memory:',
-                'host' => '127.0.0.1',
-            ],
+        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response([], 500),
         ]);
 
         Log::spy();
 
-        $service = new RegOnlinePoliReferenceService;
+        $service = new RegOnlinePoliReferenceService(app(CmsApiService::class));
 
         $this->assertNull($service->getPoliReferences());
         $this->assertNull($service->getActivePoliCodes());
 
-        Log::shouldHaveReceived('warning')->once();
+        Http::assertSentCount(1);
     }
 
     public function test_force_refresh_active_poli_codes_derives_from_fallback_instead_of_stale_active_cache(): void
     {
-        config([
-            'services.regonline.poli_db_connection' => 'failing_readonly_conn',
-            'database.connections.failing_readonly_conn' => [
-                'driver' => 'sqlite',
-                'database' => ':memory:',
-                'host' => '127.0.0.1',
-            ],
+        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response([], 503),
         ]);
 
         Cache::put(RegOnlinePoliReferenceService::CACHE_KEY, ['OLD-99'], 300);
@@ -189,9 +215,30 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
             ['code' => 'PL-27', 'name' => 'KLINIK UMUM', 'is_active' => false],
         ]);
 
-        $service = new RegOnlinePoliReferenceService;
+        $service = new RegOnlinePoliReferenceService(app(CmsApiService::class));
 
         $this->assertSame(['PL-31'], $service->getActivePoliCodes(true));
+    }
+
+    public function test_sync_poli_ref_command_fetches_from_cms_api(): void
+    {
+        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response([
+                'data' => [
+                    ['code' => 'PL-02', 'name' => 'KLINIK BEDAH', 'is_active' => true],
+                    ['code' => 'PL-11', 'name' => 'KLINIK NYERI', 'is_active' => false],
+                ],
+            ], 200),
+        ]);
+
+        $this->artisan('dokter:sync-poli-ref')
+            ->expectsOutputToContain('Sinkronisasi selesai: 2 poli (1 aktif, 1 non-aktif).')
+            ->assertExitCode(0);
+
+        $this->assertFileExists($this->snapshotPath);
+        $this->assertSame(['PL-02'], Cache::get(RegOnlinePoliReferenceService::CACHE_KEY));
     }
 
     public function test_sync_poli_ref_command_imports_snapshot_and_reports_status(): void
@@ -211,6 +258,7 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
         $this->assertSame(['PL-02'], Cache::get(RegOnlinePoliReferenceService::CACHE_KEY));
 
         $this->artisan('dokter:sync-poli-ref', ['--status' => true])
+            ->expectsOutputToContain('CMS API (/api/v1/cms/poli-references)')
             ->expectsOutputToContain('2 poli (1 aktif)')
             ->assertExitCode(0);
     }

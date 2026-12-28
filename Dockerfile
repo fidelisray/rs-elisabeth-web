@@ -18,8 +18,6 @@ RUN npm run build
 
 # ==============================================================================
 # STAGE 1: PHP-FPM & Laravel Scheduler Application Server (Debian 12 Bookworm)
-# Menggunakan Debian 12 (glibc) agar selaras dengan dukungan resmi Tier-1
-# Microsoft ODBC Driver 18 (msodbcsql18) untuk koneksi read-only SQL Server.
 # ==============================================================================
 FROM php:8.4.29-fpm-bookworm AS fpm_app
 
@@ -33,9 +31,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 RUN apt-get update && apt-get install -y --no-install-recommends \
     supervisor \
     curl \
-    gnupg2 \
     ca-certificates \
-    apt-transport-https \
     git \
     zip \
     unzip \
@@ -51,19 +47,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     tzdata \
     && rm -rf /var/lib/apt/lists/*
 
-# 2. Install Microsoft ODBC Driver 18 for SQL Server (repo resmi Microsoft Debian 12)
-RUN curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg \
-    && curl -fsSL https://packages.microsoft.com/config/debian/12/prod.list > /etc/apt/sources.list.d/mssql-release.list \
-    && apt-get update \
-    && ACCEPT_EULA=Y apt-get install -y --no-install-recommends \
-        msodbcsql18 \
-        unixodbc-dev \
-    && rm -rf /var/lib/apt/lists/*
-
-# 3. Configure & Install Core PHP Extensions + pdo_sqlsrv & redis (PHP 8.4 compatible)
+# 2. Configure & Install Core PHP Extensions + redis (PHP 8.4 compatible)
 # opcache: WAJIB untuk production, meningkatkan performa PHP secara signifikan
 # phpredis: C-extension berkecepatan tinggi untuk in-memory caching dan session
-# pdo_sqlsrv: Driver PDO resmi SQL Server untuk referensi read-only dbo.ref_poli_online
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-configure intl \
     && docker-php-ext-install -j$(nproc) \
@@ -78,7 +64,7 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
         opcache
 
 COPY --from=mlocati/php-extension-installer:2.13.4 /usr/bin/install-php-extensions /usr/local/bin/
-RUN install-php-extensions pdo_sqlsrv redis \
+RUN install-php-extensions redis \
     && rm -f /usr/local/bin/install-php-extensions \
     && mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && { \

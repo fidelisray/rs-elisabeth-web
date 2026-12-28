@@ -572,6 +572,7 @@ class CmsApiService
             'room_facilities',
             'banner_promotions',
             'doctors',
+            'poli_references',
             'online_libraries',
             'dynamic_forms',
             'site_themes',
@@ -588,6 +589,11 @@ class CmsApiService
 
         if ($module === 'all' || $module === 'site_themes') {
             Cache::forget($this->siteThemeFallbackCacheKey());
+        }
+
+        if ($module === 'all' || $module === 'poli_references') {
+            Cache::forget(RegOnlinePoliReferenceService::LIST_CACHE_KEY);
+            Cache::forget(RegOnlinePoliReferenceService::CACHE_KEY);
         }
 
         if (Cache::supportsTags()) {
@@ -640,42 +646,52 @@ class CmsApiService
         $filters['lang'] = $locale;
         $key = 'cms_doctors_'.$locale.'_'.hash('sha256', json_encode($filters, JSON_THROW_ON_ERROR));
 
-        return $this->rememberTagged('doctors', $key, $this->cacheTtl('doctors'), function () use ($filters) {
+        $cached = $this->getTaggedCache('doctors', $key);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        try {
             if ($this->isCircuitOpen()) {
                 throw new CmsApiException;
             }
 
-            try {
-                $response = $this->apiRequest()->get("{$this->baseUrl}/doctors", $filters);
-                $this->recordCmsOutcome('doctors', $response);
-                $rows = $response->json('data');
-                if (! $response->successful() || ! is_array($rows)) {
-                    throw new CmsApiException($response->status());
-                }
-                foreach ($rows as $row) {
-                    if (! is_array($row) || ! is_string($row['paramedic_code'] ?? null) || ! is_string($row['name'] ?? null)) {
-                        throw new CmsApiException(502);
-                    }
-                }
-
-                return array_values($rows);
-            } catch (CmsApiException $e) {
-                throw $e;
-            } catch (\Exception $e) {
-                $this->recordCmsOutcome('doctors', $e);
-                Log::warning('CMS doctor list unavailable', ['exception_type' => get_class($e)]);
-                throw new CmsApiException;
+            $response = $this->apiRequest()->get("{$this->baseUrl}/doctors", $filters);
+            $this->recordCmsOutcome('doctors', $response);
+            $rows = $response->json('data');
+            if (! $response->successful() || ! is_array($rows)) {
+                throw new CmsApiException($response->status());
             }
-        });
+            foreach ($rows as $row) {
+                if (! is_array($row) || ! is_string($row['paramedic_code'] ?? null) || ! is_string($row['name'] ?? null)) {
+                    throw new CmsApiException(502);
+                }
+            }
+
+            $normalized = array_values($rows);
+            $this->storeWithLastGood('doctors', $key, $normalized);
+
+            return $normalized;
+        } catch (CmsApiException $e) {
+            $lastGood = $this->getTaggedCache('doctors', $key.self::LAST_GOOD_SUFFIX);
+
+            return is_array($lastGood) ? $lastGood : throw $e;
+        } catch (\Exception $e) {
+            $this->recordCmsOutcome('doctors', $e);
+            Log::warning('CMS doctor list unavailable', ['exception_type' => get_class($e)]);
+            $lastGood = $this->getTaggedCache('doctors', $key.self::LAST_GOOD_SUFFIX);
+
+            return is_array($lastGood) ? $lastGood : throw new CmsApiException;
+        }
     }
 
-    /** NULL berarti 404, bukan kegagalan koneksi. Kegagalan tidak disimpan ke cache. */
+    /** NULL berarti 404, bukan kegagalan koneksi. Kegagalan jatuh ke last_good 7 hari bila tersedia. */
     public function getDoctorByCode(string $code): ?array
     {
         $locale = in_array(app()->getLocale(), ['id', 'en'], true) ? app()->getLocale() : 'id';
         $key = 'cms_doctor_'.$locale.'_'.hash('sha256', $code);
 
-        return $this->rememberTagged('doctors', $key, $this->cacheTtl('doctors'), function () use ($code, $locale) {
+        return $this->rememberOrLastGood('doctors', $key, function () use ($code, $locale): ?array {
             if ($this->isCircuitOpen()) {
                 throw new CmsApiException;
             }
@@ -700,6 +716,85 @@ class CmsApiService
                 throw new CmsApiException;
             }
         });
+    }
+
+    /**
+     * Mengambil daftar referensi poliklinik RegOnline dari mirror CMS (GET /api/v1/cms/poli-references).
+     * Mengembalikan null bila CMS belum terkonfigurasi/tidak dapat dijangkau dan belum ada last_good.
+     *
+     * @return array<int, array{code: string, name: string, is_active: bool}>|null
+     */
+    public function getPoliReferences(bool $forceRefresh = false): ?array
+    {
+        if (trim($this->baseUrl) === '') {
+            return null;
+        }
+
+        $cacheKey = 'cms_poli_references_v1';
+
+        if (! $forceRefresh) {
+            $cached = $this->getTaggedCache('poli_references', $cacheKey);
+            if (is_array($cached) && $cached !== []) {
+                return $cached;
+            }
+        }
+
+        if ($this->isCircuitOpen()) {
+            $lastGood = $this->getTaggedCache('poli_references', $cacheKey.self::LAST_GOOD_SUFFIX);
+
+            return is_array($lastGood) && $lastGood !== [] ? $lastGood : null;
+        }
+
+        try {
+            $response = $this->apiRequest()
+                ->timeout(min($this->timeout, 5))
+                ->get("{$this->baseUrl}/poli-references");
+            $this->recordCmsOutcome('poli-references', $response);
+
+            $rows = $response->json('data');
+            if ($response->successful() && is_array($rows)) {
+                $normalized = [];
+                $seen = [];
+
+                foreach ($rows as $row) {
+                    if (! is_array($row)) {
+                        continue;
+                    }
+
+                    $code = trim((string) ($row['code'] ?? ''));
+                    $name = trim((string) ($row['name'] ?? ''));
+                    if ($code === '' || $name === '' || isset($seen[$code])) {
+                        continue;
+                    }
+
+                    $seen[$code] = true;
+                    $normalized[] = [
+                        'code' => $code,
+                        'name' => $name,
+                        'is_active' => (bool) ($row['is_active'] ?? false),
+                    ];
+                }
+
+                if ($normalized !== []) {
+                    $this->storeWithLastGood('poli_references', $cacheKey, $normalized);
+
+                    return $normalized;
+                }
+            } else {
+                Log::warning('CMS API - Gagal mengambil referensi poli RegOnline', [
+                    'http_code' => $response->status(),
+                ]);
+            }
+        } catch (\Throwable $e) {
+            $this->recordCmsOutcome('poli-references', $e);
+            Log::warning('CMS API - Referensi poli RegOnline sementara tidak tersedia', [
+                'exception_type' => get_class($e),
+            ]);
+        }
+
+        $lastGood = $this->getTaggedCache('poli_references', $cacheKey.self::LAST_GOOD_SUFFIX);
+
+        return is_array($lastGood) && $lastGood !== [] ? $lastGood : null;
     }
 
     /**

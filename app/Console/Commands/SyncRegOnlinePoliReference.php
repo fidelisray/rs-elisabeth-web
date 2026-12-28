@@ -13,15 +13,15 @@ class SyncRegOnlinePoliReference extends Command
      * @var string
      */
     protected $signature = 'dokter:sync-poli-ref
-        {--status : Tampilkan status driver pdo_sqlsrv, cache, dan snapshot lokal}
-        {--import= : Impor berkas JSON snapshot referensi poli asli untuk lingkungan offline}';
+        {--status : Tampilkan status sumber CMS API, cache, dan snapshot lokal}
+        {--import= : Impor berkas JSON snapshot referensi poli asli untuk pemulihan darurat offline}';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Sinkronisasi referensi poliklinik aktif dari dbo.ref_poli_online ke cache dan snapshot lokal';
+    protected $description = 'Sinkronisasi referensi poliklinik aktif dari CMS API ke cache dan snapshot lokal';
 
     public function handle(RegOnlinePoliReferenceService $poliReferenceService): int
     {
@@ -34,17 +34,15 @@ class SyncRegOnlinePoliReference extends Command
             return $this->handleImport($poliReferenceService, trim($importPath));
         }
 
-        $this->info('Menyinkronkan referensi poliklinik dari dbo.ref_poli_online...');
+        $this->info('Menyinkronkan referensi poliklinik dari CMS API...');
         $references = $poliReferenceService->getPoliReferences(forceRefresh: true);
         $diagnostics = $poliReferenceService->getDiagnostics();
 
         if ($poliReferenceService->lastFetchFailed() || ! is_array($references)) {
-            if (! $diagnostics['host_configured'] || ! $diagnostics['database_configured']) {
-                $this->error('Sinkronisasi gagal: konfigurasi DB_SQLSRV_HOST atau DB_SQLSRV_DATABASE belum diisi.');
-            } elseif ($diagnostics['driver'] === 'sqlsrv' && ! $diagnostics['pdo_sqlsrv_loaded']) {
-                $this->error('Sinkronisasi gagal: ekstensi PHP pdo_sqlsrv belum aktif.');
+            if (! $diagnostics['cms_base_url_configured']) {
+                $this->error('Sinkronisasi gagal: konfigurasi CMS_API_BASE_URL belum diisi.');
             } else {
-                $this->error('Sinkronisasi gagal: SQL Server dbo.ref_poli_online tidak dapat dijangkau.');
+                $this->error('Sinkronisasi gagal: endpoint CMS /api/v1/cms/poli-references tidak dapat dijangkau atau masih kosong.');
             }
 
             if ($diagnostics['snapshot_exists'] && $diagnostics['snapshot_count'] !== null) {
@@ -73,9 +71,8 @@ class SyncRegOnlinePoliReference extends Command
         $this->table(
             ['Parameter', 'Nilai'],
             [
-                ['Koneksi', "{$diagnostics['connection']} ({$diagnostics['driver']})"],
-                ['Konfigurasi Host & DB', ($diagnostics['host_configured'] && $diagnostics['database_configured']) ? 'Terisi' : 'Belum lengkap'],
-                ['Ekstensi pdo_sqlsrv', $diagnostics['pdo_sqlsrv_loaded'] ? 'Aktif' : 'Tidak aktif'],
+                ['Mode Sumber', 'CMS API (/api/v1/cms/poli-references)'],
+                ['Konfigurasi CMS_API_BASE_URL', $diagnostics['cms_base_url_configured'] ? 'Terisi' : 'Belum diisi'],
                 ['Cache Fresh (poli list)', $diagnostics['cache_fresh_count'] !== null ? "{$diagnostics['cache_fresh_count']} poli" : 'Kosong'],
                 ['Cache Fallback Permanen', $diagnostics['cache_fallback_count'] !== null ? "{$diagnostics['cache_fallback_count']} poli" : 'Kosong'],
                 ['Cache Kode Poli Aktif', $diagnostics['active_codes_cache_count'] !== null ? "{$diagnostics['active_codes_cache_count']} kode aktif" : 'Kosong'],

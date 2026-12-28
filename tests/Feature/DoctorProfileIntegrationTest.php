@@ -123,6 +123,36 @@ class DoctorProfileIntegrationTest extends TestCase
         Http::assertSentCount(4);
     }
 
+    public function test_doctors_list_and_profile_serve_last_good_during_cms_outage_and_clear_on_404(): void
+    {
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/doctors?*' => Http::sequence()
+                ->push(['data' => [$this->profile()]], 200)
+                ->push(['message' => 'Unavailable'], 503),
+            'https://cms.invalid/api/v1/cms/doctors/DOC-1*' => Http::sequence()
+                ->push(['data' => $this->profile()], 200)
+                ->push(['message' => 'Server Error'], 500)
+                ->push(['message' => 'Not Found'], 404)
+                ->push(['message' => 'Server Error'], 500),
+        ]);
+
+        $service = app(CmsApiService::class);
+        $list = $service->getDoctors();
+        $detail = $service->getDoctorByCode('DOC-1');
+
+        $this->assertCount(1, $list);
+        $this->assertSame('DOC-1', $detail['paramedic_code']);
+
+        $this->travel(601)->seconds();
+
+        $this->assertSame($list, $service->getDoctors());
+        $this->assertSame('DOC-1', $service->getDoctorByCode('DOC-1')['paramedic_code']);
+        $this->assertNull($service->getDoctorByCode('DOC-1'));
+
+        $this->expectException(CmsApiException::class);
+        $service->getDoctorByCode('DOC-1');
+    }
+
     private function profile(): array
     {
         return [

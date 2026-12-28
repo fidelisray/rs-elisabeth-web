@@ -39,7 +39,6 @@ return [
         'base_url' => env('REGONLINE_BASE_URL', 'https://regonline.rs-elisabeth.com'),
         'encryption_key' => env('REGONLINE_URL_ENCRYPTION_KEY') ?: env('URL_ENCRYPTION_KEY'),
         'token_ttl' => env('REGONLINE_TOKEN_TTL', 600),
-        'poli_db_connection' => env('REGONLINE_POLI_DB_CONNECTION', 'sqlsrv'),
         'poli_cache_ttl' => (int) env('REGONLINE_POLI_CACHE_TTL', 300),
         'poli_snapshot_path' => env('REGONLINE_POLI_SNAPSHOT_PATH', storage_path('app/json/regonline/poli_references.json')),
     ],

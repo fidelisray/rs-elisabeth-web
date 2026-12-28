@@ -240,6 +240,30 @@ class CmsOutageResilienceTest extends TestCase
         }
     }
 
+    public function test_open_circuit_serves_last_good_for_doctors_and_poli_references(): void
+    {
+        Http::fake([
+            self::CMS.'/doctors?*' => Http::response(['data' => [['paramedic_code' => 'DOC-1', 'name' => 'dr. Satu']]], 200),
+            self::CMS.'/doctors/DOC-1*' => Http::response(['data' => ['paramedic_code' => 'DOC-1', 'name' => 'dr. Satu']], 200),
+            self::CMS.'/poli-references*' => Http::response(['data' => [['code' => 'PL-01', 'name' => 'KLINIK ANAK', 'is_active' => true]]], 200),
+            self::CMS.'/news*' => Http::failedConnection(),
+        ]);
+
+        $doctors = $this->service()->getDoctors();
+        $doctor = $this->service()->getDoctorByCode('DOC-1');
+        $polis = $this->service()->getPoliReferences();
+
+        $this->travelPastCacheTtl();
+        foreach (range(1, 3) as $ignored) {
+            $this->service()->getNews();
+        }
+
+        $this->assertTrue($this->service()->isCircuitOpen());
+        $this->assertSame($doctors, $this->service()->getDoctors());
+        $this->assertSame($doctor, $this->service()->getDoctorByCode('DOC-1'));
+        $this->assertSame($polis, $this->service()->getPoliReferences());
+    }
+
     public function test_patient_form_is_still_sent_while_the_circuit_is_open(): void
     {
         Http::fake([

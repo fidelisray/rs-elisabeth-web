@@ -31,8 +31,6 @@ class DokterPageAndCmsSyncTest extends TestCase
             'cms_api.webhook.cons_id' => $this->webhookConsId,
             'cms_api.webhook.secret_key' => $this->webhookSecretKey,
             'cms_api.webhook.tolerance_seconds' => 300,
-            'database.connections.sqlsrv.host' => '',
-            'database.connections.sqlsrv.database' => '',
             'cache.default' => 'array',
         ]);
 
@@ -212,11 +210,6 @@ class DokterPageAndCmsSyncTest extends TestCase
 
     public function test_dokter_page_embeds_poli_references_and_segmented_filter_tabs(): void
     {
-        config([
-            'database.connections.sqlsrv.host' => '',
-            'database.connections.sqlsrv.database' => '',
-        ]);
-
         Cache::put(RegOnlinePoliReferenceService::LIST_CACHE_KEY, [
             ['code' => 'PL-31', 'name' => 'KLINIK ELISABETH BEDAH', 'is_active' => true],
             ['code' => 'PL-27', 'name' => 'KLINIK UMUM', 'is_active' => false],
@@ -258,8 +251,7 @@ class DokterPageAndCmsSyncTest extends TestCase
 
         try {
             config([
-                'database.connections.sqlsrv.host' => '',
-                'database.connections.sqlsrv.database' => '',
+                'cms_api.base_url' => '',
                 'services.regonline.poli_snapshot_path' => $snapshotPath,
             ]);
 

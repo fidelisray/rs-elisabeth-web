@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Services\CmsApiService;
+use App\Services\RegOnlinePoliReferenceService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
@@ -215,6 +216,35 @@ class CmsWebhookCacheInvalidationTest extends TestCase
             ]);
 
         $this->assertNull(Cache::tags(['cms', 'cms_doctors'])->get('test_doctor_key'));
+        $this->assertEquals('news_data', Cache::tags(['cms', 'cms_news'])->get('test_news_key'));
+    }
+
+    public function test_successfully_invalidates_poli_references_module_cache_and_service_keys(): void
+    {
+        Cache::tags(['cms', 'cms_poli_references'])->put('test_poli_key', 'old_poli_data', 600);
+        Cache::tags(['cms', 'cms_news'])->put('test_news_key', 'news_data', 600);
+        Cache::put(RegOnlinePoliReferenceService::LIST_CACHE_KEY, [['code' => 'PL-01', 'name' => 'KLINIK ANAK', 'is_active' => true]], 300);
+        Cache::put(RegOnlinePoliReferenceService::CACHE_KEY, ['PL-01'], 300);
+
+        $body = [
+            'module' => 'poli_references',
+            'event' => 'content.updated',
+        ];
+        $headers = $this->generateHmacHeaders($body);
+        $response = $this->postJson($this->endpoint, $body, $headers);
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'data' => [
+                    'module' => 'poli_references',
+                    'event' => 'content.updated',
+                ],
+            ]);
+
+        $this->assertNull(Cache::tags(['cms', 'cms_poli_references'])->get('test_poli_key'));
+        $this->assertNull(Cache::get(RegOnlinePoliReferenceService::LIST_CACHE_KEY));
+        $this->assertNull(Cache::get(RegOnlinePoliReferenceService::CACHE_KEY));
         $this->assertEquals('news_data', Cache::tags(['cms', 'cms_news'])->get('test_news_key'));
     }
 

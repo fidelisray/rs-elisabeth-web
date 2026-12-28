@@ -23,14 +23,9 @@ Schedule::command('dokter:fetch-all --force')
     ->hourly()
     ->withoutOverlapping();
 
-// 1b. Sinkronisasi referensi poliklinik RegOnline ke cache dan snapshot lokal tiap jam.
+// 1b. Sinkronisasi referensi poliklinik RegOnline dari CMS API ke cache dan snapshot lokal tiap jam.
 Schedule::command('dokter:sync-poli-ref')
-    ->when(function (): bool {
-        $connection = (string) config('services.regonline.poli_db_connection', 'sqlsrv');
-
-        return trim((string) config("database.connections.{$connection}.host", '')) !== ''
-            && trim((string) config("database.connections.{$connection}.database", '')) !== '';
-    })
+    ->when(fn (): bool => trim((string) config('cms_api.base_url', '')) !== '')
     ->hourly()
     ->withoutOverlapping();
 
