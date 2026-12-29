@@ -135,7 +135,7 @@ Kompres semua isinya kecuali `.git`, `node_modules`, dan `tests`. Folder `vendor
 | `DB_CONNECTION`, `DB_HOST`, `DB_PORT` | `mysql`, `localhost`, `3306`; juga dipakai untuk MariaDB |
 | `DB_PROHIBIT_DESTRUCTIVE` | `true` |
 | `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION` | `database`, `database`, `sync` |
-| `SESSION_CONNECTION` | Dikosongkan. Nilai `default` dari `.env.example` hanya untuk Redis; dengan session `database`, semua halaman menjadi error 500 |
+| `SESSION_CONNECTION` | Dikosongkan. Nama koneksi Redis seperti `default` membuat semua halaman error 500 bila session disimpan di `database` |
 | `SESSION_SECURE_COOKIE` | `true` |
 | `FILESYSTEM_DISK`, `MINIO_*` | `local`, dan semua `MINIO_*` dikosongkan; dokumen dibuka lewat URL publiknya |
 | `LOG_STACK`, `LOG_LEVEL` | `daily`, `warning` |

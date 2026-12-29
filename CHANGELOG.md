@@ -41,6 +41,8 @@ Perubahan penting pada website RS St. Elisabeth Semarang. Format mengikuti [Keep
 - Sinkronisasi referensi poli melaporkan gagal saat CMS terganggu, dan menolak data yang tidak utuh.
 - Impor darurat referensi poli tidak lagi tertimpa data lama selama CMS terganggu.
 - Data referensi poli dari CMS yang tidak memuat satu pun poli aktif ditolak, sehingga tombol pendaftaran tidak hilang serentak.
+- Halaman daftar berita dan artikel tetap menampilkan salinan terakhir bila alamat CMS API atau gateway salah (404).
+- `SESSION_CONNECTION` di `.env.example` dikosongkan karena nilai `default` membuat semua halaman error 500 dengan session `database`.
 - Tombol Buat Janji tidak lagi terpotong pada layar 1200 sampai 1699 piksel.
 - Pasien yang mencapai batas pengiriman formulir diminta menunggu 60 detik bila CMS tidak menyebutkan jedanya, bukan 1 detik.
 - Nomor telepon rumah, nomor luar negeri, dan keluhan dengan tanda baca umum diterima oleh formulir.

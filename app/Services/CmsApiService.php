@@ -317,12 +317,8 @@ class CmsApiService
 
         $query = ['lang' => $locale, 'page' => $page] + ($module === 'promotions' ? ['per_page' => 50] : []);
 
-        return $this->rememberOrLastGood($module, "cms_{$module}_page_{$locale}_{$page}", function () use ($module, $query): ?array {
-            $payload = $this->requestCms(self::PAGINATED_MODULE_PATHS[$module], $query);
-            if ($payload === null) {
-                return null;
-            }
-
+        return $this->rememberOrLastGood($module, "cms_{$module}_page_{$locale}_{$page}", function () use ($module, $query): array {
+            $payload = $this->requestCmsList(self::PAGINATED_MODULE_PATHS[$module], $query);
             $items = array_values($payload['data']);
             $meta = is_array($payload['meta'] ?? null) ? $payload['meta'] : [];
 
@@ -488,6 +484,27 @@ class CmsApiService
         Log::warning('CMS API - Data tidak diperoleh', ['path' => $path, 'status' => $response->status()]);
 
         throw new CmsApiException($response->status());
+    }
+
+    /**
+     * GET daftar dari CMS. Endpoint daftar selalu ada, jadi 404 di sini berarti alamat API atau gateway
+     * salah, bukan konten yang ditarik, sehingga salinan terakhir tidak boleh dihapus.
+     *
+     * @param  array<string, mixed>  $query
+     * @return array{data: array<mixed>, meta?: mixed}
+     *
+     * @throws CmsApiException
+     */
+    protected function requestCmsList(string $path, array $query, ?int $timeout = null): array
+    {
+        $payload = $this->requestCms($path, $query, $timeout);
+        if ($payload === null) {
+            Log::warning('CMS API - Data tidak diperoleh', ['path' => $path, 'status' => 404]);
+
+            throw new CmsApiException(404);
+        }
+
+        return $payload;
     }
 
     protected function circuitKey(string $name): string
@@ -657,15 +674,7 @@ class CmsApiService
         $key = 'cms_doctors_'.$locale.'_'.hash('sha256', json_encode($filters, JSON_THROW_ON_ERROR));
 
         return $this->rememberOrLastGood('doctors', $key, function () use ($filters): array {
-            // Daftar dokter selalu ada di CMS, jadi 404 di sini berarti gangguan, bukan konten yang ditarik.
-            $payload = $this->requestCms('doctors', $filters);
-            if ($payload === null) {
-                Log::warning('CMS API - Data tidak diperoleh', ['path' => 'doctors', 'status' => 404]);
-
-                throw new CmsApiException(404);
-            }
-
-            $rows = $payload['data'];
+            $rows = $this->requestCmsList('doctors', $filters)['data'];
             foreach ($rows as $row) {
                 if (! is_array($row) || ! is_string($row['paramedic_code'] ?? null) || ! is_string($row['name'] ?? null)) {
                     $this->rejectCmsPayload('doctors', 'baris dokter tidak lengkap');
@@ -704,13 +713,7 @@ class CmsApiService
      */
     public function getPoliReferences(): array
     {
-        $payload = $this->requestCms('poli-references', [], min($this->timeout, 5));
-        if ($payload === null) {
-            Log::warning('CMS API - Data tidak diperoleh', ['path' => 'poli-references', 'status' => 404]);
-
-            throw new CmsApiException(404);
-        }
-
+        $payload = $this->requestCmsList('poli-references', [], min($this->timeout, 5));
         $rows = array_values($payload['data']);
         $meta = is_array($payload['meta'] ?? null) ? $payload['meta'] : [];
 

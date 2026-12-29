@@ -86,6 +86,49 @@ class CmsOutageResilienceTest extends TestCase
         Http::assertSentCount(2);
     }
 
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function paginatedListPages(): array
+    {
+        return [
+            'berita' => ['/news', 'news'],
+            'artikel' => ['/articles', 'articles'],
+        ];
+    }
+
+    #[DataProvider('paginatedListPages')]
+    public function test_list_page_keeps_its_last_successful_copy_when_the_api_address_is_wrong(string $url, string $path): void
+    {
+        Http::fake([
+            self::CMS."/{$path}*" => Http::sequence()
+                ->push(['data' => [['slug' => 'konten-lama', 'title' => 'Konten lama']], 'meta' => ['last_page' => 1]], 200)
+                ->push(['message' => 'Not Found'], 404)
+                ->push(['message' => 'Unavailable'], 503),
+            self::CMS.'/*' => Http::response(['data' => []]),
+        ]);
+
+        $this->get($url)->assertOk()->assertSee('Konten lama');
+
+        $this->travelPastCacheTtl();
+        $this->get($url)->assertOk()->assertSee('Konten lama');
+
+        $this->travelPastCacheTtl();
+        $this->get($url)->assertOk()->assertSee('Konten lama');
+    }
+
+    #[DataProvider('paginatedListPages')]
+    public function test_list_page_without_a_copy_reports_an_outage_when_the_api_address_is_wrong(string $url, string $path): void
+    {
+        Http::fake([
+            self::CMS."/{$path}*" => Http::response(['message' => 'Not Found'], 404),
+            self::CMS.'/*' => Http::response(['data' => []]),
+        ]);
+
+        $this->get($url)->assertStatus(503);
+        $this->assertSame(['items' => [], 'complete' => false], $this->service()->getAllPages($path));
+    }
+
     public function test_successful_response_without_a_data_list_is_not_cached_as_empty_content(): void
     {
         Http::fake([self::CMS.'/news*' => Http::sequence()
