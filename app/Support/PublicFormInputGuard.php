@@ -8,7 +8,7 @@ class PublicFormInputGuard
 {
     /**
      * Multi-token SQL injection exploit signatures designed to avoid false positives on normal medical prose.
-     * Keep in sync with resources/js/utils/public-form-guard.js; both are tested against tests/Fixtures/public-form-guard.json.
+     * Keep in sync with resources/js/utils/public-form-guard.js and the copy in rs-elisabeth-cms; all are tested against tests/Fixtures/public-form-guard.json.
      *
      * @var list<string>
      */

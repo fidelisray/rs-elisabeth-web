@@ -221,7 +221,7 @@
                                         @endif
 
                                         @if($facility->has_appointment_cta)
-                                        <a href="https://regonline.rs-elisabeth.com" target="_blank" rel="noopener" class="btn-outline-facility">
+                                        <a href="{{ config('services.regonline.base_url') }}" target="_blank" rel="noopener" class="btn-outline-facility">
                                             <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
                                             <span>{{ __('Buat Janji') }}</span>
                                         </a>

@@ -39,7 +39,7 @@ class DoctorListWarmupTest extends TestCase
             'rsapi.cache_ttl.doctors_fresh' => 3600,
             'rsapi.cache_ttl.doctors_stale' => 86400,
             'rsapi.circuit_breaker.failure_threshold' => 2,
-            'cms_api.base_url' => 'http://cms.local.test/api/v1/cms',
+            'cms_api.base_url' => 'http://cms.local.test/cms/api/v1',
             'thematic_ui.cms_enabled' => false,
         ]);
 

@@ -15,7 +15,7 @@ class EmptyStateUniformityTest extends TestCase
         Cache::flush();
 
         config([
-            'cms_api.base_url' => 'http://cms.test/api/v1/cms',
+            'cms_api.base_url' => 'http://cms.test/cms/api/v1',
             'cms_api.cons_id' => 'web-client',
             'cms_api.secret_key' => 'secret-key',
         ]);
@@ -24,7 +24,7 @@ class EmptyStateUniformityTest extends TestCase
     public function test_empty_cms_states_render_unified_empty_state_component_across_pages(): void
     {
         Http::fake([
-            'http://cms.test/api/v1/cms/*' => Http::response([
+            'http://cms.test/cms/api/v1/*' => Http::response([
                 'data' => [],
             ], 200),
         ]);
@@ -82,7 +82,7 @@ class EmptyStateUniformityTest extends TestCase
     public function test_populated_ruang_perawatan_and_fasilitas_render_hidden_unified_filter_empty_states(): void
     {
         Http::fake([
-            'http://cms.test/api/v1/cms/room-facilities*' => Http::response([
+            'http://cms.test/cms/api/v1/room-facilities*' => Http::response([
                 'data' => [
                     [
                         'id' => 1,
@@ -95,7 +95,7 @@ class EmptyStateUniformityTest extends TestCase
                     ],
                 ],
             ], 200),
-            'http://cms.test/api/v1/cms/facilities*' => Http::response([
+            'http://cms.test/cms/api/v1/facilities*' => Http::response([
                 'data' => [
                     [
                         'id' => 10,

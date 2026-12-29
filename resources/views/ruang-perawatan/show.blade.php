@@ -106,7 +106,7 @@
                                         <i class="fa-brands fa-whatsapp fs-4"></i> {{ __('Tanya via WhatsApp') }}
                                     </a>
                                     
-                                    <a href="https://regonline.rs-elisabeth.com" target="_blank" rel="noopener" class="btn btn-outline-primary w-100 rounded-pill py-3 fw-bold {{-- [TEMP HIDDEN: CRM Leads] {{ $crmLeadEnabled ? 'mb-3' : '' }} --}} d-flex justify-content-center align-items-center gap-2">
+                                    <a href="{{ config('services.regonline.base_url') }}" target="_blank" rel="noopener" class="btn btn-outline-primary w-100 rounded-pill py-3 fw-bold {{-- [TEMP HIDDEN: CRM Leads] {{ $crmLeadEnabled ? 'mb-3' : '' }} --}} d-flex justify-content-center align-items-center gap-2">
                                         <i class="fa-regular fa-calendar-check fs-5"></i> {{ __('Daftar Online') }}
                                     </a>
 

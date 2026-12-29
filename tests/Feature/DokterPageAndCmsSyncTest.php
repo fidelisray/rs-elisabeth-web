@@ -24,7 +24,7 @@ class DokterPageAndCmsSyncTest extends TestCase
             'rsapi.medin_consid' => 'MEDIN-CONS',
             'rsapi.medin_secretkey' => 'medin-secret',
             'rsapi.cache_ttl.specialty' => 3600,
-            'cms_api.base_url' => 'https://cms.invalid/api/v1/cms',
+            'cms_api.base_url' => 'https://cms.invalid/cms/api/v1',
             'cms_api.cons_id' => 'TEST-READER',
             'cms_api.secret_key' => 'test-secret',
             'cms_api.webhook.enabled' => true,
@@ -106,7 +106,7 @@ class DokterPageAndCmsSyncTest extends TestCase
         ], 3600);
 
         Http::fake([
-            'https://cms.invalid/api/v1/cms/doctors*' => Http::response([
+            'https://cms.invalid/cms/api/v1/doctors*' => Http::response([
                 'data' => [
                     [
                         'paramedic_code' => '0011223344',
@@ -145,7 +145,7 @@ class DokterPageAndCmsSyncTest extends TestCase
         ], 3600);
 
         Http::fake([
-            'https://cms.invalid/api/v1/cms/doctors*' => Http::sequence()
+            'https://cms.invalid/cms/api/v1/doctors*' => Http::sequence()
                 ->push([
                     'data' => [
                         ['paramedic_code' => 'DOC-1', 'name' => 'dr. Satu', 'is_active' => true],
@@ -199,7 +199,7 @@ class DokterPageAndCmsSyncTest extends TestCase
         ], 3600);
 
         Http::fake([
-            'https://cms.invalid/api/v1/cms/doctors*' => Http::response([], 503),
+            'https://cms.invalid/cms/api/v1/doctors*' => Http::response([], 503),
         ]);
 
         $this->getJson('/dokter/all-dokter', ['X-Requested-With' => 'XMLHttpRequest'])

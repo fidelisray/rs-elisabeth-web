@@ -131,7 +131,7 @@ class CmsContentSanitizationTest extends TestCase
 
     public function test_article_list_summary_shows_plain_characters_instead_of_html_entities(): void
     {
-        config(['cache.default' => 'array', 'cms_api.base_url' => 'http://cms.local.test/api/v1/cms']);
+        config(['cache.default' => 'array', 'cms_api.base_url' => 'http://cms.local.test/cms/api/v1']);
         Cache::flush();
         Http::preventStrayRequests();
         Http::fake(['http://cms.local.test/*' => Http::response(['data' => [

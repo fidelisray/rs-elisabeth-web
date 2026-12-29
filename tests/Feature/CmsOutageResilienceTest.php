@@ -14,7 +14,7 @@ use Tests\TestCase;
 
 class CmsOutageResilienceTest extends TestCase
 {
-    private const CMS = 'http://cms.local.test/api/v1/cms';
+    private const CMS = 'http://cms.local.test/cms/api/v1';
 
     protected function setUp(): void
     {

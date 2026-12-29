@@ -18,7 +18,7 @@ class CrmLeadSubmissionTest extends TestCase
 
         config([
             'cache.default' => 'array',
-            'cms_api.base_url' => 'http://cms.local.test/api/v1/cms',
+            'cms_api.base_url' => 'http://cms.local.test/cms/api/v1',
             'cms_api.cons_id' => 'WEB-TEST',
             'cms_api.secret_key' => 'SECRET-TEST-KEY',
             'cms_api.crm_leads.enabled' => true,
@@ -31,7 +31,7 @@ class CrmLeadSubmissionTest extends TestCase
     public function test_crm_lead_submission_forwards_signed_payload_with_utm_and_returns_lead_code(): void
     {
         Http::fake([
-            'http://cms.local.test/api/v1/cms/leads' => Http::response([
+            'http://cms.local.test/cms/api/v1/leads' => Http::response([
                 'success' => true,
                 'status_code' => 201,
                 'message' => 'Permintaan informasi berhasil diterima.',
@@ -63,7 +63,7 @@ class CrmLeadSubmissionTest extends TestCase
         Http::assertSent(function (Request $request): bool {
             $body = json_decode($request->body(), true);
 
-            return $request->url() === 'http://cms.local.test/api/v1/cms/leads'
+            return $request->url() === 'http://cms.local.test/cms/api/v1/leads'
                 && $request->hasHeader('X-Cons-ID')
                 && $request->hasHeader('X-Timestamp')
                 && $request->hasHeader('X-Signature')
@@ -104,7 +104,7 @@ class CrmLeadSubmissionTest extends TestCase
 
     public function test_personal_data_is_only_forwarded_after_the_visitor_consents(): void
     {
-        Http::fake(['http://cms.local.test/api/v1/cms/leads' => Http::response([
+        Http::fake(['http://cms.local.test/cms/api/v1/leads' => Http::response([
             'success' => true,
             'data' => ['lead_code' => 'LD-20261227-CONS01', 'status' => 'new', 'submitted_at' => '2026-12-27T10:00:00+07:00'],
         ], 201)]);
@@ -130,7 +130,7 @@ class CrmLeadSubmissionTest extends TestCase
     public function test_crm_lead_submission_normalizes_indonesian_phone_and_email_and_blocks_sqli_payloads(): void
     {
         Http::fake([
-            'http://cms.local.test/api/v1/cms/leads' => Http::response([
+            'http://cms.local.test/cms/api/v1/leads' => Http::response([
                 'success' => true,
                 'status_code' => 201,
                 'message' => 'Permintaan informasi berhasil diterima.',
@@ -203,7 +203,7 @@ class CrmLeadSubmissionTest extends TestCase
         Log::spy();
 
         Http::fake([
-            'http://cms.local.test/api/v1/cms/leads' => Http::sequence()
+            'http://cms.local.test/cms/api/v1/leads' => Http::sequence()
                 ->push(['success' => false, 'message' => 'Too many requests'], 429, ['Retry-After' => '45'])
                 ->push(['success' => false, 'message' => 'Server error'], 500),
         ]);
@@ -241,7 +241,7 @@ class CrmLeadSubmissionTest extends TestCase
     public function test_public_pages_hide_crm_lead_triggers_and_modal_while_preserving_whatsapp_ctas(): void
     {
         Http::fake([
-            'http://cms.local.test/api/v1/cms/promotions*' => Http::response([
+            'http://cms.local.test/cms/api/v1/promotions*' => Http::response([
                 'data' => [[
                     'id' => 11,
                     'title' => 'Paket MCU Jantung',
@@ -251,7 +251,7 @@ class CrmLeadSubmissionTest extends TestCase
                     'is_active' => true,
                 ]],
             ], 200),
-            'http://cms.local.test/api/v1/cms/facilities*' => Http::response([
+            'http://cms.local.test/cms/api/v1/facilities*' => Http::response([
                 'data' => [[
                     'id' => 22,
                     'name' => 'IGD 24 Jam',
@@ -262,7 +262,7 @@ class CrmLeadSubmissionTest extends TestCase
                     'has_appointment_cta' => true,
                 ]],
             ], 200),
-            'http://cms.local.test/api/v1/cms/room-facilities/vip-anggrek*' => Http::response([
+            'http://cms.local.test/cms/api/v1/room-facilities/vip-anggrek*' => Http::response([
                 'data' => [
                     'id' => 33,
                     'name' => 'VIP Anggrek',
@@ -271,7 +271,7 @@ class CrmLeadSubmissionTest extends TestCase
                     'description' => '<p>Deskripsi VIP.</p>',
                 ],
             ], 200),
-            'http://cms.local.test/api/v1/cms/lead-topics*' => Http::response([
+            'http://cms.local.test/cms/api/v1/lead-topics*' => Http::response([
                 'data' => [
                     ['id' => 1, 'slug' => 'jadwal-dokter', 'name' => 'Pendaftaran & Jadwal Dokter', 'sort_order' => 1],
                     ['id' => 2, 'slug' => 'bpjs-asuransi', 'name' => 'BPJS & Asuransi Rekanan', 'sort_order' => 2],
@@ -322,7 +322,7 @@ class CrmLeadSubmissionTest extends TestCase
         config(['cms_api.crm_leads.enabled' => false]);
 
         Http::fake([
-            'http://cms.local.test/api/v1/cms/promotions*' => Http::response([
+            'http://cms.local.test/cms/api/v1/promotions*' => Http::response([
                 'data' => [[
                     'id' => 11,
                     'title' => 'Paket MCU Jantung',
@@ -332,7 +332,7 @@ class CrmLeadSubmissionTest extends TestCase
                     'is_active' => true,
                 ]],
             ], 200),
-            'http://cms.local.test/api/v1/cms/facilities*' => Http::response([
+            'http://cms.local.test/cms/api/v1/facilities*' => Http::response([
                 'data' => [[
                     'id' => 22,
                     'name' => 'IGD 24 Jam',
@@ -343,7 +343,7 @@ class CrmLeadSubmissionTest extends TestCase
                     'has_appointment_cta' => true,
                 ]],
             ], 200),
-            'http://cms.local.test/api/v1/cms/room-facilities/vip-anggrek*' => Http::response([
+            'http://cms.local.test/cms/api/v1/room-facilities/vip-anggrek*' => Http::response([
                 'data' => [
                     'id' => 33,
                     'name' => 'VIP Anggrek',
@@ -352,7 +352,7 @@ class CrmLeadSubmissionTest extends TestCase
                     'description' => '<p>Deskripsi VIP.</p>',
                 ],
             ], 200),
-            'http://cms.local.test/api/v1/cms/lead-topics*' => Http::response([
+            'http://cms.local.test/cms/api/v1/lead-topics*' => Http::response([
                 'data' => [
                     ['id' => 1, 'slug' => 'jadwal-dokter', 'name' => 'Pendaftaran & Jadwal Dokter', 'sort_order' => 1],
                     ['id' => 2, 'slug' => 'bpjs-asuransi', 'name' => 'BPJS & Asuransi Rekanan', 'sort_order' => 2],
@@ -378,7 +378,7 @@ class CrmLeadSubmissionTest extends TestCase
         ])->assertStatus(503)
             ->assertJsonPath('success', false);
 
-        Http::assertNotSent(static fn (Request $request): bool => $request->url() === 'http://cms.local.test/api/v1/cms/leads');
+        Http::assertNotSent(static fn (Request $request): bool => $request->url() === 'http://cms.local.test/cms/api/v1/leads');
     }
 
     public function test_per_source_feature_flag_enables_selected_pilot_pages_and_blocks_disabled_sources(): void
@@ -389,7 +389,7 @@ class CrmLeadSubmissionTest extends TestCase
         ]);
 
         Http::fake([
-            'http://cms.local.test/api/v1/cms/promotions*' => Http::response([
+            'http://cms.local.test/cms/api/v1/promotions*' => Http::response([
                 'data' => [[
                     'id' => 11,
                     'title' => 'Paket MCU Jantung',
@@ -399,7 +399,7 @@ class CrmLeadSubmissionTest extends TestCase
                     'is_active' => true,
                 ]],
             ], 200),
-            'http://cms.local.test/api/v1/cms/facilities*' => Http::response([
+            'http://cms.local.test/cms/api/v1/facilities*' => Http::response([
                 'data' => [[
                     'id' => 22,
                     'name' => 'IGD 24 Jam',
@@ -410,7 +410,7 @@ class CrmLeadSubmissionTest extends TestCase
                     'has_appointment_cta' => true,
                 ]],
             ], 200),
-            'http://cms.local.test/api/v1/cms/room-facilities/vip-anggrek*' => Http::response([
+            'http://cms.local.test/cms/api/v1/room-facilities/vip-anggrek*' => Http::response([
                 'data' => [
                     'id' => 33,
                     'name' => 'VIP Anggrek',
@@ -419,7 +419,7 @@ class CrmLeadSubmissionTest extends TestCase
                     'description' => '<p>Deskripsi VIP.</p>',
                 ],
             ], 200),
-            'http://cms.local.test/api/v1/cms/leads' => Http::response([
+            'http://cms.local.test/cms/api/v1/leads' => Http::response([
                 'success' => true,
                 'status_code' => 201,
                 'message' => 'Permintaan informasi berhasil diterima.',
@@ -459,7 +459,7 @@ class CrmLeadSubmissionTest extends TestCase
         ])->assertStatus(503)
             ->assertJsonPath('success', false);
 
-        Http::assertNotSent(static fn (Request $request): bool => $request->url() === 'http://cms.local.test/api/v1/cms/leads');
+        Http::assertNotSent(static fn (Request $request): bool => $request->url() === 'http://cms.local.test/cms/api/v1/leads');
 
         $this->postJson('/permintaan-informasi', [
             'full_name' => 'Siti Aminah',
@@ -475,13 +475,13 @@ class CrmLeadSubmissionTest extends TestCase
     public function test_customer_information_page_hides_lead_modal_while_endpoint_forwards_lead_topic_id(): void
     {
         Http::fake([
-            'http://cms.local.test/api/v1/cms/lead-topics*' => Http::response([
+            'http://cms.local.test/cms/api/v1/lead-topics*' => Http::response([
                 'data' => [
                     ['id' => 5, 'slug' => 'pendaftaran-jadwal-dokter', 'name' => 'Pendaftaran & Jadwal Dokter', 'sort_order' => 1],
                     ['id' => 6, 'slug' => 'bpjs-asuransi', 'name' => 'BPJS & Asuransi Rekanan', 'sort_order' => 2],
                 ],
             ], 200),
-            'http://cms.local.test/api/v1/cms/leads' => Http::response([
+            'http://cms.local.test/cms/api/v1/leads' => Http::response([
                 'success' => true,
                 'status_code' => 201,
                 'data' => [
@@ -509,7 +509,7 @@ class CrmLeadSubmissionTest extends TestCase
             ->assertJsonPath('data.lead_code', 'LD-20261205-TOP001');
 
         Http::assertSent(static function (Request $request): bool {
-            if ($request->url() !== 'http://cms.local.test/api/v1/cms/leads') {
+            if ($request->url() !== 'http://cms.local.test/cms/api/v1/leads') {
                 return false;
             }
             $data = $request->data();
@@ -523,7 +523,7 @@ class CrmLeadSubmissionTest extends TestCase
     public function test_customer_information_page_fails_safe_when_cms_lead_topics_endpoint_errors(): void
     {
         Http::fake([
-            'http://cms.local.test/api/v1/cms/lead-topics*' => Http::response(['message' => 'Server Error'], 500),
+            'http://cms.local.test/cms/api/v1/lead-topics*' => Http::response(['message' => 'Server Error'], 500),
         ]);
 
         $this->get('/informasi-pelanggan')

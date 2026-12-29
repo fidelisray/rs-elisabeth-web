@@ -33,7 +33,7 @@ class DoctorBookingTest extends TestCase
             'rsapi.medin_endpoint' => '/medin',
             'rsapi.fetch_delay_microseconds' => 0,
             'rsapi.blacklist_specialties' => [],
-            'cms_api.base_url' => 'http://cms.local.test/api/v1/cms',
+            'cms_api.base_url' => 'http://cms.local.test/cms/api/v1',
             'thematic_ui.cms_enabled' => false,
             'services.regonline.base_url' => 'https://regonline.example.test',
             'services.regonline.encryption_key' => self::SECRET,

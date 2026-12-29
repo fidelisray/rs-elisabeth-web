@@ -220,7 +220,7 @@ class QuestionnaireSubmissionTest extends TestCase
     public function test_igd_submission_succeeds_when_cms_stores_it(): void
     {
         Http::fake([
-            '*/api/v1/cms/questionnaires/igd' => Http::response(['success' => true], 201),
+            '*/cms/api/v1/questionnaires/igd' => Http::response(['success' => true], 201),
         ]);
 
         $response = $this->post('/kuesioner/igd', $this->validIgdPayload());
@@ -235,7 +235,7 @@ class QuestionnaireSubmissionTest extends TestCase
     public function test_rawat_jalan_submission_fails_clearly_when_cms_does_not_store_it(): void
     {
         Http::fake([
-            '*/api/v1/cms/questionnaires/rawat-jalan' => Http::response(['message' => 'Not Found'], 404),
+            '*/cms/api/v1/questionnaires/rawat-jalan' => Http::response(['message' => 'Not Found'], 404),
         ]);
 
         $response = $this->post('/kuesioner/rawat-jalan', $this->validRawatJalanPayload());
@@ -251,7 +251,7 @@ class QuestionnaireSubmissionTest extends TestCase
     public function test_rawat_inap_submission_fails_clearly_when_cms_is_offline(): void
     {
         Http::fake([
-            '*/api/v1/cms/questionnaires/rawat-inap' => Http::response(['message' => 'Server Error'], 500),
+            '*/cms/api/v1/questionnaires/rawat-inap' => Http::response(['message' => 'Server Error'], 500),
         ]);
 
         $response = $this->post('/kuesioner/rawat-inap', $this->validRawatInapPayload());
@@ -267,7 +267,7 @@ class QuestionnaireSubmissionTest extends TestCase
     public function test_questionnaire_post_body_is_signed(): void
     {
         Http::fake([
-            '*/api/v1/cms/questionnaires/igd' => Http::response(['success' => true], 201),
+            '*/cms/api/v1/questionnaires/igd' => Http::response(['success' => true], 201),
         ]);
 
         $this->post('/kuesioner/igd', $this->validIgdPayload())->assertStatus(302);
@@ -291,7 +291,7 @@ class QuestionnaireSubmissionTest extends TestCase
     public function test_ajax_submission_returns_json_response(): void
     {
         Http::fake([
-            '*/api/v1/cms/questionnaires/igd' => Http::response([
+            '*/cms/api/v1/questionnaires/igd' => Http::response([
                 'success' => true,
                 'message' => 'Kuesioner diterima.',
             ], 201),
@@ -311,7 +311,7 @@ class QuestionnaireSubmissionTest extends TestCase
     public function test_rawat_jalan_submission_succeeds_when_cms_stores_it(): void
     {
         Http::fake([
-            '*/api/v1/cms/questionnaires/rawat-jalan' => Http::response(['success' => true], 201),
+            '*/cms/api/v1/questionnaires/rawat-jalan' => Http::response(['success' => true], 201),
         ]);
 
         $response = $this->post('/kuesioner/rawat-jalan', $this->validRawatJalanPayload());
@@ -330,7 +330,7 @@ class QuestionnaireSubmissionTest extends TestCase
     public function test_rawat_inap_submission_succeeds_when_cms_stores_it(): void
     {
         Http::fake([
-            '*/api/v1/cms/questionnaires/rawat-inap' => Http::response(['success' => true], 201),
+            '*/cms/api/v1/questionnaires/rawat-inap' => Http::response(['success' => true], 201),
         ]);
 
         $response = $this->post('/kuesioner/rawat-inap', $this->validRawatInapPayload());
@@ -409,7 +409,7 @@ class QuestionnaireSubmissionTest extends TestCase
     public function test_questionnaire_loads_schema_from_cms_api_and_falls_back_when_offline(): void
     {
         Http::fake([
-            '*/api/v1/cms/questionnaires/schema' => Http::sequence()
+            '*/cms/api/v1/questionnaires/schema' => Http::sequence()
                 ->push([
                     'success' => true,
                     'data' => [
@@ -458,8 +458,8 @@ class QuestionnaireSubmissionTest extends TestCase
     public function test_questionnaire_tracks_submission_channel_and_sends_iso8601_wib_timestamp(): void
     {
         Http::fake([
-            '*/api/v1/cms/questionnaires/schema' => Http::response(['message' => 'Offline'], 500),
-            '*/api/v1/cms/questionnaires/igd' => Http::response(['success' => true], 201),
+            '*/cms/api/v1/questionnaires/schema' => Http::response(['message' => 'Offline'], 500),
+            '*/cms/api/v1/questionnaires/igd' => Http::response(['success' => true], 201),
         ]);
 
         // Kunjungan langsung (tanpa ?source=qr_barcode) -> hidden input bernilai web_public.

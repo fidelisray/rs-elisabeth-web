@@ -20,7 +20,7 @@ class ContentPreviewAndPublishDateTest extends TestCase
 
         config([
             'cache.default' => 'array',
-            'cms_api.base_url' => 'http://cms.local.test/api/v1/cms',
+            'cms_api.base_url' => 'http://cms.local.test/cms/api/v1',
             'cms_api.cons_id' => 'WEB-TEST',
             'cms_api.secret_key' => 'SECRET-TEST-KEY',
         ]);
@@ -64,7 +64,7 @@ class ContentPreviewAndPublishDateTest extends TestCase
     public function test_public_news_and_article_pages_display_published_at_and_honor_lang_query(): void
     {
         Http::fake([
-            'http://cms.local.test/api/v1/cms/news/live-news*' => Http::response([
+            'http://cms.local.test/cms/api/v1/news/live-news*' => Http::response([
                 'data' => [
                     'id' => 1,
                     'title' => 'Scheduled Live English News',
@@ -92,7 +92,7 @@ class ContentPreviewAndPublishDateTest extends TestCase
     public function test_draft_preview_renders_all_five_modules_with_banner_noindex_no_store_and_preserves_session_locale(): void
     {
         Http::fake([
-            'http://cms.local.test/api/v1/cms/preview/news/101*' => Http::response([
+            'http://cms.local.test/cms/api/v1/preview/news/101*' => Http::response([
                 'data' => [
                     'id' => 101,
                     'title' => 'Draf Berita Internal',
@@ -105,7 +105,7 @@ class ContentPreviewAndPublishDateTest extends TestCase
                 ],
                 'meta' => ['is_preview' => true, 'module' => 'news', 'publication_state' => 'scheduled'],
             ], 200),
-            'http://cms.local.test/api/v1/cms/preview/articles/102*' => Http::response([
+            'http://cms.local.test/cms/api/v1/preview/articles/102*' => Http::response([
                 'data' => [
                     'id' => 102,
                     'title' => 'Draft Medical Article',
@@ -116,7 +116,7 @@ class ContentPreviewAndPublishDateTest extends TestCase
                 ],
                 'meta' => ['is_preview' => true, 'module' => 'articles', 'publication_state' => 'draft'],
             ], 200),
-            'http://cms.local.test/api/v1/cms/preview/room_facilities/103*' => Http::response([
+            'http://cms.local.test/cms/api/v1/preview/room_facilities/103*' => Http::response([
                 'data' => [
                     'id' => 103,
                     'name' => 'Suite Draf Anggrek',
@@ -126,7 +126,7 @@ class ContentPreviewAndPublishDateTest extends TestCase
                 ],
                 'meta' => ['is_preview' => true, 'module' => 'room_facilities', 'publication_state' => 'draft'],
             ], 200),
-            'http://cms.local.test/api/v1/cms/preview/promotions/104*' => Http::response([
+            'http://cms.local.test/cms/api/v1/preview/promotions/104*' => Http::response([
                 'data' => [
                     'id' => 104,
                     'title' => 'Promo Draf MCU 2026',
@@ -139,7 +139,7 @@ class ContentPreviewAndPublishDateTest extends TestCase
                 ],
                 'meta' => ['is_preview' => true, 'module' => 'promotions', 'publication_state' => 'draft'],
             ], 200),
-            'http://cms.local.test/api/v1/cms/preview/facility_services/105*' => Http::response([
+            'http://cms.local.test/cms/api/v1/preview/facility_services/105*' => Http::response([
                 'data' => [
                     'id' => 105,
                     'name' => 'Klinik Draf Jantung',
@@ -182,7 +182,7 @@ class ContentPreviewAndPublishDateTest extends TestCase
             $this->assertStringContainsString('private', $cacheControl);
         }
 
-        Http::assertSent(fn (Request $request): bool => str_contains($request->url(), '/api/v1/cms/preview/articles/102')
+        Http::assertSent(fn (Request $request): bool => str_contains($request->url(), '/cms/api/v1/preview/articles/102')
             && $request->hasHeader('X-Signature')
             && $request->header('Accept-Language')[0] === 'en'
         );
@@ -193,7 +193,7 @@ class ContentPreviewAndPublishDateTest extends TestCase
         Log::spy();
 
         Http::fake([
-            'http://cms.local.test/api/v1/cms/preview/news/77*' => Http::response([
+            'http://cms.local.test/cms/api/v1/preview/news/77*' => Http::response([
                 'success' => false,
                 'message' => 'Token expired.',
             ], 403),

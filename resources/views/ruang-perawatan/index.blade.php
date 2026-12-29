@@ -275,7 +275,7 @@
                                 <span>{{ __('Hubungi via WhatsApp') }}</span>
                             </a>
                             <a
-                                href="https://regonline.rs-elisabeth.com"
+                                href="{{ config('services.regonline.base_url') }}"
                                 target="_blank"
                                 rel="noopener"
                                 class="btn-cta-outline"

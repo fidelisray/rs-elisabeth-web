@@ -66,10 +66,10 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
     public function test_get_poli_references_fetches_from_cms_api_and_writes_local_snapshot_atomically(): void
     {
-        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        config(['cms_api.base_url' => 'https://cms.invalid/cms/api/v1']);
 
         Http::fake([
-            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response([
+            'https://cms.invalid/cms/api/v1/poli-references*' => Http::response([
                 'data' => [
                     ['code' => 'PL-31', 'name' => 'KLINIK ELISABETH BEDAH', 'is_active' => true],
                     ['code' => 'PL-27', 'name' => 'KLINIK UMUM', 'is_active' => false],
@@ -167,10 +167,10 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
     public function test_get_poli_references_recovers_from_fallback_when_cms_api_returns_error(): void
     {
-        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        config(['cms_api.base_url' => 'https://cms.invalid/cms/api/v1']);
 
         Http::fake([
-            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response([], 503),
+            'https://cms.invalid/cms/api/v1/poli-references*' => Http::response([], 503),
         ]);
 
         $fallbackReferences = [
@@ -187,10 +187,10 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
     public function test_get_active_poli_codes_does_not_retry_failing_cms_twice_in_same_request(): void
     {
-        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        config(['cms_api.base_url' => 'https://cms.invalid/cms/api/v1']);
 
         Http::fake([
-            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response([], 500),
+            'https://cms.invalid/cms/api/v1/poli-references*' => Http::response([], 500),
         ]);
 
         Log::spy();
@@ -205,10 +205,10 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
     public function test_force_refresh_active_poli_codes_derives_from_fallback_instead_of_stale_active_cache(): void
     {
-        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        config(['cms_api.base_url' => 'https://cms.invalid/cms/api/v1']);
 
         Http::fake([
-            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response([], 503),
+            'https://cms.invalid/cms/api/v1/poli-references*' => Http::response([], 503),
         ]);
 
         Cache::put(RegOnlinePoliReferenceService::CACHE_KEY, ['OLD-99'], 300);
@@ -224,10 +224,10 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
     public function test_sync_poli_ref_command_fetches_from_cms_api(): void
     {
-        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        config(['cms_api.base_url' => 'https://cms.invalid/cms/api/v1']);
 
         Http::fake([
-            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response([
+            'https://cms.invalid/cms/api/v1/poli-references*' => Http::response([
                 'data' => [
                     ['code' => 'PL-02', 'name' => 'KLINIK BEDAH', 'is_active' => true],
                     ['code' => 'PL-11', 'name' => 'KLINIK NYERI', 'is_active' => false],
@@ -260,7 +260,7 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
         $this->assertSame(['PL-02'], Cache::get(RegOnlinePoliReferenceService::CACHE_KEY));
 
         $this->artisan('dokter:sync-poli-ref', ['--status' => true])
-            ->expectsOutputToContain('CMS API (/api/v1/cms/poli-references)')
+            ->expectsOutputToContain('CMS API (/cms/api/v1/poli-references)')
             ->expectsOutputToContain('2 poli (1 aktif)')
             ->assertExitCode(0);
     }
@@ -289,9 +289,9 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
     #[DataProvider('cmsFailureStatuses')]
     public function test_sync_command_fails_during_a_cms_outage_even_after_an_earlier_success(int $status): void
     {
-        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        config(['cms_api.base_url' => 'https://cms.invalid/cms/api/v1']);
         Http::fake([
-            'https://cms.invalid/api/v1/cms/poli-references*' => Http::sequence()
+            'https://cms.invalid/cms/api/v1/poli-references*' => Http::sequence()
                 ->push($this->cmsPayload(), 200)
                 ->whenEmpty(Http::response([], $status)),
         ]);
@@ -307,11 +307,11 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
     public function test_open_circuit_serves_the_last_references_but_still_reports_a_failed_fetch(): void
     {
         config([
-            'cms_api.base_url' => 'https://cms.invalid/api/v1/cms',
+            'cms_api.base_url' => 'https://cms.invalid/cms/api/v1',
             'cms_api.circuit_breaker.failure_threshold' => 3,
         ]);
         Http::fake([
-            'https://cms.invalid/api/v1/cms/poli-references*' => Http::sequence()
+            'https://cms.invalid/cms/api/v1/poli-references*' => Http::sequence()
                 ->push($this->cmsPayload(), 200)
                 ->whenEmpty(Http::response([], 503)),
         ]);
@@ -330,9 +330,9 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
     public function test_emergency_import_is_not_overwritten_while_the_cms_is_down(): void
     {
-        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        config(['cms_api.base_url' => 'https://cms.invalid/cms/api/v1']);
         Http::fake([
-            'https://cms.invalid/api/v1/cms/poli-references*' => Http::sequence()
+            'https://cms.invalid/cms/api/v1/poli-references*' => Http::sequence()
                 ->push($this->cmsPayload(), 200)
                 ->whenEmpty(Http::response([], 503)),
         ]);
@@ -361,6 +361,7 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
             'status aktif bukan boolean' => [['data' => [$complete, ['code' => 'PL-11', 'name' => 'KLINIK NYERI', 'is_active' => 'n']], 'meta' => ['total' => 2]]],
             'baris kurang dari total' => [['data' => [$complete], 'meta' => ['total' => 2]]],
             'daftar kosong' => [['data' => [], 'meta' => ['total' => 0]]],
+            'tidak ada poli aktif' => [['data' => [['is_active' => false] + $complete], 'meta' => ['total' => 1]]],
         ];
     }
 
@@ -370,9 +371,9 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
     #[DataProvider('incompleteCmsPayloads')]
     public function test_incomplete_cms_response_never_replaces_the_stored_references(array $payload): void
     {
-        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        config(['cms_api.base_url' => 'https://cms.invalid/cms/api/v1']);
         Http::fake([
-            'https://cms.invalid/api/v1/cms/poli-references*' => Http::sequence()
+            'https://cms.invalid/cms/api/v1/poli-references*' => Http::sequence()
                 ->push($this->cmsPayload(), 200)
                 ->push($payload, 200),
         ]);
@@ -388,9 +389,9 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
     public function test_status_shows_the_last_successful_check_and_the_age_of_the_cms_mirror(): void
     {
-        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        config(['cms_api.base_url' => 'https://cms.invalid/cms/api/v1']);
         Http::fake([
-            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response($this->cmsPayload('2026-12-28T09:00:00+07:00'), 200),
+            'https://cms.invalid/cms/api/v1/poli-references*' => Http::response($this->cmsPayload('2026-12-28T09:00:00+07:00'), 200),
         ]);
         $this->travelTo('2026-12-28 10:00:00');
         $this->artisan('dokter:sync-poli-ref')->assertExitCode(0);
@@ -405,9 +406,9 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
     public function test_sync_command_warns_when_the_cms_mirror_is_older_than_a_day(): void
     {
-        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        config(['cms_api.base_url' => 'https://cms.invalid/cms/api/v1']);
         Http::fake([
-            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response($this->cmsPayload('2026-12-27T08:59:00+07:00'), 200),
+            'https://cms.invalid/cms/api/v1/poli-references*' => Http::response($this->cmsPayload('2026-12-27T08:59:00+07:00'), 200),
         ]);
         $this->travelTo(Carbon::parse('2026-12-28T09:00:00+07:00'));
         Log::spy();
@@ -421,9 +422,9 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
     public function test_sync_command_does_not_warn_when_the_cms_mirror_is_recent(): void
     {
-        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        config(['cms_api.base_url' => 'https://cms.invalid/cms/api/v1']);
         Http::fake([
-            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response($this->cmsPayload('2026-12-27T09:01:00+07:00'), 200),
+            'https://cms.invalid/cms/api/v1/poli-references*' => Http::response($this->cmsPayload('2026-12-27T09:01:00+07:00'), 200),
         ]);
         $this->travelTo(Carbon::parse('2026-12-28T09:00:00+07:00'));
         Log::spy();
@@ -437,9 +438,9 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
     public function test_poli_references_404_logs_warning_with_http_status(): void
     {
-        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        config(['cms_api.base_url' => 'https://cms.invalid/cms/api/v1']);
         Http::fake([
-            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response(['message' => 'Not Found'], 404),
+            'https://cms.invalid/cms/api/v1/poli-references*' => Http::response(['message' => 'Not Found'], 404),
         ]);
         Log::spy();
 
@@ -454,9 +455,9 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
     public function test_empty_or_invalid_synced_at_is_normalized_to_null_in_status_without_stale_warning(): void
     {
-        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        config(['cms_api.base_url' => 'https://cms.invalid/cms/api/v1']);
         Http::fake([
-            'https://cms.invalid/api/v1/cms/poli-references*' => Http::sequence()
+            'https://cms.invalid/cms/api/v1/poli-references*' => Http::sequence()
                 ->push([
                     'data' => $this->cmsPayload()['data'],
                     'meta' => ['total' => 2, 'synced_at' => '   '],
@@ -487,9 +488,9 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
     public function test_status_shows_cms_source_when_provided_and_tolerates_missing_source(): void
     {
-        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        config(['cms_api.base_url' => 'https://cms.invalid/cms/api/v1']);
         Http::fake([
-            'https://cms.invalid/api/v1/cms/poli-references*' => Http::sequence()
+            'https://cms.invalid/cms/api/v1/poli-references*' => Http::sequence()
                 ->push($this->cmsPayload('2026-12-28T09:00:00+07:00', 'manual_json_import'), 200)
                 ->push($this->cmsPayload('2026-12-28T10:00:00+07:00'), 200),
         ]);
@@ -509,9 +510,9 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
 
     public function test_emergency_import_marks_active_source_and_clears_previous_cms_check_metadata_until_recovery(): void
     {
-        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        config(['cms_api.base_url' => 'https://cms.invalid/cms/api/v1']);
         Http::fake([
-            'https://cms.invalid/api/v1/cms/poli-references*' => Http::sequence()
+            'https://cms.invalid/cms/api/v1/poli-references*' => Http::sequence()
                 ->push($this->cmsPayload('2026-12-28T09:00:00+07:00', 'dbo.ref_poli_online'), 200)
                 ->push($this->cmsPayload('2026-12-28T12:00:00+07:00', 'dbo.ref_poli_online'), 200),
         ]);

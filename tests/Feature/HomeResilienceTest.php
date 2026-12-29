@@ -22,7 +22,7 @@ class HomeResilienceTest extends TestCase
 
         config([
             'cache.default' => 'array',
-            'cms_api.base_url' => 'http://cms.local.test/api/v1/cms',
+            'cms_api.base_url' => 'http://cms.local.test/cms/api/v1',
             'cms_api.cons_id' => 'WEB-TEST',
             'cms_api.secret_key' => 'SECRET-TEST-KEY',
             'thematic_ui.cms_enabled' => false,
@@ -48,19 +48,19 @@ class HomeResilienceTest extends TestCase
     {
         Http::preventStrayRequests();
         Http::fake([
-            'http://cms.local.test/api/v1/cms/articles*' => Http::response([
+            'http://cms.local.test/cms/api/v1/articles*' => Http::response([
                 'data' => [['id' => 1, 'title' => 'Artikel Sehat']],
             ], 200),
-            'http://cms.local.test/api/v1/cms/news*' => Http::response([
+            'http://cms.local.test/cms/api/v1/news*' => Http::response([
                 'data' => [['id' => 2, 'title' => 'Berita RS']],
             ], 200),
-            'http://cms.local.test/api/v1/cms/promotions*' => Http::response([
+            'http://cms.local.test/cms/api/v1/promotions*' => Http::response([
                 'data' => [['id' => 3, 'title' => 'Promo MCU']],
             ], 200),
-            'http://cms.local.test/api/v1/cms/banner-promotions*' => Http::response([
+            'http://cms.local.test/cms/api/v1/banner-promotions*' => Http::response([
                 'data' => [['id' => 4, 'title' => 'Banner Natal']],
             ], 200),
-            'http://cms.local.test/api/v1/cms/facilities*' => Http::response([
+            'http://cms.local.test/cms/api/v1/facilities*' => Http::response([
                 'data' => [['id' => 5, 'name' => 'IGD 24 Jam']],
             ], 200),
         ]);
@@ -82,13 +82,13 @@ class HomeResilienceTest extends TestCase
     {
         Http::preventStrayRequests();
         Http::fake([
-            'http://cms.local.test/api/v1/cms/articles*' => Http::sequence()
+            'http://cms.local.test/cms/api/v1/articles*' => Http::sequence()
                 ->push(['message' => 'Unavailable'], 503)
                 ->push(['data' => [['id' => 10, 'title' => 'Artikel Pulih']]], 200),
-            'http://cms.local.test/api/v1/cms/news*' => Http::response(['message' => 'Unavailable'], 503),
-            'http://cms.local.test/api/v1/cms/promotions*' => Http::response(['message' => 'Unavailable'], 503),
-            'http://cms.local.test/api/v1/cms/banner-promotions*' => Http::response(['message' => 'Unavailable'], 503),
-            'http://cms.local.test/api/v1/cms/facilities*' => Http::response(['message' => 'Unavailable'], 503),
+            'http://cms.local.test/cms/api/v1/news*' => Http::response(['message' => 'Unavailable'], 503),
+            'http://cms.local.test/cms/api/v1/promotions*' => Http::response(['message' => 'Unavailable'], 503),
+            'http://cms.local.test/cms/api/v1/banner-promotions*' => Http::response(['message' => 'Unavailable'], 503),
+            'http://cms.local.test/cms/api/v1/facilities*' => Http::response(['message' => 'Unavailable'], 503),
         ]);
 
         $firstRequestService = $this->app->make(CmsApiService::class);
@@ -136,11 +136,11 @@ class HomeResilienceTest extends TestCase
 
         Http::preventStrayRequests();
         Http::fake([
-            'http://cms.local.test/api/v1/cms/articles*' => Http::response(['data' => []], 200),
-            'http://cms.local.test/api/v1/cms/news*' => Http::response(['data' => []], 200),
-            'http://cms.local.test/api/v1/cms/promotions*' => Http::response(['data' => []], 200),
-            'http://cms.local.test/api/v1/cms/banner-promotions*' => Http::response(['data' => $bannersPayload], 200),
-            'http://cms.local.test/api/v1/cms/facilities*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/cms/api/v1/articles*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/cms/api/v1/news*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/cms/api/v1/promotions*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/cms/api/v1/banner-promotions*' => Http::response(['data' => $bannersPayload], 200),
+            'http://cms.local.test/cms/api/v1/facilities*' => Http::response(['data' => []], 200),
         ]);
 
         $data = $this->app->make(HomeController::class)->buildHomeViewData();

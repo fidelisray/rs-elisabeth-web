@@ -119,7 +119,7 @@
                         </a>
                     </div>
                     <div class="col-12 col-md-3 quick-access-option-2">
-                        <a href="https://regonline.rs-elisabeth.com" class="text-decoration-none h-100">
+                        <a href="{{ config('services.regonline.base_url') }}" class="text-decoration-none h-100">
                             <div class="card card-appointment h-100 border-0 rounded-0 shadow-sm">
                                 <div class="card-body d-flex flex-md-column text-start text-md-center align-items-center justify-content-md-center text-white py-md-5">
                                     <i class="fa-regular fa-calendar appointment-icon mb-md-3" aria-hidden="true"></i>
@@ -708,8 +708,8 @@
                                                 </h4>
                                                 <div class="d-flex align-items-center gap-2">
                                                     <span class="faq-guide-badge">{{ __('Portal Web') }}</span>
-                                                    <a href="https://regonline.rs-elisabeth.com" target="_blank" rel="noopener noreferrer" class="faq-guide-portal-link ms-2">
-                                                        <i class="fa-solid fa-arrow-up-right-from-square"></i> regonline.rs-elisabeth.com
+                                                    <a href="{{ config('services.regonline.base_url') }}" target="_blank" rel="noopener noreferrer" class="faq-guide-portal-link ms-2">
+                                                        <i class="fa-solid fa-arrow-up-right-from-square"></i> {{ parse_url((string) config('services.regonline.base_url'), PHP_URL_HOST) }}
                                                     </a>
                                                 </div>
                                             </div>

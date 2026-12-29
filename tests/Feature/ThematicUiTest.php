@@ -25,7 +25,7 @@ class ThematicUiTest extends TestCase
 
         config([
             'cache.default' => 'array',
-            'cms_api.base_url' => 'http://cms.local.test/api/v1/cms',
+            'cms_api.base_url' => 'http://cms.local.test/cms/api/v1',
             'cms_api.cons_id' => 'WEB-TEST',
             'cms_api.secret_key' => 'SECRET-TEST-KEY',
             'cms_api.webhook.enabled' => true,
@@ -111,11 +111,11 @@ class ThematicUiTest extends TestCase
     public function test_active_christmas_theme_renders_full_home_experience_and_keeps_modal_home_only(): void
     {
         Http::fake([
-            'http://cms.local.test/api/v1/cms/site-theme*' => Http::response([
+            'http://cms.local.test/cms/api/v1/site-theme*' => Http::response([
                 'success' => true,
                 'data' => $this->christmasCmsPayload(),
             ], 200),
-            'http://cms.local.test/api/v1/cms/*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/cms/api/v1/*' => Http::response(['data' => []], 200),
         ]);
 
         $home = $this->get('/');
@@ -142,8 +142,8 @@ class ThematicUiTest extends TestCase
     public function test_error_page_follows_the_active_christmas_theme(): void
     {
         Http::fake([
-            'http://cms.local.test/api/v1/cms/site-theme*' => Http::response(['data' => $this->christmasCmsPayload()]),
-            'http://cms.local.test/api/v1/cms/*' => Http::response(['message' => 'Not Found'], 404),
+            'http://cms.local.test/cms/api/v1/site-theme*' => Http::response(['data' => $this->christmasCmsPayload()]),
+            'http://cms.local.test/cms/api/v1/*' => Http::response(['message' => 'Not Found'], 404),
         ]);
 
         $this->get('/news/berita-yang-tidak-ada')
@@ -161,11 +161,11 @@ class ThematicUiTest extends TestCase
         ]);
 
         Http::fake([
-            'http://cms.local.test/api/v1/cms/site-theme*' => Http::response([
+            'http://cms.local.test/cms/api/v1/site-theme*' => Http::response([
                 'success' => true,
                 'data' => $futurePayload,
             ], 200),
-            'http://cms.local.test/api/v1/cms/*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/cms/api/v1/*' => Http::response(['data' => []], 200),
         ]);
 
         $response = $this->get('/');
@@ -187,11 +187,11 @@ class ThematicUiTest extends TestCase
     public function test_unknown_theme_key_and_cms_failure_fail_safely_to_default(): void
     {
         Http::fake([
-            'http://cms.local.test/api/v1/cms/site-theme*' => Http::response([
+            'http://cms.local.test/cms/api/v1/site-theme*' => Http::response([
                 'success' => true,
                 'data' => $this->christmasCmsPayload(['theme_key' => 'nonexistent_holiday']),
             ], 200),
-            'http://cms.local.test/api/v1/cms/*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/cms/api/v1/*' => Http::response(['data' => []], 200),
         ]);
 
         $this->get('/')
@@ -200,8 +200,8 @@ class ThematicUiTest extends TestCase
 
         Cache::flush();
         Http::fake([
-            'http://cms.local.test/api/v1/cms/site-theme*' => Http::response(['message' => 'Error'], 500),
-            'http://cms.local.test/api/v1/cms/*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/cms/api/v1/site-theme*' => Http::response(['message' => 'Error'], 500),
+            'http://cms.local.test/cms/api/v1/*' => Http::response(['data' => []], 200),
         ]);
 
         $this->get('/')
@@ -268,7 +268,7 @@ class ThematicUiTest extends TestCase
     public function test_signed_preview_renders_site_theme_with_banner_noindex_and_no_store_headers(): void
     {
         Http::fake([
-            'http://cms.local.test/api/v1/cms/preview/site_themes/7*' => Http::response([
+            'http://cms.local.test/cms/api/v1/preview/site_themes/7*' => Http::response([
                 'success' => true,
                 'data' => $this->christmasCmsPayload([
                     'id' => 7,
@@ -278,7 +278,7 @@ class ThematicUiTest extends TestCase
                     'publication_state' => 'draft',
                 ],
             ], 200),
-            'http://cms.local.test/api/v1/cms/*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/cms/api/v1/*' => Http::response(['data' => []], 200),
         ]);
 
         $response = $this->get('/preview?module=site_themes&id=7&token=signed-demo-token&lang=en');
@@ -379,7 +379,7 @@ class ThematicUiTest extends TestCase
     public function test_signed_preview_supports_multi_page_switcher_and_falls_back_safely_for_unknown_page(): void
     {
         Http::fake([
-            'http://cms.local.test/api/v1/cms/preview/site_themes/9*' => Http::response([
+            'http://cms.local.test/cms/api/v1/preview/site_themes/9*' => Http::response([
                 'success' => true,
                 'data' => $this->christmasCmsPayload([
                     'id' => 9,
@@ -389,7 +389,7 @@ class ThematicUiTest extends TestCase
                     'publication_state' => 'scheduled',
                 ],
             ], 200),
-            'http://cms.local.test/api/v1/cms/*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/cms/api/v1/*' => Http::response(['data' => []], 200),
         ]);
 
         $pages = [
@@ -451,7 +451,7 @@ class ThematicUiTest extends TestCase
     public function test_greeting_modal_renders_without_action_or_dismiss_buttons_even_if_legacy_cta_payload_present(): void
     {
         Http::fake([
-            'http://cms.local.test/api/v1/cms/site-theme*' => Http::response([
+            'http://cms.local.test/cms/api/v1/site-theme*' => Http::response([
                 'success' => true,
                 'data' => $this->christmasCmsPayload([
                     'greeting_modal' => [
@@ -460,7 +460,7 @@ class ThematicUiTest extends TestCase
                     ],
                 ]),
             ], 200),
-            'http://cms.local.test/api/v1/cms/*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/cms/api/v1/*' => Http::response(['data' => []], 200),
         ]);
 
         $this->get('/')
@@ -477,7 +477,7 @@ class ThematicUiTest extends TestCase
     public function test_promotions_and_facilities_expose_alternate_slugs_for_cross_locale_deep_links(): void
     {
         Http::fake([
-            'http://cms.local.test/api/v1/cms/promotions*' => Http::response([
+            'http://cms.local.test/cms/api/v1/promotions*' => Http::response([
                 'data' => [
                     [
                         'id' => 11,
@@ -497,7 +497,7 @@ class ThematicUiTest extends TestCase
                     ],
                 ],
             ], 200),
-            'http://cms.local.test/api/v1/cms/facilities*' => Http::response([
+            'http://cms.local.test/cms/api/v1/facilities*' => Http::response([
                 'data' => [
                     [
                         'id' => 22,
@@ -521,7 +521,7 @@ class ThematicUiTest extends TestCase
                     ],
                 ],
             ], 200),
-            'http://cms.local.test/api/v1/cms/*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/cms/api/v1/*' => Http::response(['data' => []], 200),
         ]);
 
         $this->withSession(['locale' => 'en'])

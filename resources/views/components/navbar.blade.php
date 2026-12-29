@@ -142,7 +142,7 @@
                     </button>
                      --}}
                     <!-- Buat Janji CTA -->
-                    <a class="btn btn-accent btn-janji rounded-pill px-4 fw-semibold" href="https://regonline.rs-elisabeth.com" target="_blank">
+                    <a class="btn btn-accent btn-janji rounded-pill px-4 fw-semibold" href="{{ config('services.regonline.base_url') }}" target="_blank">
                         <i class="far fa-calendar-check me-2"></i>{{ __('Buat Janji') }}
                     </a>
                 </div>
@@ -224,7 +224,7 @@
             </ul>
 
             <div class="offcanvas-cta-wrapper">
-                <a class="btn btn-accent w-100 rounded-pill py-3 offcanvas-cta-btn" href="https://regonline.rs-elisabeth.com">
+                <a class="btn btn-accent w-100 rounded-pill py-3 offcanvas-cta-btn" href="{{ config('services.regonline.base_url') }}">
                     <i class="far fa-calendar-check me-2"></i> {{ __('Buat Janji Sekarang') }}
                 </a>
                 <a class="offcanvas-igd-link" href="tel:+62248502244">

@@ -15,13 +15,13 @@ class PatientFormContractTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms', 'cms_api.cons_id' => 'TEST-WEB', 'cms_api.secret_key' => 'test-secret']);
+        config(['cms_api.base_url' => 'https://cms.invalid/cms/api/v1', 'cms_api.cons_id' => 'TEST-WEB', 'cms_api.secret_key' => 'test-secret']);
         Http::preventStrayRequests();
     }
 
     public function test_feedback_requires_a_confirmed_persistence_and_a_ticket(): void
     {
-        Http::fake(['https://cms.invalid/api/v1/cms/feedbacks' => Http::sequence()
+        Http::fake(['https://cms.invalid/cms/api/v1/feedbacks' => Http::sequence()
             ->push(['success' => true], 201)
             ->push(['success' => false, 'ticket_number' => 'FAKE'], 200)
             ->push(['success' => true, 'ticket_number' => 'FB-REAL'], 201)]);
@@ -34,7 +34,7 @@ class PatientFormContractTest extends TestCase
     public function test_rate_limit_returns_retry_information_without_logging_patient_body(): void
     {
         Log::spy();
-        Http::fake(['https://cms.invalid/api/v1/cms/feedbacks' => Http::response(['patient_name' => 'Private Patient'], 429, ['Retry-After' => '90'])]);
+        Http::fake(['https://cms.invalid/cms/api/v1/feedbacks' => Http::response(['patient_name' => 'Private Patient'], 429, ['Retry-After' => '90'])]);
         $response = app(CmsApiService::class)->submitFeedback(['patient_name' => 'Private Patient']);
         $this->assertSame(429, $response['http_code']);
         $this->assertSame(90, $response['retry_after']);
@@ -43,14 +43,14 @@ class PatientFormContractTest extends TestCase
 
     public function test_rate_limit_without_retry_information_asks_the_patient_to_wait_a_minute(): void
     {
-        Http::fake(['https://cms.invalid/api/v1/cms/feedbacks' => Http::response([], 429)]);
+        Http::fake(['https://cms.invalid/cms/api/v1/feedbacks' => Http::response([], 429)]);
 
         $this->assertSame(60, app(CmsApiService::class)->submitFeedback([])['retry_after']);
     }
 
     public function test_questionnaire_payload_only_contains_known_rating_fields_for_each_service(): void
     {
-        Http::fake(['https://cms.invalid/api/v1/cms/questionnaires/*' => Http::response(['success' => true], 201)]);
+        Http::fake(['https://cms.invalid/cms/api/v1/questionnaires/*' => Http::response(['success' => true], 201)]);
         foreach (QuestionnaireDefinition::QUESTIONS as $type => $questions) {
             $data = ['age_group' => '15 - 64 tahun', 'gender' => 'Perempuan', 'payment_method' => 'Tunai',
                 'suggestions' => 'Saran uji', 'hp_website' => '', 'questionnaire_type' => $type, 'unknown_field' => 'not-a-rating'];

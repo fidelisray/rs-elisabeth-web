@@ -7,7 +7,7 @@ return [
     |--------------------------------------------------------------------------
     | Konfigurasi ini digunakan oleh Consumer (Web) untuk menghubungi CMS.
     */
-    'base_url' => env('CMS_API_BASE_URL', 'http://127.0.0.1:2302/api/v1/cms'),
+    'base_url' => env('CMS_API_BASE_URL', 'http://127.0.0.1:2302/cms/api/v1'),
 
     /*
     |--------------------------------------------------------------------------

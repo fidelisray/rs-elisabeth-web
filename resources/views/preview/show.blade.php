@@ -176,7 +176,7 @@
                                             </a>
                                         @endif
                                         @if($facility->has_appointment_cta)
-                                            <a href="https://regonline.rs-elisabeth.com" target="_blank" rel="noopener" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold">
+                                            <a href="{{ config('services.regonline.base_url') }}" target="_blank" rel="noopener" class="btn btn-outline-primary rounded-pill px-4 py-2 fw-semibold">
                                                 <i class="fa-regular fa-calendar-check me-2" aria-hidden="true"></i> {{ __('Buat Janji') }}
                                             </a>
                                         @endif

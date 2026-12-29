@@ -97,6 +97,76 @@ docker compose up -d
 - Nginx dinyatakan sehat bila `/up` menjawab 200.
 - Log aplikasi disimpan harian di volume `web_logs`.
 
+## Deployment di cPanel
+
+Dipakai bila situs berada di hosting cPanel, terpisah dari jaringan rumah sakit.
+
+### Yang harus tersedia
+
+- PHP 8.4 dengan ekstensi `ctype`, `curl`, `dom`, `fileinfo`, `iconv`, `mbstring`, `openssl`, `pdo_mysql`, `simplexml`, `tokenizer`, dan `opcache`. Fungsi `proc_open` tidak boleh dimatikan karena dipakai penjadwal.
+- MySQL 8 atau MariaDB 10.6 ke atas (sudah diuji dengan MySQL 8.4 dan MariaDB 10.11), Cron Jobs, dan Terminal atau SSH.
+- Document root yang bisa diarahkan ke folder `public/`.
+- Server cPanel bisa menjangkau alamat HTTPS untuk CMS API dan SIMRS. CMS API cukup dibuka pada path `/cms/api/v1` (melalui pass-through `/cms/*` pada API Gateway) dan hanya untuk IP server cPanel; panel `/admin` tidak perlu dibuka.
+
+### 1. Buat paket di komputer lokal
+
+Gunakan salinan repository yang baru agar berkas lokal dan paket pengembangan tidak ikut terbawa.
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci
+npm run build
+```
+
+Kompres semua isinya kecuali `.git`, `node_modules`, dan `tests`. Folder `vendor` dan `public/build` harus ikut.
+
+### 2. Pasang di server
+
+1. Ekstrak paket di luar `public_html`, misalnya `~/rs-elisabeth-web`.
+2. Di menu Domains, arahkan document root ke `rs-elisabeth-web/public`. Bila document root domain utama terkunci, minta penyedia hosting mengubahnya. Jangan menyalin isi project ke `public_html`.
+3. Pilih PHP 8.4 untuk domain tersebut di MultiPHP Manager, pasang sertifikat lewat AutoSSL, lalu nyalakan Force HTTPS Redirect di menu Domains. Aplikasi tidak mengalihkan `http://` sendiri.
+4. Salin `.env.example` menjadi `.env`, jalankan `php artisan key:generate`, lalu isi nilai berikut.
+
+| Kunci | Nilai di cPanel |
+|---|---|
+| `APP_ENV`, `APP_DEBUG`, `APP_URL` | `production`, `false`, dan alamat HTTPS situs |
+| `APP_FORCE_HTTPS` | `true` |
+| `TRUSTED_PROXIES` | Kosong, kecuali situs berada di belakang Cloudflare atau proxy lain |
+| `DB_CONNECTION`, `DB_HOST`, `DB_PORT` | `mysql`, `localhost`, `3306`; juga dipakai untuk MariaDB |
+| `DB_PROHIBIT_DESTRUCTIVE` | `true` |
+| `CACHE_STORE`, `SESSION_DRIVER`, `QUEUE_CONNECTION` | `database`, `database`, `sync` |
+| `SESSION_CONNECTION` | Dikosongkan. Nilai `default` dari `.env.example` hanya untuk Redis; dengan session `database`, semua halaman menjadi error 500 |
+| `SESSION_SECURE_COOKIE` | `true` |
+| `FILESYSTEM_DISK`, `MINIO_*` | `local`, dan semua `MINIO_*` dikosongkan; dokumen dibuka lewat URL publiknya |
+| `LOG_STACK`, `LOG_LEVEL` | `daily`, `warning` |
+| `L5_SWAGGER_ENABLED` | `false` |
+| `CMS_API_BASE_URL` | Alamat HTTPS gateway, diakhiri `/cms/api/v1` (contoh: `https://geni.rs-elisabeth.com/cms/api/v1`) |
+| `CMS_WEBHOOK_*` | Kredensial webhook; di CMS, alamat webhook diganti ke domain HTTPS situs |
+
+5. Jalankan migrasi dan isi data awal. Cache konfigurasi harus dibuat di server karena menyimpan lokasi folder.
+
+```bash
+php artisan migrate --force
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+php artisan dokter:sync-poli-ref
+php artisan dokter:fetch-all --force
+```
+
+6. Tambahkan satu cron yang berjalan setiap menit. Sesuaikan nama akun dan lokasi PHP 8.4.
+
+```text
+* * * * * cd /home/AKUN/rs-elisabeth-web && /opt/cpanel/ea-php84/root/usr/bin/php artisan schedule:run >> /dev/null 2>&1
+```
+
+### 3. Periksa sebelum domain dialihkan
+
+- `/up` menjawab 200, dan alamat `http://` dialihkan ke `https://`.
+- `/.env` menjawab 403.
+- `/dokter` menampilkan jadwal, dan `php artisan dokter:sync-poli-ref --status` menunjukkan waktu pemeriksaan terakhir.
+- Mengubah satu konten di CMS langsung terlihat di situs, tanda webhook sampai.
+
+Setiap kali `.env` atau kode berubah, ulangi tiga perintah cache pada langkah 5.
+
 ## Struktur kode
 
 | Lokasi | Isi |

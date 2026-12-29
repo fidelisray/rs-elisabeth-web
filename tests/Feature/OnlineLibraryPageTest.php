@@ -15,7 +15,7 @@ class OnlineLibraryPageTest extends TestCase
         parent::setUp();
 
         config([
-            'cms_api.base_url' => 'http://cms.test/api/v1/cms',
+            'cms_api.base_url' => 'http://cms.test/cms/api/v1',
             'cms_api.cons_id' => 'web-client',
             'cms_api.secret_key' => 'secret-key',
         ]);
@@ -24,7 +24,7 @@ class OnlineLibraryPageTest extends TestCase
     public function test_index_displays_empty_state_when_api_returns_empty_list(): void
     {
         Http::fake([
-            'http://cms.test/api/v1/cms/online-libraries*' => Http::response([
+            'http://cms.test/cms/api/v1/online-libraries*' => Http::response([
                 'data' => [],
             ], 200),
         ]);
@@ -39,7 +39,7 @@ class OnlineLibraryPageTest extends TestCase
     public function test_index_displays_documents_and_supports_english_translation(): void
     {
         Http::fake([
-            'http://cms.test/api/v1/cms/online-libraries*' => Http::response([
+            'http://cms.test/cms/api/v1/online-libraries*' => Http::response([
                 'data' => [
                     [
                         'id' => 1,
@@ -75,7 +75,7 @@ class OnlineLibraryPageTest extends TestCase
     public function test_show_displays_document_detail_and_pdf_viewer(): void
     {
         Http::fake([
-            'http://cms.test/api/v1/cms/online-libraries/panduan-kesehatan*' => Http::response([
+            'http://cms.test/cms/api/v1/online-libraries/panduan-kesehatan*' => Http::response([
                 'data' => [
                     'id' => 2,
                     'title' => 'Panduan Kesehatan Jantung',
@@ -110,7 +110,7 @@ class OnlineLibraryPageTest extends TestCase
     public function test_file_endpoint_streams_pdf_inline_with_sameorigin_header(): void
     {
         Http::fake([
-            'http://cms.test/api/v1/cms/online-libraries/panduan-kesehatan*' => Http::response([
+            'http://cms.test/cms/api/v1/online-libraries/panduan-kesehatan*' => Http::response([
                 'data' => [
                     'id' => 2,
                     'title' => 'Panduan Kesehatan Jantung',
@@ -148,7 +148,7 @@ class OnlineLibraryPageTest extends TestCase
     public function test_file_endpoint_forces_attachment_download_when_download_param_is_present(): void
     {
         Http::fake([
-            'http://cms.test/api/v1/cms/online-libraries/panduan-kesehatan*' => Http::response([
+            'http://cms.test/cms/api/v1/online-libraries/panduan-kesehatan*' => Http::response([
                 'data' => [
                     'id' => 2,
                     'title' => 'Panduan Kesehatan Jantung',
@@ -185,10 +185,10 @@ class OnlineLibraryPageTest extends TestCase
     public function test_show_redirects_to_translated_slug_when_locale_switches(): void
     {
         Http::fake([
-            'http://cms.test/api/v1/cms/online-libraries/panduan-kesehatan?lang=en' => Http::response([
+            'http://cms.test/cms/api/v1/online-libraries/panduan-kesehatan?lang=en' => Http::response([
                 'message' => 'Not found',
             ], 404),
-            'http://cms.test/api/v1/cms/online-libraries/panduan-kesehatan?lang=id' => Http::response([
+            'http://cms.test/cms/api/v1/online-libraries/panduan-kesehatan?lang=id' => Http::response([
                 'data' => [
                     'id' => 2,
                     'title' => 'Panduan Kesehatan Jantung',
@@ -218,7 +218,7 @@ class OnlineLibraryPageTest extends TestCase
     public function test_show_returns_404_when_document_not_found(): void
     {
         Http::fake([
-            'http://cms.test/api/v1/cms/online-libraries/*' => Http::response([
+            'http://cms.test/cms/api/v1/online-libraries/*' => Http::response([
                 'message' => 'Not Found',
             ], 404),
         ]);
@@ -231,7 +231,7 @@ class OnlineLibraryPageTest extends TestCase
     public function test_file_endpoint_separates_a_missing_file_from_a_storage_outage(): void
     {
         Http::fake([
-            'http://cms.test/api/v1/cms/online-libraries/panduan*' => Http::response(['data' => [
+            'http://cms.test/cms/api/v1/online-libraries/panduan*' => Http::response(['data' => [
                 'title' => 'Panduan', 'slug' => 'panduan', 'file_url' => 'http://storage.test/panduan.pdf',
             ]]),
             'http://storage.test/panduan.pdf' => Http::sequence()
@@ -280,7 +280,7 @@ class OnlineLibraryPageTest extends TestCase
         }
 
         Http::fake([
-            'http://cms.test/api/v1/cms/online-libraries/panduan-kesehatan*' => Http::response([
+            'http://cms.test/cms/api/v1/online-libraries/panduan-kesehatan*' => Http::response([
                 'data' => [
                     'id' => 2,
                     'title' => 'Panduan Kesehatan Jantung',

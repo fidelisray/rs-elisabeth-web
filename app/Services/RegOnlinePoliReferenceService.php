@@ -19,7 +19,7 @@ class RegOnlinePoliReferenceService
     /** Waktu pemeriksaan terakhir yang berhasil dan umur data di CMS. */
     public const LAST_CHECK_CACHE_KEY = 'regonline_poli_last_check';
 
-    /** CMS menyinkronkan tiap jam dan bisa menahan `synced_at` di cache API-nya sampai 6 jam. */
+    /** CMS menyinkronkan tiap jam dan memperbarui `synced_at` setiap kali berhasil, jadi umur di atas batas ini berarti sinkronisasinya bermasalah. */
     public const SOURCE_STALE_AFTER_HOURS = 24;
 
     /**
@@ -35,7 +35,7 @@ class RegOnlinePoliReferenceService
     ) {}
 
     /**
-     * Membaca daftar lengkap referensi poliklinik dari CMS API (/api/v1/cms/poli-references)
+     * Membaca daftar lengkap referensi poliklinik dari CMS API (/cms/api/v1/poli-references)
      * dengan fallback bertingkat ke cache permanen dan snapshot lokal poli_references.json.
      *
      * @return array<int, array{code: string, name: string, is_active: bool}>|null
