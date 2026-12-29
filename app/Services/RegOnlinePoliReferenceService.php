@@ -80,8 +80,11 @@ class RegOnlinePoliReferenceService
             Cache::put(self::CACHE_KEY, $activeCodes, $ttl);
             Cache::forever(self::FALLBACK_CACHE_KEY, $activeCodes);
             Cache::forever(self::LAST_CHECK_CACHE_KEY, [
+                'active_source' => 'cms_api',
                 'checked_at' => now()->toIso8601String(),
                 'source_synced_at' => $payload['synced_at'],
+                'cms_source' => $payload['source'] ?? null,
+                'imported_at' => null,
             ]);
 
             // Perbarui snapshot lokal otomatis hanya jika daftar item berubah dari berkas di disk.
@@ -182,6 +185,13 @@ class RegOnlinePoliReferenceService
         Cache::forever(self::LIST_FALLBACK_CACHE_KEY, $items);
         Cache::put(self::CACHE_KEY, $activeCodes, $ttl);
         Cache::forever(self::FALLBACK_CACHE_KEY, $activeCodes);
+        Cache::forever(self::LAST_CHECK_CACHE_KEY, [
+            'active_source' => $source,
+            'checked_at' => null,
+            'source_synced_at' => null,
+            'cms_source' => null,
+            'imported_at' => now()->toIso8601String(),
+        ]);
 
         return [
             'total' => count($items),
@@ -197,6 +207,9 @@ class RegOnlinePoliReferenceService
      * @return array{
      *     source_mode: string,
      *     cms_base_url_configured: bool,
+     *     active_source: string|null,
+     *     cms_source: string|null,
+     *     imported_at: string|null,
      *     last_checked_at: string|null,
      *     source_synced_at: string|null,
      *     source_is_stale: bool,
@@ -221,12 +234,21 @@ class RegOnlinePoliReferenceService
         $snapshotItems = $snapshotPayload['items'] ?? null;
 
         $lastCheck = Cache::get(self::LAST_CHECK_CACHE_KEY);
-        $sourceSyncedAt = $lastCheck['source_synced_at'] ?? null;
+        $lastCheck = is_array($lastCheck) ? $lastCheck : [];
+        $sourceSyncedAt = is_string($lastCheck['source_synced_at'] ?? null) ? $lastCheck['source_synced_at'] : null;
+        $activeSource = is_string($lastCheck['active_source'] ?? null)
+            ? $lastCheck['active_source']
+            : ($snapshotPayload['source'] ?? null);
+        $cmsSource = is_string($lastCheck['cms_source'] ?? null) ? $lastCheck['cms_source'] : null;
+        $importedAt = is_string($lastCheck['imported_at'] ?? null) ? $lastCheck['imported_at'] : null;
 
         return [
             'source_mode' => 'cms_api',
             'cms_base_url_configured' => trim((string) config('cms_api.base_url', '')) !== '',
-            'last_checked_at' => $lastCheck['checked_at'] ?? null,
+            'active_source' => $activeSource,
+            'cms_source' => $cmsSource,
+            'imported_at' => $importedAt,
+            'last_checked_at' => is_string($lastCheck['checked_at'] ?? null) ? $lastCheck['checked_at'] : null,
             'source_synced_at' => $sourceSyncedAt,
             'source_is_stale' => $this->isSourceStale($sourceSyncedAt),
             'cache_fresh_count' => is_array($freshCache) ? count($freshCache) : null,
@@ -373,7 +395,7 @@ class RegOnlinePoliReferenceService
     }
 
     /**
-     * @return array{updated_at: string|null, items: array<int, array{code: string, name: string, is_active: bool}>}|null
+     * @return array{updated_at: string|null, source: string|null, items: array<int, array{code: string, name: string, is_active: bool}>}|null
      */
     protected function readSnapshotPayload(string $path): ?array
     {
@@ -408,9 +430,13 @@ class RegOnlinePoliReferenceService
             $updatedAt = isset($decoded['updated_at']) && is_string($decoded['updated_at'])
                 ? trim($decoded['updated_at'])
                 : null;
+            $source = isset($decoded['source']) && is_string($decoded['source'])
+                ? trim($decoded['source'])
+                : null;
 
             return [
                 'updated_at' => $updatedAt !== '' ? $updatedAt : null,
+                'source' => ($source !== null && $source !== '') ? $source : null,
                 'items' => $items,
             ];
         } catch (\Throwable $e) {

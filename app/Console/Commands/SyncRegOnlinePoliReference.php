@@ -75,12 +75,22 @@ class SyncRegOnlinePoliReference extends Command
     protected function renderStatus(RegOnlinePoliReferenceService $poliReferenceService): int
     {
         $diagnostics = $poliReferenceService->getDiagnostics();
+        $activeSourceLabel = match ($diagnostics['active_source']) {
+            'cms_api' => 'CMS API',
+            'manual_import' => $diagnostics['imported_at'] !== null
+                ? "Impor Manual ({$diagnostics['imported_at']})"
+                : 'Impor Manual',
+            null => 'Tidak diketahui',
+            default => $diagnostics['active_source'],
+        };
 
         $this->table(
             ['Parameter', 'Nilai'],
             [
                 ['Mode Sumber', 'CMS API (/api/v1/cms/poli-references)'],
                 ['Konfigurasi CMS_API_BASE_URL', $diagnostics['cms_base_url_configured'] ? 'Terisi' : 'Belum diisi'],
+                ['Sumber Data Aktif', $activeSourceLabel],
+                ['Asal Data di CMS', $diagnostics['cms_source'] ?? 'Tidak diketahui'],
                 ['Terakhir Berhasil Dicek ke CMS', $diagnostics['last_checked_at'] ?? 'Belum pernah'],
                 ['Sinkronisasi Terakhir di CMS', ($diagnostics['source_synced_at'] ?? 'Tidak diketahui').($diagnostics['source_is_stale'] ? ' (sudah lama)' : '')],
                 ['Cache Fresh (poli list)', $diagnostics['cache_fresh_count'] !== null ? "{$diagnostics['cache_fresh_count']} poli" : 'Kosong'],

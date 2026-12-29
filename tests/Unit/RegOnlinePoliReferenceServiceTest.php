@@ -355,7 +355,9 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
         $complete = ['code' => 'PL-02', 'name' => 'KLINIK BEDAH', 'is_active' => true];
 
         return [
+            'baris bukan array' => [['data' => [$complete, 'rusak'], 'meta' => ['total' => 2]]],
             'baris tanpa nama' => [['data' => [$complete, ['code' => 'PL-11', 'name' => '', 'is_active' => true]], 'meta' => ['total' => 2]]],
+            'kode poli duplikat' => [['data' => [$complete, $complete], 'meta' => ['total' => 2]]],
             'status aktif bukan boolean' => [['data' => [$complete, ['code' => 'PL-11', 'name' => 'KLINIK NYERI', 'is_active' => 'n']], 'meta' => ['total' => 2]]],
             'baris kurang dari total' => [['data' => [$complete], 'meta' => ['total' => 2]]],
             'daftar kosong' => [['data' => [], 'meta' => ['total' => 0]]],
@@ -433,17 +435,133 @@ class RegOnlinePoliReferenceServiceTest extends TestCase
         Log::shouldNotHaveReceived('warning');
     }
 
-    /**
-     * @return array{data: list<array{code: string, name: string, is_active: bool}>, meta: array{total: int, synced_at: string}}
-     */
-    private function cmsPayload(string $syncedAt = '2026-12-28T09:00:00+07:00'): array
+    public function test_poli_references_404_logs_warning_with_http_status(): void
     {
+        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/poli-references*' => Http::response(['message' => 'Not Found'], 404),
+        ]);
+        Log::spy();
+
+        $service = app(RegOnlinePoliReferenceService::class);
+        $this->assertNull($service->getPoliReferences(true));
+        $this->assertTrue($service->lastFetchFailed());
+
+        Log::shouldHaveReceived('warning')
+            ->with('CMS API - Data tidak diperoleh', ['path' => 'poli-references', 'status' => 404])
+            ->once();
+    }
+
+    public function test_empty_or_invalid_synced_at_is_normalized_to_null_in_status_without_stale_warning(): void
+    {
+        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/poli-references*' => Http::sequence()
+                ->push([
+                    'data' => $this->cmsPayload()['data'],
+                    'meta' => ['total' => 2, 'synced_at' => '   '],
+                ], 200)
+                ->push([
+                    'data' => $this->cmsPayload()['data'],
+                    'meta' => ['total' => 2, 'synced_at' => 'bukan-tanggal-valid'],
+                ], 200),
+        ]);
+        Log::spy();
+
+        foreach ([1, 2] as $ignored) {
+            $this->artisan('dokter:sync-poli-ref')
+                ->doesntExpectOutputToContain('lebih dari 24 jam')
+                ->assertExitCode(0);
+
+            $diagnostics = app(RegOnlinePoliReferenceService::class)->getDiagnostics();
+            $this->assertNull($diagnostics['source_synced_at']);
+            $this->assertFalse($diagnostics['source_is_stale']);
+
+            $this->artisan('dokter:sync-poli-ref', ['--status' => true])
+                ->expectsOutputToContain('Tidak diketahui')
+                ->assertExitCode(0);
+        }
+
+        Log::shouldNotHaveReceived('warning');
+    }
+
+    public function test_status_shows_cms_source_when_provided_and_tolerates_missing_source(): void
+    {
+        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/poli-references*' => Http::sequence()
+                ->push($this->cmsPayload('2026-12-28T09:00:00+07:00', 'manual_json_import'), 200)
+                ->push($this->cmsPayload('2026-12-28T10:00:00+07:00'), 200),
+        ]);
+
+        $this->artisan('dokter:sync-poli-ref')->assertExitCode(0);
+        $this->artisan('dokter:sync-poli-ref', ['--status' => true])
+            ->expectsOutputToContain('CMS API')
+            ->expectsOutputToContain('manual_json_import')
+            ->assertExitCode(0);
+
+        $this->artisan('dokter:sync-poli-ref')->assertExitCode(0);
+        $this->assertNull(app(RegOnlinePoliReferenceService::class)->getDiagnostics()['cms_source']);
+        $this->artisan('dokter:sync-poli-ref', ['--status' => true])
+            ->expectsOutputToContain('Tidak diketahui')
+            ->assertExitCode(0);
+    }
+
+    public function test_emergency_import_marks_active_source_and_clears_previous_cms_check_metadata_until_recovery(): void
+    {
+        config(['cms_api.base_url' => 'https://cms.invalid/api/v1/cms']);
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/poli-references*' => Http::sequence()
+                ->push($this->cmsPayload('2026-12-28T09:00:00+07:00', 'dbo.ref_poli_online'), 200)
+                ->push($this->cmsPayload('2026-12-28T12:00:00+07:00', 'dbo.ref_poli_online'), 200),
+        ]);
+
+        $this->travelTo(Carbon::parse('2026-12-28T10:00:00+07:00'));
+        $this->artisan('dokter:sync-poli-ref')->assertExitCode(0);
+
+        file_put_contents($this->importSourcePath, json_encode([
+            'items' => [
+                ['code' => 'PL-02', 'name' => 'KLINIK BEDAH', 'is_active' => false],
+            ],
+        ], JSON_THROW_ON_ERROR));
+
+        $this->travelTo(Carbon::parse('2026-12-28T10:15:00+07:00'));
+        $this->artisan('dokter:sync-poli-ref', ['--import' => $this->importSourcePath])->assertExitCode(0);
+
+        $this->artisan('dokter:sync-poli-ref', ['--status' => true])
+            ->expectsOutputToContain('Impor Manual (2026-12-28T10:15:00')
+            ->expectsOutputToContain('Belum pernah')
+            ->doesntExpectOutputToContain('2026-12-28T09:00:00+07:00')
+            ->doesntExpectOutputToContain('dbo.ref_poli_online')
+            ->assertExitCode(0);
+
+        $this->travelTo(Carbon::parse('2026-12-28T12:05:00+07:00'));
+        $this->artisan('dokter:sync-poli-ref')->assertExitCode(0);
+
+        $this->artisan('dokter:sync-poli-ref', ['--status' => true])
+            ->expectsOutputToContain('dbo.ref_poli_online')
+            ->expectsOutputToContain('2026-12-28T12:05:00')
+            ->expectsOutputToContain('2026-12-28T12:00:00+07:00')
+            ->doesntExpectOutputToContain('Impor Manual')
+            ->assertExitCode(0);
+    }
+
+    /**
+     * @return array{data: list<array{code: string, name: string, is_active: bool}>, meta: array{total: int, synced_at: string, source?: string}}
+     */
+    private function cmsPayload(string $syncedAt = '2026-12-28T09:00:00+07:00', ?string $source = null): array
+    {
+        $meta = ['total' => 2, 'synced_at' => $syncedAt];
+        if ($source !== null) {
+            $meta['source'] = $source;
+        }
+
         return [
             'data' => [
                 ['code' => 'PL-02', 'name' => 'KLINIK BEDAH', 'is_active' => true],
                 ['code' => 'PL-11', 'name' => 'KLINIK NYERI', 'is_active' => false],
             ],
-            'meta' => ['total' => 2, 'synced_at' => $syncedAt],
+            'meta' => $meta,
         ];
     }
 

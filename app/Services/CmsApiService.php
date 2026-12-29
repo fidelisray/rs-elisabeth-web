@@ -564,7 +564,7 @@ class CmsApiService
     {
         $this->warmedPoolFailures = [];
 
-        $supportedModules = [
+        $cachedModules = [
             'news',
             'articles',
             'promotions',
@@ -572,13 +572,13 @@ class CmsApiService
             'room_facilities',
             'banner_promotions',
             'doctors',
-            'poli_references',
             'online_libraries',
             'dynamic_forms',
             'site_themes',
             'lead_topics',
             'questionnaires',
         ];
+        $supportedModules = [...$cachedModules, 'poli_references'];
 
         if ($module !== 'all' && ! in_array($module, $supportedModules, true)) {
             return ['flushed' => null, 'tags' => [], 'status' => 'unknown_module'];
@@ -594,6 +594,16 @@ class CmsApiService
         if ($module === 'all' || $module === 'poli_references') {
             Cache::forget(RegOnlinePoliReferenceService::LIST_CACHE_KEY);
             Cache::forget(RegOnlinePoliReferenceService::CACHE_KEY);
+
+            if ($module === 'poli_references') {
+                Log::info('CMS API Cache - Cleared poli_references service cache keys.');
+
+                return [
+                    'flushed' => 'poli_references',
+                    'tags' => [],
+                    'status' => 'success',
+                ];
+            }
         }
 
         if (Cache::supportsTags()) {
@@ -608,7 +618,7 @@ class CmsApiService
                 ];
             }
 
-            if (in_array($module, $supportedModules, true)) {
+            if (in_array($module, $cachedModules, true)) {
                 $tag = "cms_{$module}";
                 Cache::tags([$tag])->flush();
                 Log::info("CMS API Cache - Flushed tag: {$tag}.");
@@ -627,7 +637,7 @@ class CmsApiService
         }
 
         // Store database/file: ganti generasi seluruh varian bahasa/filter/detail.
-        foreach ($module === 'all' ? $supportedModules : [$module] as $target) {
+        foreach ($module === 'all' ? $cachedModules : [$module] as $target) {
             Cache::forever($this->versionKey($target), (string) Str::uuid());
         }
 
@@ -648,7 +658,14 @@ class CmsApiService
 
         return $this->rememberOrLastGood('doctors', $key, function () use ($filters): array {
             // Daftar dokter selalu ada di CMS, jadi 404 di sini berarti gangguan, bukan konten yang ditarik.
-            $rows = $this->requestCms('doctors', $filters)['data'] ?? throw new CmsApiException(404);
+            $payload = $this->requestCms('doctors', $filters);
+            if ($payload === null) {
+                Log::warning('CMS API - Data tidak diperoleh', ['path' => 'doctors', 'status' => 404]);
+
+                throw new CmsApiException(404);
+            }
+
+            $rows = $payload['data'];
             foreach ($rows as $row) {
                 if (! is_array($row) || ! is_string($row['paramedic_code'] ?? null) || ! is_string($row['name'] ?? null)) {
                     $this->rejectCmsPayload('doctors', 'baris dokter tidak lengkap');
@@ -681,13 +698,19 @@ class CmsApiService
      * Sengaja tanpa cache dan last_good: keduanya hanya dimiliki RegOnlinePoliReferenceService, sehingga
      * gangguan CMS selalu terlihat sebagai kegagalan. Respons yang tidak utuh ditolak seluruhnya.
      *
-     * @return array{items: list<array{code: string, name: string, is_active: bool}>, synced_at: ?string}
+     * @return array{items: list<array{code: string, name: string, is_active: bool}>, synced_at: ?string, source: ?string}
      *
      * @throws CmsApiException bila CMS terganggu atau datanya tidak utuh
      */
     public function getPoliReferences(): array
     {
-        $payload = $this->requestCms('poli-references', [], min($this->timeout, 5)) ?? throw new CmsApiException(404);
+        $payload = $this->requestCms('poli-references', [], min($this->timeout, 5));
+        if ($payload === null) {
+            Log::warning('CMS API - Data tidak diperoleh', ['path' => 'poli-references', 'status' => 404]);
+
+            throw new CmsApiException(404);
+        }
+
         $rows = array_values($payload['data']);
         $meta = is_array($payload['meta'] ?? null) ? $payload['meta'] : [];
 
@@ -699,7 +722,12 @@ class CmsApiService
         }
 
         $items = [];
+        $seenCodes = [];
         foreach ($rows as $row) {
+            if (! is_array($row)) {
+                $this->rejectCmsPayload('poli-references', 'baris poli tidak valid');
+            }
+
             $code = is_string($row['code'] ?? null) ? trim($row['code']) : '';
             $name = is_string($row['name'] ?? null) ? trim($row['name']) : '';
             $isActive = $row['is_active'] ?? null;
@@ -707,12 +735,24 @@ class CmsApiService
                 $this->rejectCmsPayload('poli-references', 'baris poli tidak lengkap');
             }
 
+            if (isset($seenCodes[$code])) {
+                $this->rejectCmsPayload('poli-references', 'kode poli duplikat');
+            }
+            $seenCodes[$code] = true;
+
             $items[] = ['code' => $code, 'name' => $name, 'is_active' => $isActive];
         }
 
+        $rawSyncedAt = is_string($meta['synced_at'] ?? null) ? trim($meta['synced_at']) : '';
+        $syncedAt = ($rawSyncedAt !== '' && strtotime($rawSyncedAt) !== false) ? $rawSyncedAt : null;
+
+        $rawSource = is_string($meta['source'] ?? null) ? trim($meta['source']) : '';
+        $source = $rawSource !== '' ? $rawSource : null;
+
         return [
             'items' => $items,
-            'synced_at' => is_string($meta['synced_at'] ?? null) ? $meta['synced_at'] : null,
+            'synced_at' => $syncedAt,
+            'source' => $source,
         ];
     }
 

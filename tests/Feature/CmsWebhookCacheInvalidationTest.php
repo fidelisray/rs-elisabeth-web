@@ -221,10 +221,24 @@ class CmsWebhookCacheInvalidationTest extends TestCase
 
     public function test_successfully_invalidates_poli_references_module_cache_and_service_keys(): void
     {
-        Cache::tags(['cms', 'cms_poli_references'])->put('test_poli_key', 'old_poli_data', 600);
+        Config::set('cms_api.base_url', 'https://cms.invalid/api/v1/cms');
+        Config::set('cms_api.cons_id', 'TEST-READER');
+        Config::set('cms_api.secret_key', 'test-secret');
+        Config::set('cms_api.circuit_breaker.failure_threshold', 3);
+        Http::fake(['https://cms.invalid/api/v1/cms/news*' => Http::failedConnection()]);
+
+        $cmsService = app(CmsApiService::class);
+        foreach (range(1, 3) as $ignored) {
+            $cmsService->getNews();
+        }
+        $this->assertTrue($cmsService->isCircuitOpen());
+
+        $fallbackList = [['code' => 'PL-01', 'name' => 'KLINIK ANAK', 'is_active' => true]];
         Cache::tags(['cms', 'cms_news'])->put('test_news_key', 'news_data', 600);
-        Cache::put(RegOnlinePoliReferenceService::LIST_CACHE_KEY, [['code' => 'PL-01', 'name' => 'KLINIK ANAK', 'is_active' => true]], 300);
+        Cache::put(RegOnlinePoliReferenceService::LIST_CACHE_KEY, $fallbackList, 300);
         Cache::put(RegOnlinePoliReferenceService::CACHE_KEY, ['PL-01'], 300);
+        Cache::forever(RegOnlinePoliReferenceService::LIST_FALLBACK_CACHE_KEY, $fallbackList);
+        Cache::forever(RegOnlinePoliReferenceService::FALLBACK_CACHE_KEY, ['PL-01']);
 
         $body = [
             'module' => 'poli_references',
@@ -239,12 +253,15 @@ class CmsWebhookCacheInvalidationTest extends TestCase
                 'data' => [
                     'module' => 'poli_references',
                     'event' => 'content.updated',
+                    'tags_flushed' => [],
                 ],
             ]);
 
-        $this->assertNull(Cache::tags(['cms', 'cms_poli_references'])->get('test_poli_key'));
+        $this->assertFalse($cmsService->isCircuitOpen());
         $this->assertNull(Cache::get(RegOnlinePoliReferenceService::LIST_CACHE_KEY));
         $this->assertNull(Cache::get(RegOnlinePoliReferenceService::CACHE_KEY));
+        $this->assertSame($fallbackList, Cache::get(RegOnlinePoliReferenceService::LIST_FALLBACK_CACHE_KEY));
+        $this->assertSame(['PL-01'], Cache::get(RegOnlinePoliReferenceService::FALLBACK_CACHE_KEY));
         $this->assertEquals('news_data', Cache::tags(['cms', 'cms_news'])->get('test_news_key'));
     }
 

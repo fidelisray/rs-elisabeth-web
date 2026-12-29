@@ -178,6 +178,36 @@ class DoctorProfileIntegrationTest extends TestCase
         Log::shouldHaveReceived('warning')->twice();
     }
 
+    public function test_doctors_list_404_is_logged_while_serving_last_good_and_single_profile_404_stays_silent(): void
+    {
+        Http::fake([
+            'https://cms.invalid/api/v1/cms/doctors?*' => Http::sequence()
+                ->push(['data' => [$this->profile()]], 200)
+                ->push(['message' => 'Not Found'], 404),
+            'https://cms.invalid/api/v1/cms/doctors/DOC-1*' => Http::sequence()
+                ->push(['data' => $this->profile()], 200)
+                ->push(['message' => 'Not Found'], 404)
+                ->push(['message' => 'Server Error'], 500),
+        ]);
+        $service = app(CmsApiService::class);
+        $list = $service->getDoctors();
+        $this->assertSame('DOC-1', $service->getDoctorByCode('DOC-1')['paramedic_code']);
+
+        $this->travel(601)->seconds();
+        Log::spy();
+
+        $this->assertSame($list, $service->getDoctors());
+        $this->assertNull($service->getDoctorByCode('DOC-1'));
+
+        Log::shouldHaveReceived('warning')
+            ->with('CMS API - Data tidak diperoleh', ['path' => 'doctors', 'status' => 404])
+            ->once();
+        Log::shouldHaveReceived('warning')->once();
+
+        $this->expectException(CmsApiException::class);
+        $service->getDoctorByCode('DOC-1');
+    }
+
     private function profile(): array
     {
         return [
