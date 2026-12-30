@@ -141,6 +141,7 @@ Kompres semua isinya kecuali `.git`, `node_modules`, dan `tests`. Folder `vendor
 | `LOG_STACK`, `LOG_LEVEL` | `daily`, `warning` |
 | `L5_SWAGGER_ENABLED` | `false` |
 | `CMS_API_BASE_URL` | Alamat HTTPS gateway, diakhiri `/cms/api/v1` (contoh: `https://geni.rs-elisabeth.com/cms/api/v1`) |
+| `CMS_API_AUTH_TRANSPORT` | Opsional (`both` \| `headers` \| `authorization`, default `both`) untuk mengirim `X-Cons-ID`/`X-Timestamp`/`X-Signature` dan/atau `Authorization: CmsHmac` |
 | `CMS_WEBHOOK_*` | Kredensial webhook; di CMS, alamat webhook diganti ke domain HTTPS situs |
 
 5. Jalankan migrasi dan isi data awal. Cache konfigurasi harus dibuat di server karena menyimpan lokasi folder.

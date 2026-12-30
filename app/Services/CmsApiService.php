@@ -47,6 +47,8 @@ class CmsApiService
 
     protected int $timeout;
 
+    protected string $authTransport;
+
     protected ?string $gatewayHeaderName = null;
 
     protected ?string $gatewayHeaderValue = null;
@@ -68,6 +70,11 @@ class CmsApiService
         $this->secretKey = (string) config('cms_api.secret_key', '');
         $this->timeout = (int) config('cms_api.timeout', 10);
 
+        $authTransport = strtolower(trim((string) config('cms_api.auth_transport', 'both')));
+        $this->authTransport = in_array($authTransport, ['both', 'headers', 'authorization'], true)
+            ? $authTransport
+            : 'both';
+
         $headerName = config('cms_api.gateway_header_name');
         $headerValue = config('cms_api.gateway_header_value');
         $this->gatewayHeaderName = is_string($headerName) && trim($headerName) !== '' ? trim($headerName) : null;
@@ -84,6 +91,42 @@ class CmsApiService
         }
 
         return [$this->gatewayHeaderName => $this->gatewayHeaderValue];
+    }
+
+    /**
+     * Merakit header autentikasi HMAC sesuai konfigurasi `cms_api.auth_transport`.
+     *
+     * @return array<string, string>
+     */
+    protected function buildHmacHeaders(string $timestamp, string $signature, ?string $contentSha256 = null): array
+    {
+        $headers = [];
+
+        if ($this->authTransport === 'headers' || $this->authTransport === 'both') {
+            $headers['X-Cons-ID'] = $this->consId;
+            $headers['X-Timestamp'] = $timestamp;
+            $headers['X-Signature'] = $signature;
+
+            if ($contentSha256 !== null) {
+                $headers['X-Content-SHA256'] = $contentSha256;
+            }
+        }
+
+        if ($this->authTransport === 'authorization' || $this->authTransport === 'both') {
+            $parts = [
+                "cons_id={$this->consId}",
+                "timestamp={$timestamp}",
+                "signature={$signature}",
+            ];
+
+            if ($contentSha256 !== null) {
+                $parts[] = "sha256={$contentSha256}";
+            }
+
+            $headers['Authorization'] = 'CmsHmac '.implode(', ', $parts);
+        }
+
+        return $headers;
     }
 
     protected function normalizedLocale(?string $locale = null): string
@@ -109,13 +152,14 @@ class CmsApiService
         $signature = hash_hmac('sha256', $tStamp.$consid.$rawBody, $secretKey, true);
         $encodedSignature = base64_encode($signature);
 
-        return Http::withHeaders(array_merge($this->gatewayHeaders(), [
-            'X-Cons-ID' => $consid,
-            'X-Timestamp' => $tStamp,
-            'X-Signature' => $encodedSignature,
-            'Accept' => 'application/json',
-            'Accept-Language' => app()->getLocale(),
-        ]))
+        return Http::withHeaders(array_merge(
+            $this->gatewayHeaders(),
+            $this->buildHmacHeaders($tStamp, $encodedSignature),
+            [
+                'Accept' => 'application/json',
+                'Accept-Language' => app()->getLocale(),
+            ]
+        ))
             ->connectTimeout(3)
             ->timeout($this->timeout);
     }
@@ -165,14 +209,14 @@ class CmsApiService
         }
 
         try {
-            return Http::withHeaders(array_merge($this->gatewayHeaders(), [
-                'X-Cons-ID' => $this->consId,
-                'X-Timestamp' => $tStamp,
-                'X-Signature' => $signature,
-                'X-Content-SHA256' => $sha256,
-                'Accept' => 'application/json',
-                'Accept-Language' => app()->getLocale(),
-            ]))
+            return Http::withHeaders(array_merge(
+                $this->gatewayHeaders(),
+                $this->buildHmacHeaders($tStamp, $signature, $sha256),
+                [
+                    'Accept' => 'application/json',
+                    'Accept-Language' => app()->getLocale(),
+                ]
+            ))
                 ->timeout($uploadTimeout)
                 ->attach('file', $stream, $safeName)
                 ->post($url, $fields);
@@ -833,13 +877,14 @@ class CmsApiService
         $tStamp = strval(time());
         $signature = base64_encode(hash_hmac('sha256', $tStamp.$this->consId, $this->secretKey, true));
         $requestLocale = $this->normalizedLocale($locale);
-        $headers = array_merge($this->gatewayHeaders(), [
-            'X-Cons-ID' => $this->consId,
-            'X-Timestamp' => $tStamp,
-            'X-Signature' => $signature,
-            'Accept' => 'application/json',
-            'Accept-Language' => $requestLocale,
-        ]);
+        $headers = array_merge(
+            $this->gatewayHeaders(),
+            $this->buildHmacHeaders($tStamp, $signature),
+            [
+                'Accept' => 'application/json',
+                'Accept-Language' => $requestLocale,
+            ]
+        );
         $poolTimeout = min($this->timeout, 5);
 
         try {

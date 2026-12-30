@@ -540,4 +540,68 @@ class ProductionHardeningAndSeoTest extends TestCase
                 && $request->hasHeader('X-Signature');
         });
     }
+
+    public function test_cms_api_service_supports_both_headers_and_authorization_auth_transports(): void
+    {
+        config([
+            'cms_api.base_url' => 'https://geni.rs-elisabeth.com/cms/api/v1',
+            'cms_api.cons_id' => 'WEB-TEST',
+            'cms_api.secret_key' => 'secret-test',
+        ]);
+
+        Http::fake([
+            'https://geni.rs-elisabeth.com/cms/api/v1/news*' => Http::response(['data' => []], 200),
+            'https://geni.rs-elisabeth.com/cms/api/v1/forms/tok-123/uploads' => Http::response([
+                'success' => true,
+                'data' => [
+                    'upload_token' => 'upl-auth-123',
+                    'original_name' => 'doc.pdf',
+                    'size_bytes' => 1024,
+                    'mime_type' => 'application/pdf',
+                ],
+            ], 201),
+        ]);
+
+        // 1. Default mode: both (X-* dan Authorization: CmsHmac).
+        config(['cms_api.auth_transport' => 'both']);
+        Cache::flush();
+        (new CmsApiService)->getNews();
+        $bothGet = Http::recorded()->last()[0];
+        $this->assertTrue($bothGet->hasHeader('X-Cons-ID', 'WEB-TEST'));
+        $this->assertTrue($bothGet->hasHeader('X-Timestamp'));
+        $this->assertTrue($bothGet->hasHeader('X-Signature'));
+        $this->assertStringStartsWith('CmsHmac cons_id=WEB-TEST, timestamp=', (string) $bothGet->header('Authorization')[0]);
+
+        (new CmsApiService)->uploadDynamicFormFile('tok-123', 'lampiran', UploadedFile::fake()->create('doc.pdf', 10, 'application/pdf'));
+        $bothUpload = Http::recorded()->last()[0];
+        $this->assertTrue($bothUpload->hasHeader('X-Content-SHA256'));
+        $this->assertStringContainsString(', sha256='.$bothUpload->header('X-Content-SHA256')[0], (string) $bothUpload->header('Authorization')[0]);
+
+        // 2. Mode headers: hanya X-*, tanpa Authorization.
+        config(['cms_api.auth_transport' => 'headers']);
+        Cache::flush();
+        (new CmsApiService)->getNews();
+        $headersOnly = Http::recorded()->last()[0];
+        $this->assertTrue($headersOnly->hasHeader('X-Cons-ID', 'WEB-TEST'));
+        $this->assertTrue($headersOnly->hasHeader('X-Signature'));
+        $this->assertFalse($headersOnly->hasHeader('Authorization'));
+
+        // 3. Mode authorization: hanya Authorization: CmsHmac (tanpa header X-*).
+        config(['cms_api.auth_transport' => 'authorization']);
+        Cache::flush();
+        (new CmsApiService)->getNews();
+        $authOnlyGet = Http::recorded()->last()[0];
+        $this->assertFalse($authOnlyGet->hasHeader('X-Cons-ID'));
+        $this->assertFalse($authOnlyGet->hasHeader('X-Timestamp'));
+        $this->assertFalse($authOnlyGet->hasHeader('X-Signature'));
+        $this->assertStringStartsWith('CmsHmac cons_id=WEB-TEST, timestamp=', (string) $authOnlyGet->header('Authorization')[0]);
+
+        (new CmsApiService)->uploadDynamicFormFile('tok-123', 'lampiran', UploadedFile::fake()->create('doc.pdf', 10, 'application/pdf'));
+        $authOnlyUpload = Http::recorded()->last()[0];
+        $this->assertFalse($authOnlyUpload->hasHeader('X-Cons-ID'));
+        $this->assertFalse($authOnlyUpload->hasHeader('X-Timestamp'));
+        $this->assertFalse($authOnlyUpload->hasHeader('X-Signature'));
+        $this->assertFalse($authOnlyUpload->hasHeader('X-Content-SHA256'));
+        $this->assertMatchesRegularExpression('/^CmsHmac cons_id=WEB-TEST, timestamp=\d+, signature=.+, sha256=[a-f0-9]{64}$/', (string) $authOnlyUpload->header('Authorization')[0]);
+    }
 }
