@@ -702,7 +702,7 @@ class CmsApiService
     }
 
     /**
-     * Mengambil referensi poliklinik RegOnline dari mirror CMS (GET /cms/api/v1/poli-references).
+     * Mengambil referensi poliklinik RegOnline dari mirror CMS (GET /api/v1/poli-references).
      *
      * Sengaja tanpa cache dan last_good: keduanya hanya dimiliki RegOnlinePoliReferenceService, sehingga
      * gangguan CMS selalu terlihat sebagai kegagalan. Respons yang tidak utuh ditolak seluruhnya.
@@ -1510,7 +1510,7 @@ class CmsApiService
     }
 
     /**
-     * Mengambil daftar topik aktif untuk jalur permintaan informasi umum (GET /cms/api/v1/lead-topics).
+     * Mengambil daftar topik aktif untuk jalur permintaan informasi umum (GET /api/v1/lead-topics).
      * Fail-safe mengembalikan array kosong saat CMS gangguan atau belum memiliki topik aktif.
      *
      * @return list<array{id: int, slug: string, name: string, sort_order: int}>
@@ -1545,7 +1545,7 @@ class CmsApiService
     }
 
     /**
-     * Mengirim permintaan informasi / prospek pasien ke CMS (POST /cms/api/v1/leads).
+     * Mengirim permintaan informasi / prospek pasien ke CMS (POST /api/v1/leads).
      * Jangan retry POST otomatis dan jangan pernah menulis PII ke log.
      *
      * @param  array<string, mixed>  $payload
@@ -1601,7 +1601,7 @@ class CmsApiService
     }
 
     /**
-     * Mengambil konfigurasi tema UI aktif dari Headless CMS (GET /cms/api/v1/site-theme).
+     * Mengambil konfigurasi tema UI aktif dari Headless CMS (GET /api/v1/site-theme).
      * Memakai cache bertag dengan TTL adaptif berdasarkan jadwal transisi (meta.next_transition_at
      * atau data.ends_at), invalidasi webhook instan, serta fallback cache terakhir saat CMS gangguan.
      *

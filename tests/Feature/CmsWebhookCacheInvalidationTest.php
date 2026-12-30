@@ -221,11 +221,11 @@ class CmsWebhookCacheInvalidationTest extends TestCase
 
     public function test_successfully_invalidates_poli_references_module_cache_and_service_keys(): void
     {
-        Config::set('cms_api.base_url', 'https://cms.invalid/cms/api/v1');
+        Config::set('cms_api.base_url', 'https://cms.invalid/api/v1');
         Config::set('cms_api.cons_id', 'TEST-READER');
         Config::set('cms_api.secret_key', 'test-secret');
         Config::set('cms_api.circuit_breaker.failure_threshold', 3);
-        Http::fake(['https://cms.invalid/cms/api/v1/news*' => Http::failedConnection()]);
+        Http::fake(['https://cms.invalid/api/v1/news*' => Http::failedConnection()]);
 
         $cmsService = app(CmsApiService::class);
         foreach (range(1, 3) as $ignored) {

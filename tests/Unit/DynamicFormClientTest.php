@@ -17,7 +17,7 @@ class DynamicFormClientTest extends TestCase
         parent::setUp();
 
         config([
-            'cms_api.base_url' => 'https://cms.invalid/cms/api/v1',
+            'cms_api.base_url' => 'https://cms.invalid/api/v1',
             'cms_api.cons_id' => 'WEB-CLIENT',
             'cms_api.secret_key' => 'unit-test-secret',
             'cms_api.upload_timeout' => 30,
@@ -43,7 +43,7 @@ class DynamicFormClientTest extends TestCase
         $file = UploadedFile::fake()->createWithContent('laporan-pasien.pdf', $bytes);
 
         Http::fake([
-            'https://cms.invalid/cms/api/v1/forms/survei-igd/uploads' => Http::response([
+            'https://cms.invalid/api/v1/forms/survei-igd/uploads' => Http::response([
                 'success' => true,
                 'status_code' => 201,
                 'message' => 'Berkas berhasil diunggah.',
@@ -90,7 +90,7 @@ class DynamicFormClientTest extends TestCase
         Log::spy();
 
         Http::fake([
-            'https://cms.invalid/cms/api/v1/forms/kritik-rs/submissions' => Http::sequence()
+            'https://cms.invalid/api/v1/forms/kritik-rs/submissions' => Http::sequence()
                 ->push([
                     'success' => true,
                     'status_code' => 201,
@@ -158,10 +158,10 @@ class DynamicFormClientTest extends TestCase
         Carbon::setTestNow($now);
 
         Http::fake([
-            'https://cms.invalid/cms/api/v1/forms/form-berkuota' => Http::response([
+            'https://cms.invalid/api/v1/forms/form-berkuota' => Http::response([
                 'data' => $this->sampleSchema('form-berkuota', maxResponses: 50, startsAt: null, endsAt: '2026-11-19 10:05:00'),
             ], 200),
-            'https://cms.invalid/cms/api/v1/forms/form-standar' => Http::response([
+            'https://cms.invalid/api/v1/forms/form-standar' => Http::response([
                 'data' => $this->sampleSchema('form-standar', maxResponses: null, startsAt: null, endsAt: '2026-11-19 10:02:00'),
             ], 200),
         ]);
@@ -202,7 +202,7 @@ class DynamicFormClientTest extends TestCase
 
         try {
             Http::fake([
-                'https://cms.invalid/cms/api/v1/forms/form-uji' => Http::sequence()
+                'https://cms.invalid/api/v1/forms/form-uji' => Http::sequence()
                     ->push(['data' => $this->sampleSchema('form-uji', title: 'Versi Awal')], 200)
                     ->push(['data' => $this->sampleSchema('form-uji', title: 'Versi Terbaru')], 200),
             ]);
@@ -226,13 +226,13 @@ class DynamicFormClientTest extends TestCase
         Carbon::setTestNow($now);
 
         Http::fake([
-            'https://cms.invalid/cms/api/v1/forms' => Http::response([
+            'https://cms.invalid/api/v1/forms' => Http::response([
                 'data' => [
                     ['id' => 1, 'title' => 'Tampil', 'slug' => 'tampil', 'is_public_listed' => true],
                     ['id' => 2, 'title' => 'Tanpa Flag', 'slug' => 'tanpa-flag'],
                 ],
             ], 200),
-            'https://cms.invalid/cms/api/v1/forms/jendela-singkat' => Http::response([
+            'https://cms.invalid/api/v1/forms/jendela-singkat' => Http::response([
                 'data' => array_merge(
                     $this->sampleSchema(
                         'jendela-singkat',

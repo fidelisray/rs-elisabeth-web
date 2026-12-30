@@ -17,7 +17,7 @@ class PromotionsRedesignTest extends TestCase
 
         config([
             'cache.default' => 'array',
-            'cms_api.base_url' => 'http://cms.local.test/cms/api/v1',
+            'cms_api.base_url' => 'http://cms.local.test/api/v1',
             'cms_api.cons_id' => 'WEB-TEST',
             'cms_api.secret_key' => 'SECRET-TEST-KEY',
             'services.whatsapp.number' => '6282138907740',
@@ -115,7 +115,7 @@ class PromotionsRedesignTest extends TestCase
     public function test_promotions_index_renders_redesigned_catalog_filters_featured_and_hides_expired(): void
     {
         Http::fake([
-            'http://cms.local.test/cms/api/v1/promotions*' => Http::response([
+            'http://cms.local.test/api/v1/promotions*' => Http::response([
                 'data' => $this->sampleCatalog(),
             ], 200),
         ]);
@@ -189,7 +189,7 @@ class PromotionsRedesignTest extends TestCase
         ];
 
         Http::fake([
-            'http://cms.local.test/cms/api/v1/promotions*' => Http::response(['data' => $catalog], 200),
+            'http://cms.local.test/api/v1/promotions*' => Http::response(['data' => $catalog], 200),
         ]);
 
         $this->get('/promotions')
@@ -202,7 +202,7 @@ class PromotionsRedesignTest extends TestCase
     public function test_legacy_promo_query_parameter_redirects_to_promotion_detail_route(): void
     {
         Http::fake([
-            'http://cms.local.test/cms/api/v1/promotions*' => Http::response([
+            'http://cms.local.test/api/v1/promotions*' => Http::response([
                 'data' => $this->sampleCatalog(),
             ], 200),
         ]);
@@ -216,13 +216,13 @@ class PromotionsRedesignTest extends TestCase
         $catalog = $this->sampleCatalog();
 
         Http::fake([
-            'http://cms.local.test/cms/api/v1/promotions/program-vaksinasi-influenza-pcv20*' => Http::response([
+            'http://cms.local.test/api/v1/promotions/program-vaksinasi-influenza-pcv20*' => Http::response([
                 'data' => $catalog[0],
             ], 200),
-            'http://cms.local.test/cms/api/v1/promotions/promo-lama-berakhir*' => Http::response([
+            'http://cms.local.test/api/v1/promotions/promo-lama-berakhir*' => Http::response([
                 'data' => $catalog[3],
             ], 200),
-            'http://cms.local.test/cms/api/v1/promotions*' => Http::response([
+            'http://cms.local.test/api/v1/promotions*' => Http::response([
                 'data' => $catalog,
             ], 200),
         ]);

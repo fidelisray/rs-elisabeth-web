@@ -13,7 +13,7 @@ use Tests\TestCase;
 
 class QuestionnaireCmsSchemaTest extends TestCase
 {
-    private const CMS = 'http://cms.local.test/cms/api/v1';
+    private const CMS = 'http://cms.local.test/api/v1';
 
     protected function setUp(): void
     {

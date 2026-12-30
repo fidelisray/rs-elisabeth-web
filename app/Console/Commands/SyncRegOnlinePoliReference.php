@@ -43,7 +43,7 @@ class SyncRegOnlinePoliReference extends Command
             if (! $diagnostics['cms_base_url_configured']) {
                 $this->error('Sinkronisasi gagal: konfigurasi CMS_API_BASE_URL belum diisi.');
             } else {
-                $this->error('Sinkronisasi gagal: endpoint CMS /cms/api/v1/poli-references tidak dapat dijangkau atau datanya tidak utuh. Lihat log aplikasi untuk penyebabnya.');
+                $this->error('Sinkronisasi gagal: endpoint CMS /api/v1/poli-references tidak dapat dijangkau atau datanya tidak utuh. Lihat log aplikasi untuk penyebabnya.');
             }
 
             if ($diagnostics['snapshot_exists'] && $diagnostics['snapshot_count'] !== null) {
@@ -87,7 +87,7 @@ class SyncRegOnlinePoliReference extends Command
         $this->table(
             ['Parameter', 'Nilai'],
             [
-                ['Mode Sumber', 'CMS API (/cms/api/v1/poli-references)'],
+                ['Mode Sumber', 'CMS API (/api/v1/poli-references)'],
                 ['Konfigurasi CMS_API_BASE_URL', $diagnostics['cms_base_url_configured'] ? 'Terisi' : 'Belum diisi'],
                 ['Sumber Data Aktif', $activeSourceLabel],
                 ['Asal Data di CMS', $diagnostics['cms_source'] ?? 'Tidak diketahui'],

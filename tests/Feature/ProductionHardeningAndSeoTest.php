@@ -30,7 +30,7 @@ class ProductionHardeningAndSeoTest extends TestCase
 
         config([
             'cache.default' => 'array',
-            'cms_api.base_url' => 'http://cms.local.test/cms/api/v1',
+            'cms_api.base_url' => 'http://cms.local.test/api/v1',
             'cms_api.cons_id' => 'WEB-TEST',
             'cms_api.secret_key' => 'SECRET-TEST-KEY',
             'cms_api.webhook.enabled' => true,
@@ -172,7 +172,7 @@ class ProductionHardeningAndSeoTest extends TestCase
     public function test_staging_noindex_mode_controls_robots_txt_headers_and_meta_tag(): void
     {
         Http::fake([
-            'http://cms.local.test/cms/api/v1/site-themes/active*' => Http::response(['data' => null], 200),
+            'http://cms.local.test/api/v1/site-themes/active*' => Http::response(['data' => null], 200),
         ]);
 
         // Mode WIP / staging: APP_NOINDEX=true memblokir seluruh crawler & menyematkan X-Robots-Tag + meta robots.
@@ -216,27 +216,27 @@ class ProductionHardeningAndSeoTest extends TestCase
         config(['app.noindex' => false]);
 
         Http::fake([
-            'http://cms.local.test/cms/api/v1/room-facilities*' => Http::response([
+            'http://cms.local.test/api/v1/room-facilities*' => Http::response([
                 'data' => [
                     ['slug' => 'vip-anggrek', 'updated_at' => '2026-12-20T08:00:00+07:00'],
                 ],
             ], 200),
-            'http://cms.local.test/cms/api/v1/promotions*' => Http::response([
+            'http://cms.local.test/api/v1/promotions*' => Http::response([
                 'data' => [
                     ['slug' => 'paket-mcu-jantung', 'updated_at' => '2026-12-21T08:00:00+07:00'],
                 ],
             ], 200),
-            'http://cms.local.test/cms/api/v1/articles*' => Http::response([
+            'http://cms.local.test/api/v1/articles*' => Http::response([
                 'data' => [
                     ['slug' => 'tips-kesehatan-jantung', 'published_at' => '2026-12-22T08:00:00+07:00'],
                 ],
             ], 200),
-            'http://cms.local.test/cms/api/v1/news*' => Http::response([
+            'http://cms.local.test/api/v1/news*' => Http::response([
                 'data' => [
                     ['slug' => 'peresmian-layanan-baru', 'published_at' => '2026-12-22T09:00:00+07:00'],
                 ],
             ], 200),
-            'http://cms.local.test/cms/api/v1/online-libraries*' => Http::response([
+            'http://cms.local.test/api/v1/online-libraries*' => Http::response([
                 'data' => [
                     ['slug' => 'panduan-pasien-rawat-inap', 'updated_at' => '2026-12-22T10:00:00+07:00'],
                 ],
@@ -360,7 +360,7 @@ class ProductionHardeningAndSeoTest extends TestCase
     public function test_public_pages_serve_self_hosted_assets_without_external_cdn_links(): void
     {
         Http::fake([
-            'http://cms.local.test/cms/api/v1/site-themes/active*' => Http::response(['data' => null], 200),
+            'http://cms.local.test/api/v1/site-themes/active*' => Http::response(['data' => null], 200),
         ]);
 
         foreach (['/tentang-kami', '/kritik-dan-saran', '/kuesioner'] as $path) {
@@ -431,17 +431,17 @@ class ProductionHardeningAndSeoTest extends TestCase
         app()->setLocale('en');
 
         Http::fake([
-            'http://cms.local.test/cms/api/v1/articles*' => Http::response(['data' => []], 200),
-            'http://cms.local.test/cms/api/v1/news*' => Http::response(['data' => []], 200),
-            'http://cms.local.test/cms/api/v1/promotions*' => Http::response(['data' => []], 200),
-            'http://cms.local.test/cms/api/v1/banner-promotions*' => Http::response(['data' => []], 200),
-            'http://cms.local.test/cms/api/v1/facilities*' => Http::response(['data' => []], 200),
-            'http://cms.local.test/cms/api/v1/lead-topics*' => Http::response(['data' => []], 200),
-            'http://cms.local.test/cms/api/v1/feedbacks' => Http::response([
+            'http://cms.local.test/api/v1/articles*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/api/v1/news*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/api/v1/promotions*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/api/v1/banner-promotions*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/api/v1/facilities*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/api/v1/lead-topics*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/api/v1/feedbacks' => Http::response([
                 'success' => true,
                 'ticket_number' => 'FB-2026-0001',
             ], 201),
-            'http://cms.local.test/cms/api/v1/forms/tok-123/uploads' => Http::response([
+            'http://cms.local.test/api/v1/forms/tok-123/uploads' => Http::response([
                 'success' => true,
                 'data' => [
                     'upload_token' => 'upl-123',
@@ -466,12 +466,12 @@ class ProductionHardeningAndSeoTest extends TestCase
         $service->uploadDynamicFormFile('tok-123', 'lampiran', UploadedFile::fake()->create('doc.pdf', 10, 'application/pdf'));
 
         $expectedGetPaths = [
-            '/cms/api/v1/articles',
-            '/cms/api/v1/news',
-            '/cms/api/v1/promotions',
-            '/cms/api/v1/banner-promotions',
-            '/cms/api/v1/facilities',
-            '/cms/api/v1/lead-topics',
+            '/api/v1/articles',
+            '/api/v1/news',
+            '/api/v1/promotions',
+            '/api/v1/banner-promotions',
+            '/api/v1/facilities',
+            '/api/v1/lead-topics',
         ];
 
         foreach ($expectedGetPaths as $path) {
@@ -489,14 +489,14 @@ class ProductionHardeningAndSeoTest extends TestCase
 
         Http::assertSent(static function (ClientRequest $request): bool {
             return $request->method() === 'POST'
-                && (string) parse_url($request->url(), PHP_URL_PATH) === '/cms/api/v1/feedbacks'
+                && (string) parse_url($request->url(), PHP_URL_PATH) === '/api/v1/feedbacks'
                 && $request->hasHeader('X-Gateway-Key', 'gw-secret-123')
                 && $request->hasHeader('X-Signature');
         });
 
         Http::assertSent(static function (ClientRequest $request): bool {
             return $request->method() === 'POST'
-                && (string) parse_url($request->url(), PHP_URL_PATH) === '/cms/api/v1/forms/tok-123/uploads'
+                && (string) parse_url($request->url(), PHP_URL_PATH) === '/api/v1/forms/tok-123/uploads'
                 && $request->hasHeader('X-Gateway-Key', 'gw-secret-123')
                 && $request->hasHeader('X-Content-SHA256')
                 && $request->hasHeader('X-Signature');
@@ -504,7 +504,7 @@ class ProductionHardeningAndSeoTest extends TestCase
 
         // Saat header gateway kosong, header tidak dikirim.
         Http::fake([
-            'http://cms.local.test/cms/api/v1/news*' => Http::response(['data' => []], 200),
+            'http://cms.local.test/api/v1/news*' => Http::response(['data' => []], 200),
         ]);
         Cache::flush();
         config([

@@ -36,7 +36,7 @@ class DynamicFormWebTest extends TestCase
         parent::setUp();
 
         config([
-            'cms_api.base_url' => 'https://cms.invalid/cms/api/v1',
+            'cms_api.base_url' => 'https://cms.invalid/api/v1',
             'cms_api.cons_id' => 'WEB-FRONTEND',
             'cms_api.secret_key' => 'test-secret',
             'cache.default' => 'array',
@@ -72,7 +72,7 @@ class DynamicFormWebTest extends TestCase
     public function test_show_page_enforces_privacy_headers_thematic_attr_language_note_closed_schedule_and_404(): void
     {
         Http::fake([
-            'https://cms.invalid/cms/api/v1/forms/'.self::TOKEN_UNLISTED => Http::response([
+            'https://cms.invalid/api/v1/forms/'.self::TOKEN_UNLISTED => Http::response([
                 'data' => $this->formSchemaPayload(self::TOKEN_UNLISTED, 'qr-unlisted', [
                     'title' => 'Patient Satisfaction Survey',
                     'locale' => 'en',
@@ -80,7 +80,7 @@ class DynamicFormWebTest extends TestCase
                     'allow_multiple_submissions' => false,
                 ]),
             ], 200),
-            'https://cms.invalid/cms/api/v1/forms/'.self::TOKEN_PUBLIC => Http::response([
+            'https://cms.invalid/api/v1/forms/'.self::TOKEN_PUBLIC => Http::response([
                 'data' => $this->formSchemaPayload(self::TOKEN_PUBLIC, 'public-listed', [
                     'title' => 'Kritik Layanan',
                     'mode' => 'feedback',
@@ -88,7 +88,7 @@ class DynamicFormWebTest extends TestCase
                     'is_public_listed' => false,
                 ]),
             ], 200),
-            'https://cms.invalid/cms/api/v1/forms/'.self::TOKEN_CLOSED => Http::response([
+            'https://cms.invalid/api/v1/forms/'.self::TOKEN_CLOSED => Http::response([
                 'data' => $this->formSchemaPayload(self::TOKEN_CLOSED, 'form-belum-buka', [
                     'starts_at' => now()->addDays(2)->toIso8601String(),
                     'is_accepting_responses' => false,
@@ -96,11 +96,11 @@ class DynamicFormWebTest extends TestCase
                     'closed_message' => 'Formulir dibuka mulai lusa.',
                 ]),
             ], 200),
-            'https://cms.invalid/cms/api/v1/forms/'.self::TOKEN_MISSING => Http::response([
+            'https://cms.invalid/api/v1/forms/'.self::TOKEN_MISSING => Http::response([
                 'message' => 'Not Found',
             ], 404),
-            'https://cms.invalid/cms/api/v1/forms/'.self::TOKEN_ERROR => Http::response([], 500),
-            'https://cms.invalid/cms/api/v1/theme/active*' => Http::response(['data' => null], 200),
+            'https://cms.invalid/api/v1/forms/'.self::TOKEN_ERROR => Http::response([], 500),
+            'https://cms.invalid/api/v1/theme/active*' => Http::response(['data' => null], 200),
         ]);
 
         // 1. Selalu noindex + X-Robots-Tag + private no-store + data-theme + zero link /formulir + cookie responden
@@ -149,20 +149,20 @@ class DynamicFormWebTest extends TestCase
         $respondentUuid = (string) Str::uuid();
 
         Http::fake([
-            'https://cms.invalid/cms/api/v1/forms/'.self::TOKEN_CLOSED => Http::response([
+            'https://cms.invalid/api/v1/forms/'.self::TOKEN_CLOSED => Http::response([
                 'data' => $this->formSchemaPayload(self::TOKEN_CLOSED, 'form-tutup', [
                     'is_accepting_responses' => false,
                     'closed_reason' => 'closed',
                     'closed_message' => 'Formulir ditutup sementara.',
                 ]),
             ], 200),
-            'https://cms.invalid/cms/api/v1/forms/'.self::TOKEN_UPLOAD => Http::response([
+            'https://cms.invalid/api/v1/forms/'.self::TOKEN_UPLOAD => Http::response([
                 'data' => $this->formSchemaPayload(self::TOKEN_UPLOAD, 'survei-berkas', [
                     'mode' => 'feedback',
                     'allow_multiple_submissions' => false,
                 ]),
             ], 200),
-            'https://cms.invalid/cms/api/v1/forms/'.self::TOKEN_UPLOAD.'/uploads' => Http::response([
+            'https://cms.invalid/api/v1/forms/'.self::TOKEN_UPLOAD.'/uploads' => Http::response([
                 'success' => true,
                 'status_code' => 201,
                 'message' => 'Berkas berhasil diunggah.',
@@ -173,7 +173,7 @@ class DynamicFormWebTest extends TestCase
                     'mime_type' => 'application/pdf',
                 ],
             ], 201),
-            'https://cms.invalid/cms/api/v1/forms/'.self::TOKEN_UPLOAD.'/submissions' => Http::sequence()
+            'https://cms.invalid/api/v1/forms/'.self::TOKEN_UPLOAD.'/submissions' => Http::sequence()
                 ->push([
                     'success' => true,
                     'status_code' => 201,
@@ -286,19 +286,19 @@ class DynamicFormWebTest extends TestCase
         ]);
 
         Http::fake([
-            'https://cms.invalid/cms/api/v1/forms/'.self::TOKEN_LEGACY_FB => Http::response([
+            'https://cms.invalid/api/v1/forms/'.self::TOKEN_LEGACY_FB => Http::response([
                 'data' => $this->formSchemaPayload(self::TOKEN_LEGACY_FB, 'dinamis-kritik', [
                     'title' => 'Kritik Dinamis RS Elisabeth',
                     'mode' => 'feedback',
                 ]),
             ], 200),
-            'https://cms.invalid/cms/api/v1/forms/'.self::TOKEN_LEGACY_IGD => Http::response([
+            'https://cms.invalid/api/v1/forms/'.self::TOKEN_LEGACY_IGD => Http::response([
                 'data' => $this->formSchemaPayload(self::TOKEN_LEGACY_IGD, 'dinamis-igd', [
                     'title' => 'Survei IGD Dinamis',
                     'mode' => 'questionnaire',
                 ]),
             ], 200),
-            'https://cms.invalid/cms/api/v1/forms/'.self::TOKEN_LEGACY_FB.'/submissions' => Http::response([
+            'https://cms.invalid/api/v1/forms/'.self::TOKEN_LEGACY_FB.'/submissions' => Http::response([
                 'success' => true,
                 'status_code' => 201,
                 'message' => 'Keluhan tercatat.',
@@ -309,7 +309,7 @@ class DynamicFormWebTest extends TestCase
                     'submitted_at' => '2026-11-19T09:05:00Z',
                 ],
             ], 201),
-            'https://cms.invalid/cms/api/v1/forms/'.self::TOKEN_LEGACY_IGD.'/submissions' => Http::response([
+            'https://cms.invalid/api/v1/forms/'.self::TOKEN_LEGACY_IGD.'/submissions' => Http::response([
                 'success' => true,
                 'status_code' => 201,
                 'message' => 'Tersimpan.',
@@ -320,7 +320,7 @@ class DynamicFormWebTest extends TestCase
                     'submitted_at' => '2026-11-19T09:00:00Z',
                 ],
             ], 201),
-            'https://cms.invalid/cms/api/v1/theme/active*' => Http::response(['data' => null], 200),
+            'https://cms.invalid/api/v1/theme/active*' => Http::response(['data' => null], 200),
         ]);
 
         $this->get(route('feedback.index'))
@@ -355,13 +355,13 @@ class DynamicFormWebTest extends TestCase
     public function test_translates_system_submission_errors_to_active_web_locale(): void
     {
         Http::fake([
-            'https://cms.invalid/cms/api/v1/forms/'.self::TOKEN_LOCALE => Http::response([
+            'https://cms.invalid/api/v1/forms/'.self::TOKEN_LOCALE => Http::response([
                 'data' => $this->formSchemaPayload(self::TOKEN_LOCALE, 'survei-en', [
                     'locale' => 'id',
                     'allow_multiple_submissions' => false,
                 ]),
             ], 200),
-            'https://cms.invalid/cms/api/v1/forms/'.self::TOKEN_LOCALE.'/submissions' => Http::response([
+            'https://cms.invalid/api/v1/forms/'.self::TOKEN_LOCALE.'/submissions' => Http::response([
                 'success' => false,
                 'status_code' => 422,
                 'message' => 'Anda sudah pernah mengisi formulir ini sebelumnya.',
@@ -391,13 +391,13 @@ class DynamicFormWebTest extends TestCase
             .'<script>alert("xss")</script><img src="x" onerror="alert(1)">';
 
         Http::fake([
-            'https://cms.invalid/cms/api/v1/forms/'.self::TOKEN_RICHTEXT => Http::response([
+            'https://cms.invalid/api/v1/forms/'.self::TOKEN_RICHTEXT => Http::response([
                 'data' => $this->formSchemaPayload(self::TOKEN_RICHTEXT, 'survei-rich-text', [
                     'title' => 'Survei Rich Text',
                     'description' => $richDescription,
                 ]),
             ], 200),
-            'https://cms.invalid/cms/api/v1/theme/active*' => Http::response(['data' => null], 200),
+            'https://cms.invalid/api/v1/theme/active*' => Http::response(['data' => null], 200),
         ]);
 
         $show = $this->get(route('dynamic-forms.show', ['token' => self::TOKEN_RICHTEXT]))->assertOk();

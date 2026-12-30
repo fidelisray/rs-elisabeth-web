@@ -33,6 +33,7 @@ Perubahan penting pada website RS St. Elisabeth Semarang. Format mengikuti [Keep
 - Referensi poliklinik RegOnline diambil dari CMS; website tidak lagi terhubung ke SQL Server.
 - Semua tautan pendaftaran mengikuti `REGONLINE_BASE_URL`, tidak lagi ditulis langsung di halaman.
 - README memuat panduan deployment di cPanel.
+- `CMS_API_BASE_URL` yang langsung menuju CMS kini diakhiri `/api/v1`, bukan `/cms/api/v1`. Alamat lewat API Gateway tetap `https://geni.rs-elisabeth.com/cms/api/v1`.
 
 ### Diperbaiki
 

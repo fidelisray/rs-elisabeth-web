@@ -15,7 +15,7 @@ class DoctorProfileIntegrationTest extends TestCase
     {
         parent::setUp();
         config([
-            'cms_api.base_url' => 'https://cms.invalid/cms/api/v1',
+            'cms_api.base_url' => 'https://cms.invalid/api/v1',
             'cms_api.cons_id' => 'TEST-READER',
             'cms_api.secret_key' => 'test-secret',
             'cache.default' => 'array',
@@ -26,7 +26,7 @@ class DoctorProfileIntegrationTest extends TestCase
 
     public function test_profile_proxy_uses_paramedic_code_effective_language_and_projects_structured_fields(): void
     {
-        Http::fake(['https://cms.invalid/cms/api/v1/doctors/DOC-1*' => Http::response(['data' => $this->profile()], 200)]);
+        Http::fake(['https://cms.invalid/api/v1/doctors/DOC-1*' => Http::response(['data' => $this->profile()], 200)]);
 
         $this->getJson('/dokter/profil/DOC-1?lang=en')
             ->assertOk()
@@ -51,7 +51,7 @@ class DoctorProfileIntegrationTest extends TestCase
 
     public function test_profile_proxy_normalizes_empty_structured_fields_to_empty_arrays(): void
     {
-        Http::fake(['https://cms.invalid/cms/api/v1/doctors/DOC-EMPTY*' => Http::response([
+        Http::fake(['https://cms.invalid/api/v1/doctors/DOC-EMPTY*' => Http::response([
             'data' => [
                 'paramedic_code' => 'DOC-EMPTY',
                 'name' => 'Dokter Kosong',
@@ -74,14 +74,14 @@ class DoctorProfileIntegrationTest extends TestCase
 
     public function test_missing_profile_and_upstream_failure_are_different_states(): void
     {
-        Http::fake(['https://cms.invalid/cms/api/v1/doctors/*' => Http::sequence()->push([], 404)->push([], 500)]);
+        Http::fake(['https://cms.invalid/api/v1/doctors/*' => Http::sequence()->push([], 404)->push([], 500)]);
         $this->getJson('/dokter/profil/DOC-1')->assertNotFound();
         $this->getJson('/dokter/profil/DOC-2')->assertStatus(503);
     }
 
     public function test_http_failures_are_not_cached_as_a_missing_profile(): void
     {
-        Http::fake(['https://cms.invalid/cms/api/v1/doctors/*' => Http::sequence()->push([], 500)->push(['data' => $this->profile()], 200)]);
+        Http::fake(['https://cms.invalid/api/v1/doctors/*' => Http::sequence()->push([], 500)->push(['data' => $this->profile()], 200)]);
         $service = app(CmsApiService::class);
         try {
             $service->getDoctorByCode('DOC-1');
@@ -97,9 +97,9 @@ class DoctorProfileIntegrationTest extends TestCase
         config(['cache.default' => 'file']);
         app()->setLocale('id');
         Http::fake([
-            'https://cms.invalid/cms/api/v1/doctors/*' => Http::sequence()->push(['data' => $this->profile()], 200)
+            'https://cms.invalid/api/v1/doctors/*' => Http::sequence()->push(['data' => $this->profile()], 200)
                 ->push(['data' => [...$this->profile(), 'bio' => 'Bio baru']], 200),
-            'https://cms.invalid/cms/api/v1/news*' => Http::response(['data' => [['title' => 'Berita']]], 200),
+            'https://cms.invalid/api/v1/news*' => Http::response(['data' => [['title' => 'Berita']]], 200),
         ]);
         $service = app(CmsApiService::class);
         $service->invalidateCache('all');
@@ -113,7 +113,7 @@ class DoctorProfileIntegrationTest extends TestCase
 
     public function test_locale_cache_and_specialty_filters_do_not_mix(): void
     {
-        Http::fake(['https://cms.invalid/cms/api/v1/doctors*' => Http::response(['data' => [$this->profile()]], 200)]);
+        Http::fake(['https://cms.invalid/api/v1/doctors*' => Http::response(['data' => [$this->profile()]], 200)]);
         $service = app(CmsApiService::class);
         foreach (['id', 'en'] as $locale) {
             app()->setLocale($locale);
@@ -127,10 +127,10 @@ class DoctorProfileIntegrationTest extends TestCase
     public function test_doctors_list_and_profile_serve_last_good_during_cms_outage_and_clear_on_404(): void
     {
         Http::fake([
-            'https://cms.invalid/cms/api/v1/doctors?*' => Http::sequence()
+            'https://cms.invalid/api/v1/doctors?*' => Http::sequence()
                 ->push(['data' => [$this->profile()]], 200)
                 ->push(['message' => 'Unavailable'], 503),
-            'https://cms.invalid/cms/api/v1/doctors/DOC-1*' => Http::sequence()
+            'https://cms.invalid/api/v1/doctors/DOC-1*' => Http::sequence()
                 ->push(['data' => $this->profile()], 200)
                 ->push(['message' => 'Server Error'], 500)
                 ->push(['message' => 'Not Found'], 404)
@@ -157,10 +157,10 @@ class DoctorProfileIntegrationTest extends TestCase
     public function test_rejected_credentials_are_logged_while_the_last_good_doctors_are_served(): void
     {
         Http::fake([
-            'https://cms.invalid/cms/api/v1/doctors?*' => Http::sequence()
+            'https://cms.invalid/api/v1/doctors?*' => Http::sequence()
                 ->push(['data' => [$this->profile()]], 200)
                 ->push(['message' => 'Unauthorized'], 401),
-            'https://cms.invalid/cms/api/v1/doctors/DOC-1*' => Http::sequence()
+            'https://cms.invalid/api/v1/doctors/DOC-1*' => Http::sequence()
                 ->push(['data' => $this->profile()], 200)
                 ->push(['message' => 'Unauthorized'], 401),
         ]);
@@ -181,10 +181,10 @@ class DoctorProfileIntegrationTest extends TestCase
     public function test_doctors_list_404_is_logged_while_serving_last_good_and_single_profile_404_stays_silent(): void
     {
         Http::fake([
-            'https://cms.invalid/cms/api/v1/doctors?*' => Http::sequence()
+            'https://cms.invalid/api/v1/doctors?*' => Http::sequence()
                 ->push(['data' => [$this->profile()]], 200)
                 ->push(['message' => 'Not Found'], 404),
-            'https://cms.invalid/cms/api/v1/doctors/DOC-1*' => Http::sequence()
+            'https://cms.invalid/api/v1/doctors/DOC-1*' => Http::sequence()
                 ->push(['data' => $this->profile()], 200)
                 ->push(['message' => 'Not Found'], 404)
                 ->push(['message' => 'Server Error'], 500),

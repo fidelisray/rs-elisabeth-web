@@ -35,7 +35,7 @@ class RegOnlinePoliReferenceService
     ) {}
 
     /**
-     * Membaca daftar lengkap referensi poliklinik dari CMS API (/cms/api/v1/poli-references)
+     * Membaca daftar lengkap referensi poliklinik dari CMS API (/api/v1/poli-references)
      * dengan fallback bertingkat ke cache permanen dan snapshot lokal poli_references.json.
      *
      * @return array<int, array{code: string, name: string, is_active: bool}>|null

@@ -20,7 +20,7 @@ class SecurityHeadersTest extends TestCase
 
         config([
             'cache.default' => 'array',
-            'cms_api.base_url' => 'http://cms.local.test/cms/api/v1',
+            'cms_api.base_url' => 'http://cms.local.test/api/v1',
             'services.regonline.base_url' => 'https://regonline.example.test/daftar',
             'security.csp.mode' => 'report-only',
             'security.csp.report_uri' => null,

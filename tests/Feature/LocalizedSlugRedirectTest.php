@@ -12,7 +12,7 @@ class LocalizedSlugRedirectTest extends TestCase
     {
         parent::setUp();
         config([
-            'cms_api.base_url' => 'https://cms.invalid/cms/api/v1',
+            'cms_api.base_url' => 'https://cms.invalid/api/v1',
             'cms_api.cons_id' => 'TEST-READER',
             'cms_api.secret_key' => 'test-secret',
             'cache.default' => 'array',
@@ -24,8 +24,8 @@ class LocalizedSlugRedirectTest extends TestCase
     public function test_room_detail_redirects_to_english_alternate_slug_when_locale_switches_to_en(): void
     {
         Http::fake([
-            'https://cms.invalid/cms/api/v1/room-facilities/kamar-vip?lang=en' => Http::response([], 404),
-            'https://cms.invalid/cms/api/v1/room-facilities/kamar-vip?lang=id' => Http::response([
+            'https://cms.invalid/api/v1/room-facilities/kamar-vip?lang=en' => Http::response([], 404),
+            'https://cms.invalid/api/v1/room-facilities/kamar-vip?lang=id' => Http::response([
                 'data' => [
                     'id' => 1,
                     'name' => 'Kamar VIP',
@@ -46,8 +46,8 @@ class LocalizedSlugRedirectTest extends TestCase
     public function test_news_detail_redirects_to_english_alternate_slug_when_locale_switches_to_en(): void
     {
         Http::fake([
-            'https://cms.invalid/cms/api/v1/news/berita-kesehatan?lang=en' => Http::response([], 404),
-            'https://cms.invalid/cms/api/v1/news/berita-kesehatan?lang=id' => Http::response([
+            'https://cms.invalid/api/v1/news/berita-kesehatan?lang=en' => Http::response([], 404),
+            'https://cms.invalid/api/v1/news/berita-kesehatan?lang=id' => Http::response([
                 'data' => [
                     'id' => 1,
                     'title' => 'Berita Kesehatan',
@@ -68,8 +68,8 @@ class LocalizedSlugRedirectTest extends TestCase
     public function test_article_detail_redirects_to_english_alternate_slug_when_locale_switches_to_en(): void
     {
         Http::fake([
-            'https://cms.invalid/cms/api/v1/articles/artikel-jantung?lang=en' => Http::response([], 404),
-            'https://cms.invalid/cms/api/v1/articles/artikel-jantung?lang=id' => Http::response([
+            'https://cms.invalid/api/v1/articles/artikel-jantung?lang=en' => Http::response([], 404),
+            'https://cms.invalid/api/v1/articles/artikel-jantung?lang=id' => Http::response([
                 'data' => [
                     'id' => 1,
                     'title' => 'Artikel Jantung',

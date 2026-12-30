@@ -18,7 +18,7 @@ class CmsSlugSafetyTest extends TestCase
 
         config([
             'cache.default' => 'array',
-            'cms_api.base_url' => 'http://cms.local.test/cms/api/v1',
+            'cms_api.base_url' => 'http://cms.local.test/api/v1',
             'cms_api.cons_id' => 'WEB-TEST',
             'cms_api.secret_key' => 'SECRET-TEST-KEY',
         ]);
@@ -77,8 +77,8 @@ class CmsSlugSafetyTest extends TestCase
         $service->{$getter}('paket-mcu_2026.v2');
 
         $this->assertSame([
-            "/cms/api/v1/{$path}/..%2Ffeedbacks%3Fx%3D1",
-            "/cms/api/v1/{$path}/paket-mcu_2026.v2",
+            "/api/v1/{$path}/..%2Ffeedbacks%3Fx%3D1",
+            "/api/v1/{$path}/paket-mcu_2026.v2",
         ], $this->requestedContentPaths());
     }
 

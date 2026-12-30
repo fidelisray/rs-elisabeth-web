@@ -106,7 +106,7 @@ Dipakai bila situs berada di hosting cPanel, terpisah dari jaringan rumah sakit.
 - PHP 8.4 dengan ekstensi `ctype`, `curl`, `dom`, `fileinfo`, `iconv`, `mbstring`, `openssl`, `pdo_mysql`, `simplexml`, `tokenizer`, dan `opcache`. Fungsi `proc_open` tidak boleh dimatikan karena dipakai penjadwal.
 - MySQL 8 atau MariaDB 10.6 ke atas (sudah diuji dengan MySQL 8.4 dan MariaDB 10.11), Cron Jobs, dan Terminal atau SSH.
 - Document root yang bisa diarahkan ke folder `public/`.
-- Server cPanel bisa menjangkau alamat HTTPS untuk CMS API dan SIMRS. CMS API cukup dibuka pada path `/cms/api/v1` (melalui pass-through `/cms/*` pada API Gateway) dan hanya untuk IP server cPanel; panel `/admin` tidak perlu dibuka.
+- Server cPanel bisa menjangkau alamat HTTPS untuk CMS API dan SIMRS. CMS API cukup dibuka pada path `/cms/api/v1` (API Gateway memotong `/cms`, sehingga CMS menerimanya sebagai `/api/v1`) dan hanya untuk IP server cPanel; panel `/admin` tidak perlu dibuka.
 
 ### 1. Buat paket di komputer lokal
 
