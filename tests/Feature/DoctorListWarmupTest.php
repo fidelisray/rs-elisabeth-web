@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Services\DoctorApiService;
-use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -153,9 +152,16 @@ class DoctorListWarmupTest extends TestCase
 
     public function test_scheduled_warm_up_bypasses_intermediate_caches(): void
     {
-        $commands = array_map(fn ($event): string => (string) $event->command, $this->app->make(Schedule::class)->events());
+        config(['cms_api.base_url' => '']); // Hanya jadwal dokter yang diuji; sinkronisasi poli dilewati.
+        $this->warmUp();
+        $this->revision = 2;
 
-        $this->assertCount(1, preg_grep('/dokter:fetch-all.*--force/', $commands));
+        $this->artisan('schedule:run')->assertSuccessful();
+
+        $this->assertSame(
+            ['dr. KSM-01 rev 2', 'dr. KSM-02 rev 2', 'dr. KSM-03 rev 2', 'dr. KSM-04 rev 2'],
+            array_column($this->requestDoctors()->assertOk()->json(), 'ParamedicName')
+        );
     }
 
     private function warmUp(): void

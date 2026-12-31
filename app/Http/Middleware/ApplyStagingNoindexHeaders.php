@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 class ApplyStagingNoindexHeaders
 {
     /**
-     * Saat APP_NOINDEX=true (misal domain WIP/staging wipsite.rs-elisabeth.com),
+     * Saat APP_NOINDEX=true (misal domain WIP/staging staging.example.com),
      * sematkan header X-Robots-Tag: noindex, nofollow di setiap respons agar
      * mesin pencari tidak mengindeks domain pra-peluncuran.
      *

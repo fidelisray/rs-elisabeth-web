@@ -2071,7 +2071,8 @@ html[data-theme]:not([data-theme="default"]) .category-card-input:checked + .cat
     box-shadow: 0 4px 12px rgba(var(--theme-surface-rgb), 0.12);
 }
 
-html[data-theme]:not([data-theme="default"]) .privacy-notice-box {
+html[data-theme]:not([data-theme="default"]) .privacy-notice-box,
+html[data-theme]:not([data-theme="default"]) .data-usage-note {
     background-color: rgba(var(--theme-surface-rgb), 0.04);
     border-color: rgba(var(--theme-surface-rgb), 0.14);
 }

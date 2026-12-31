@@ -19,6 +19,11 @@ Perubahan penting pada website RS St. Elisabeth Semarang. Format mengikuti [Keep
 - Navigasi keyboard, tautan lewati ke konten utama, dan label untuk pembaca layar.
 - Halaman error khusus rumah sakit yang mengikuti tema Natal saat aktif.
 - Pemeriksaan format kode, analisis statis, tes JavaScript, dan audit dependensi di GitHub Actions.
+- Dukungan MySQL dan MariaDB untuk hosting cPanel, selain PostgreSQL.
+- `CMS_API_AUTH_TRANSPORT` untuk mengirim kredensial CMS lewat header `Authorization`, dipakai bila gateway membuang header `X-*`.
+- `APP_NOINDEX` untuk menyembunyikan situs pra-peluncuran dari mesin pencari.
+- Perintah `cache:prune-expired`, terjadwal setiap hari, agar tabel cache di database tidak terus membesar.
+- Tes browser yang memastikan Content-Security-Policy tidak memblokir apa pun di semua halaman publik.
 
 ### Diubah
 
@@ -32,8 +37,12 @@ Perubahan penting pada website RS St. Elisabeth Semarang. Format mengikuti [Keep
 - `/dokter/jadwal` dialihkan ke `/dokter`.
 - Referensi poliklinik RegOnline diambil dari CMS; website tidak lagi terhubung ke SQL Server.
 - Semua tautan pendaftaran mengikuti `REGONLINE_BASE_URL`, tidak lagi ditulis langsung di halaman.
-- README memuat panduan deployment di cPanel.
-- `CMS_API_BASE_URL` yang langsung menuju CMS kini diakhiri `/api/v1`, bukan `/cms/api/v1`. Alamat lewat API Gateway tetap `https://geni.rs-elisabeth.com/cms/api/v1`.
+- README memuat panduan pemasangan dan pembaruan versi di cPanel.
+- `CMS_API_BASE_URL` yang langsung menuju CMS kini diakhiri `/api/v1`, bukan `/cms/api/v1`. Alamat lewat API Gateway tetap diakhiri `/cms/api/v1`.
+- Tugas terjadwal berjalan di satu proses tanpa `proc_open`, sehingga hosting cukup memakai satu cron `schedule:run`. Tugas yang terhenti di tengah jalan bisa berjalan lagi setelah 30 menit, bukan 24 jam.
+- Catatan penggunaan data pribadi pindah dari footer semua halaman ke bagian bawah halaman kritik dan saran serta kuesioner.
+- Setiap halaman publik memiliki tepat satu judul utama (`h1`).
+- Video dan peta dari CMS baru dimuat saat akan terlihat.
 
 ### Diperbaiki
 
@@ -47,12 +56,18 @@ Perubahan penting pada website RS St. Elisabeth Semarang. Format mengikuti [Keep
 - Tombol Buat Janji tidak lagi terpotong pada layar 1200 sampai 1699 piksel.
 - Pasien yang mencapai batas pengiriman formulir diminta menunggu 60 detik bila CMS tidak menyebutkan jedanya, bukan 1 detik.
 - Nomor telepon rumah, nomor luar negeri, dan keluhan dengan tanda baca umum diterima oleh formulir.
+- Halaman fasilitas hanya memuat video dari fasilitas yang sedang dibuka, bukan dari semua fasilitas sekaligus.
+
+### Dihapus
+
+- Katalog formulir di `/formulir`. Formulir kini dibuka lewat tautan privat `/forms/{token}`.
 
 ### Keamanan
 
 - HTML dari editor CMS disaring sebelum ditampilkan.
 - Header Content-Security-Policy dan Strict-Transport-Security.
 - Header keamanan Nginx juga berlaku untuk berkas CSS dan JavaScript di luar `/build/`.
+- `DB_PROHIBIT_DESTRUCTIVE=true` mengunci perintah yang mengosongkan database, seperti `migrate:fresh`.
 - Data booking divalidasi terhadap jadwal dokter dan dikirim ke RegOnline dalam bentuk terenkripsi.
 - Webhook CMS wajib bertanda tangan dan tidak bisa diputar ulang.
 - Pembaruan `egulias/email-validator`, `league/commonmark`, dan `nette/utils` untuk menutup celah keamanan yang diketahui.

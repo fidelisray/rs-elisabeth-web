@@ -102,8 +102,8 @@ class ProductionHardeningAndSeoTest extends TestCase
 
         $this->flushHeaders()
             ->withServerVariables(['REMOTE_ADDR' => '10.20.30.40'])
-            ->get('http://wipsite.rs-elisabeth.com/_test/proxy-https-probe', [
-                'Host' => 'wipsite.rs-elisabeth.com',
+            ->get('http://staging.example.com/_test/proxy-https-probe', [
+                'Host' => 'staging.example.com',
                 'X-Forwarded-For' => '203.0.113.99',
                 'X-Forwarded-Proto' => 'https',
                 'X-Forwarded-Scheme' => 'https',
@@ -113,7 +113,7 @@ class ProductionHardeningAndSeoTest extends TestCase
                 'ip' => '10.20.30.40',
                 'is_secure' => false,
                 'scheme' => 'http',
-                'generated_url' => 'http://wipsite.rs-elisabeth.com/dokter',
+                'generated_url' => 'http://staging.example.com/dokter',
             ]);
 
         // 2. Proxy CIDR terpercaya + X-Forwarded-Scheme: https -> IP klien & HTTPS dihormati.
@@ -124,8 +124,8 @@ class ProductionHardeningAndSeoTest extends TestCase
 
         $this->flushHeaders()
             ->withServerVariables(['REMOTE_ADDR' => '10.20.30.40'])
-            ->get('http://wipsite.rs-elisabeth.com/_test/proxy-https-probe', [
-                'Host' => 'wipsite.rs-elisabeth.com',
+            ->get('http://staging.example.com/_test/proxy-https-probe', [
+                'Host' => 'staging.example.com',
                 'X-Forwarded-For' => '203.0.113.99',
                 'X-Forwarded-Proto' => 'http',
                 'X-Forwarded-Scheme' => 'https',
@@ -135,26 +135,26 @@ class ProductionHardeningAndSeoTest extends TestCase
                 'ip' => '203.0.113.99',
                 'is_secure' => true,
                 'scheme' => 'https',
-                'generated_url' => 'https://wipsite.rs-elisabeth.com/dokter',
+                'generated_url' => 'https://staging.example.com/dokter',
             ]);
 
         // 3. APP_FORCE_HTTPS=true menegakkan HTTPS pada domain publik sambil membiarkan localhost tetap HTTP.
         config([
-            'app.url' => 'https://wipsite.rs-elisabeth.com',
+            'app.url' => 'https://staging.example.com',
             'trustedproxy.force_https' => true,
         ]);
 
         $this->flushHeaders()
             ->withServerVariables(['REMOTE_ADDR' => '198.51.100.7'])
-            ->get('http://wipsite.rs-elisabeth.com/_test/proxy-https-probe', [
-                'Host' => 'wipsite.rs-elisabeth.com',
+            ->get('http://staging.example.com/_test/proxy-https-probe', [
+                'Host' => 'staging.example.com',
             ])
             ->assertOk()
             ->assertExactJson([
                 'ip' => '198.51.100.7',
                 'is_secure' => true,
                 'scheme' => 'https',
-                'generated_url' => 'https://wipsite.rs-elisabeth.com/dokter',
+                'generated_url' => 'https://staging.example.com/dokter',
             ]);
 
         $this->flushHeaders()
@@ -413,16 +413,16 @@ class ProductionHardeningAndSeoTest extends TestCase
 
         $this->flushHeaders()
             ->withServerVariables(['REMOTE_ADDR' => '10.20.30.40'])
-            ->get('http://wipsite.rs-elisabeth.com/_test/port-probe', [
-                'Host' => 'wipsite.rs-elisabeth.com',
-                'X-Forwarded-Host' => 'wipsite.rs-elisabeth.com',
+            ->get('http://staging.example.com/_test/port-probe', [
+                'Host' => 'staging.example.com',
+                'X-Forwarded-Host' => 'staging.example.com',
                 'X-Forwarded-Proto' => 'https',
                 'X-Forwarded-Port' => '2301',
             ])
             ->assertOk()
             ->assertExactJson([
-                'generated_url' => 'https://wipsite.rs-elisabeth.com/dokter',
-                'paginator_path' => 'https://wipsite.rs-elisabeth.com/_test/port-probe',
+                'generated_url' => 'https://staging.example.com/dokter',
+                'paginator_path' => 'https://staging.example.com/_test/port-probe',
             ]);
     }
 
@@ -522,18 +522,18 @@ class ProductionHardeningAndSeoTest extends TestCase
 
     public function test_cms_api_service_strips_trailing_slash_from_gateway_base_url(): void
     {
-        config(['cms_api.base_url' => 'https://geni.rs-elisabeth.com/cms/api/v1/']);
+        config(['cms_api.base_url' => 'https://gateway.example.com/cms/api/v1/']);
         Cache::flush();
 
         Http::fake([
-            'https://geni.rs-elisabeth.com/cms/api/v1/news*' => Http::response(['data' => []], 200),
+            'https://gateway.example.com/cms/api/v1/news*' => Http::response(['data' => []], 200),
         ]);
 
         $service = new CmsApiService;
         $service->getNews();
 
         Http::assertSent(static function (ClientRequest $request): bool {
-            return (string) parse_url($request->url(), PHP_URL_HOST) === 'geni.rs-elisabeth.com'
+            return (string) parse_url($request->url(), PHP_URL_HOST) === 'gateway.example.com'
                 && (string) parse_url($request->url(), PHP_URL_PATH) === '/cms/api/v1/news'
                 && $request->hasHeader('X-Cons-ID')
                 && $request->hasHeader('X-Timestamp')
@@ -544,14 +544,14 @@ class ProductionHardeningAndSeoTest extends TestCase
     public function test_cms_api_service_supports_both_headers_and_authorization_auth_transports(): void
     {
         config([
-            'cms_api.base_url' => 'https://geni.rs-elisabeth.com/cms/api/v1',
+            'cms_api.base_url' => 'https://gateway.example.com/cms/api/v1',
             'cms_api.cons_id' => 'WEB-TEST',
             'cms_api.secret_key' => 'secret-test',
         ]);
 
         Http::fake([
-            'https://geni.rs-elisabeth.com/cms/api/v1/news*' => Http::response(['data' => []], 200),
-            'https://geni.rs-elisabeth.com/cms/api/v1/forms/tok-123/uploads' => Http::response([
+            'https://gateway.example.com/cms/api/v1/news*' => Http::response(['data' => []], 200),
+            'https://gateway.example.com/cms/api/v1/forms/tok-123/uploads' => Http::response([
                 'success' => true,
                 'data' => [
                     'upload_token' => 'upl-auth-123',

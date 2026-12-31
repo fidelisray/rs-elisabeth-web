@@ -73,6 +73,8 @@
                         {{ __('Seluruh data penilaian dan identitas kuesioner Anda dijamin kerahasiaannya oleh Manajemen RS St. Elisabeth Semarang.') }}
                     </p>
                 </div>
+
+                @include('components.data-usage-note')
             </div>
         </section>
 

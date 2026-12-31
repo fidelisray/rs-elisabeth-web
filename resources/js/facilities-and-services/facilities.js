@@ -60,9 +60,12 @@ function initFacilitiesShowcase() {
     function hideDetailImmediately(detailEl) {
         if (!detailEl) return;
         gsap.killTweensOf(detailEl);
+        // Rapikan sebelum disembunyikan: GSAP memindahkan elemen tersembunyi untuk mengukurnya, dan video di dalamnya ikut termuat ulang.
+        if (!detailEl.hasAttribute("hidden")) {
+            gsap.set(detailEl, { clearProps: "opacity,transform" });
+        }
         detailEl.classList.remove("active");
         detailEl.setAttribute("hidden", "hidden");
-        gsap.set(detailEl, { clearProps: "opacity,transform" });
     }
 
     function animateDetailPanel(detailEl) {

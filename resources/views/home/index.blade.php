@@ -315,7 +315,7 @@
 
             <div class="container position-relative h-100">
                 <div class="hero-content h-100 d-flex flex-column justify-content-center">
-                    <h1 class="display-5 fw-bold text-white mb-3">{{ __('Kesehatan Anda Adalah Prioritas Utama Kami') }}</h1>
+                    <h2 class="display-5 fw-bold text-white mb-3">{{ __('Kesehatan Anda Adalah Prioritas Utama Kami') }}</h2>
                     <p class="fs-5 text-white mb-4">{{ __('Pelayanan prima dan paripurna dari RS St. Elisabeth Semarang dengan fasilitas berstandar internasional dan tenaga medis profesional yang penuh kasih.') }}</p>
                     <div class="d-flex gap-3 flex-column flex-sm-row">
                         {{-- <button class="btn btn-primary-custom px-4 py-2">Temukan Dokter</button> --}}

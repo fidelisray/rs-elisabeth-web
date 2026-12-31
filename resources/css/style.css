@@ -1463,6 +1463,36 @@ span.carousel-control-next-icon {
     }
 }
 
+/* Catatan penggunaan data pribadi di bagian bawah halaman kritik-saran dan kuesioner */
+.data-usage-note {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 2rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid rgba(2, 97, 153, 0.12);
+    border-radius: 0.75rem;
+    background-color: rgba(2, 97, 153, 0.04);
+    color: #475569;
+    font-size: 0.85rem;
+}
+
+.data-usage-note-title {
+    margin-bottom: 0.25rem;
+    font-size: 0.95rem;
+}
+
+@media (max-width: 767.98px) {
+    .data-usage-note {
+        margin-top: 1.5rem;
+        padding: var(--m-card-padding);
+        font-size: var(--m-text-support);
+    }
+
+    .data-usage-note-title {
+        font-size: var(--m-text-compact);
+    }
+}
+
 /* Unified global empty state component */
 .empty-state-card {
     background-color: rgba(2, 97, 153, 0.03);

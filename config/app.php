@@ -45,7 +45,7 @@ return [
     |--------------------------------------------------------------------------
     | Staging / WIP Search Engine Noindex Guard
     |--------------------------------------------------------------------------
-    | Aktifkan (true) pada domain pra-peluncuran seperti wipsite.rs-elisabeth.com
+    | Aktifkan (true) pada domain pra-peluncuran seperti staging.example.com
     | agar header X-Robots-Tag, meta robots, dan robots.txt memblokir crawler.
     */
 

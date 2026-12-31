@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures.mjs";
 
 function attachPageErrorCollector(page) {
     const pageErrors = [];
@@ -180,6 +180,37 @@ test.describe("Smooth fade-out animations across pages", () => {
         }
 
         expect(pageErrors).toEqual([]);
+    });
+
+    test("fasilitas loads an embedded video only when its tab is opened", async ({ page }) => {
+        const loadedVideos = [];
+        page.on("request", (request) => {
+            if (request.url().includes("/embed/tab-")) {
+                loadedVideos.push(request.url().split("/embed/").pop());
+            }
+        });
+
+        // Put a video in every tab so the test does not depend on the CMS content.
+        await page.route("**/fasilitas", async (route) => {
+            const response = await route.fetch();
+            let tab = 0;
+            const html = (await response.text()).replace(
+                /facility-desc cms-content">/g,
+                (match) => `${match}<iframe src="https://www.youtube.com/embed/tab-${++tab}" loading="lazy"></iframe>`,
+            );
+            await route.fulfill({ response, body: html });
+        });
+
+        await page.goto("/fasilitas", { waitUntil: "networkidle" });
+        const buttons = page.locator(".btn-facility");
+        test.skip((await buttons.count()) < 2, "Need at least two facilities to verify hidden tabs.");
+
+        expect(loadedVideos.filter((video) => video !== "tab-1")).toEqual([]);
+
+        await buttons.nth(1).click();
+        await page.locator('iframe[src$="/embed/tab-2"]').scrollIntoViewIfNeeded();
+        await expect.poll(() => loadedVideos).toContain("tab-2");
+        expect(loadedVideos).not.toContain("tab-3");
     });
 
     test("back-to-top button fades out smoothly when returning to page top", async ({ page }) => {

@@ -106,6 +106,18 @@ class CmsContentSanitizationTest extends TestCase
         $this->assertStringNotContainsString('isi', $clean);
     }
 
+    public function test_video_and_map_embeds_wait_until_they_are_about_to_be_seen(): void
+    {
+        $embed = '<iframe src="https://www.youtube.com/embed/abc123"%s></iframe>';
+
+        foreach (['', ' loading="eager"'] as $loading) {
+            $clean = (string) RichTextSanitizer::sanitizeContent(sprintf($embed, $loading));
+
+            $this->assertStringContainsString('loading="lazy"', $clean);
+            $this->assertStringNotContainsString('eager', $clean);
+        }
+    }
+
     public function test_malformed_or_plain_text_content_is_never_cut_off(): void
     {
         $this->assertStringContainsString('Paragraf kedua', (string) RichTextSanitizer::sanitizeContent('<p>Pertama</p></div></body></html><p>Paragraf kedua</p>'));

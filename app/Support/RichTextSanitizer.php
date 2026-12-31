@@ -63,7 +63,7 @@ class RichTextSanitizer
         'video' => ['src', 'poster', 'width', 'height', 'controls', 'muted', 'loop', 'playsinline', 'preload'],
         'audio' => ['src', 'controls', 'loop', 'preload'],
         'source' => ['src', 'type'],
-        'iframe' => ['src', 'width', 'height', 'allowfullscreen', 'loading'],
+        'iframe' => ['src', 'width', 'height', 'allowfullscreen'],
         'table' => ['border', 'cellpadding', 'cellspacing', 'width'], 'caption' => [],
         'thead' => [], 'tbody' => [], 'tfoot' => [], 'tr' => [], 'colgroup' => ['span'], 'col' => ['span', 'width'],
         'th' => ['colspan', 'rowspan', 'scope', 'width'], 'td' => ['colspan', 'rowspan', 'width'],
@@ -313,6 +313,8 @@ class RichTextSanitizer
             $element->textContent = '';
             // YouTube menolak memutar video bila situs asal tidak dikirim.
             $element->setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            // Video dan peta di bagian bawah halaman atau di tab tertutup baru dimuat saat akan terlihat.
+            $element->setAttribute('loading', 'lazy');
         }
 
         return ! in_array($tag, ['img', 'iframe', 'source'], true) || $element->hasAttribute('src');

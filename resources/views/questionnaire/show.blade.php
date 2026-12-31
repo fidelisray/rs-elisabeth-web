@@ -392,6 +392,8 @@
 
                     </div>
                 </div>
+
+                @include('components.data-usage-note')
             </div>
         </section>
 

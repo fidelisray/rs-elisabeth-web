@@ -60,10 +60,11 @@ Jangan pernah menyimpan kredensial di repository. Gunakan nilai yang berbeda unt
 | `php artisan dokter:sync-poli-ref` | Memperbarui referensi poliklinik dari CMS; `--status` menampilkan umur datanya |
 | `php artisan glossary:refresh` | Memeriksa berkas kamus medis |
 | `php artisan glossary:stats` | Melihat istilah kamus medis yang populer |
+| `php artisan cache:prune-expired` | Menghapus baris cache kedaluwarsa; hanya berlaku untuk `CACHE_STORE=database` |
 | `php artisan theme:status` | Melihat tema musiman yang aktif dan jadwalnya |
 | `php artisan cms:generate-secret --show` | Membuat secret baru untuk CMS API |
 
-Jadwal otomatisnya ada di `routes/console.php`.
+Jadwal otomatisnya ada di `routes/console.php`. Semuanya berjalan di satu proses, sehingga tidak membutuhkan `proc_open`.
 
 ## Pengujian
 
@@ -77,7 +78,7 @@ npm run test:e2e               # tes browser Playwright
 
 Tes PHP tidak bisa menghubungi server luar. Setiap panggilan ke CMS atau SIMRS harus dipalsukan dengan `Http::fake()`.
 
-Tes Playwright membuka situs yang sedang berjalan. Atur alamatnya dengan `PLAYWRIGHT_BASE_URL` dan jangan arahkan ke produksi.
+Tes Playwright membuka situs yang sedang berjalan. Atur alamatnya dengan `PLAYWRIGHT_BASE_URL` dan jangan arahkan ke produksi. Video, peta, dan RegOnline diganti halaman kosong, jadi tes tidak membuka situs lain. Jalankan `npm run build` dan hentikan Vite lebih dulu, karena tes keamanan konten memeriksa header CSP yang tidak dikirim selama Vite menyala. Isi `PLAYWRIGHT_FORM_PATH` dengan `/forms/<token>` bila halaman formulir juga ingin diperiksa.
 
 GitHub Actions menjalankan tes PHP, tes JavaScript, pemeriksaan format, analisis statis, dan audit dependensi pada setiap pull request dan push ke `main`.
 
@@ -103,7 +104,8 @@ Dipakai bila situs berada di hosting cPanel, terpisah dari jaringan rumah sakit.
 
 ### Yang harus tersedia
 
-- PHP 8.4 dengan ekstensi `ctype`, `curl`, `dom`, `fileinfo`, `iconv`, `mbstring`, `openssl`, `pdo_mysql`, `simplexml`, `tokenizer`, dan `opcache`. Fungsi `proc_open` tidak boleh dimatikan karena dipakai penjadwal.
+- PHP 8.4 dengan ekstensi `ctype`, `curl`, `dom`, `fileinfo`, `iconv`, `mbstring`, `openssl`, `pdo_mysql`, `simplexml`, `tokenizer`, dan `opcache`. Fungsi `proc_open` dan `exec` boleh dimatikan.
+- Batas unggah PHP minimal 12 MB per berkas (`upload_max_filesize`) dan 14 MB per kiriman (`post_max_size`), karena formulir menerima berkas sampai 10 MB.
 - MySQL 8 atau MariaDB 10.6 ke atas (sudah diuji dengan MySQL 8.4 dan MariaDB 10.11), Cron Jobs, dan Terminal atau SSH.
 - Document root yang bisa diarahkan ke folder `public/`.
 - Server cPanel bisa menjangkau alamat HTTPS untuk CMS API dan SIMRS. CMS API cukup dibuka pada path `/cms/api/v1` (API Gateway memotong `/cms`, sehingga CMS menerimanya sebagai `/api/v1`) dan hanya untuk IP server cPanel; panel `/admin` tidak perlu dibuka.
@@ -139,8 +141,9 @@ Kompres semua isinya kecuali `.git`, `node_modules`, dan `tests`. Folder `vendor
 | `SESSION_SECURE_COOKIE` | `true` |
 | `FILESYSTEM_DISK`, `MINIO_*` | `local`, dan semua `MINIO_*` dikosongkan; dokumen dibuka lewat URL publiknya |
 | `LOG_STACK`, `LOG_LEVEL` | `daily`, `warning` |
+| `CSP_MODE` | `enforce`. Kembalikan ke `report-only` bila ada konten yang tidak tampil |
 | `L5_SWAGGER_ENABLED` | `false` |
-| `CMS_API_BASE_URL` | Alamat HTTPS gateway, diakhiri `/cms/api/v1` (contoh: `https://geni.rs-elisabeth.com/cms/api/v1`) |
+| `CMS_API_BASE_URL` | Alamat HTTPS gateway, diakhiri `/cms/api/v1` (contoh: `https://gateway.example.com/cms/api/v1`) |
 | `CMS_API_AUTH_TRANSPORT` | Opsional (`both` \| `headers` \| `authorization`, default `both`) untuk mengirim `X-Cons-ID`/`X-Timestamp`/`X-Signature` dan/atau `Authorization: CmsHmac` |
 | `CMS_WEBHOOK_*` | Kredensial webhook; di CMS, alamat webhook diganti ke domain HTTPS situs |
 
@@ -153,7 +156,7 @@ php artisan dokter:sync-poli-ref
 php artisan dokter:fetch-all --force
 ```
 
-6. Tambahkan satu cron yang berjalan setiap menit. Sesuaikan nama akun dan lokasi PHP 8.4.
+6. Tambahkan satu cron yang berjalan setiap menit. Sesuaikan nama akun dan lokasi PHP 8.4, yang berbeda antar penyedia hosting.
 
 ```text
 * * * * * cd /home/AKUN/rs-elisabeth-web && /opt/cpanel/ea-php84/root/usr/bin/php artisan schedule:run >> /dev/null 2>&1
@@ -167,6 +170,21 @@ php artisan dokter:fetch-all --force
 - Mengubah satu konten di CMS langsung terlihat di situs, tanda webhook sampai.
 
 Setiap kali `.env` atau kode berubah, ulangi tiga perintah cache pada langkah 5.
+
+### 4. Memperbarui versi
+
+Pasang setiap versi di foldernya sendiri, lalu alihkan situs ke folder itu. Situs tetap berjalan selama persiapan, dan versi lama bisa dikembalikan kapan saja.
+
+1. Buat paket baru seperti pada bagian 1, cadangkan database, lalu ekstrak paket ke folder baru yang memuat versinya, misalnya `~/rs-elisabeth-web-1.1.0`.
+2. Bila paket dibuat di Windows, rapikan izinnya di folder baru: 755 untuk folder dan 644 untuk berkas.
+3. Salin dari folder lama: `.env`, isi `storage/logs`, dan `storage/app/json/regonline`. Pindahkan juga baris yang ditambahkan cPanel di `public/.htaccess`, yaitu pemilihan versi PHP dan batas unggah. Terakhir, salin berkas `public/build/assets` yang belum ada di versi baru, karena halaman versi lama yang masih terbuka tetap memakainya.
+4. Tambahkan kunci `.env` baru yang disebut di [CHANGELOG.md](CHANGELOG.md). Setelah itu, di folder baru, jalankan `php artisan migrate --force` dan tiga perintah cache dari bagian 2.
+5. Arahkan document root ke folder `public/` yang baru, dan sesuaikan lokasi folder di cron.
+6. Periksa ulang seperti pada bagian 3. Pastikan juga yang tampil memang versi baru, karena PHP dan server web bisa mengingat lokasi lama selama beberapa menit. Bila ada masalah, arahkan kembali document root dan cron ke folder lama.
+
+Jangan mengganti nama folder yang sedang berjalan. Permintaan yang masih berlangsung bisa membuat ulang folder itu di tengah pergantian, sehingga situs mati.
+
+Jangan menjalankan `cache:clear` saat memperbarui. Perintah itu menghapus salinan konten dan jadwal yang dipakai ketika CMS atau SIMRS terganggu.
 
 ## Struktur kode
 

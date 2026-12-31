@@ -38,7 +38,6 @@
             'badgeText' => __('Tenaga Medis Profesional'),
             'title' => __('Dokter Kami'),
             'subtitle' => $pageDescription,
-            'headingTag' => 'h2',
         ])
     {{-- Data spesialisasi untuk mapping dan pencarian client-side --}}
     <script id="specialties-json" type="application/json">@json($spesialisasi ?? [])</script>

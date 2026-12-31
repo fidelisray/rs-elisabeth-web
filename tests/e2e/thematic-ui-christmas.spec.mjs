@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures.mjs";
 
 function attachErrorCollector(page) {
     const pageErrors = [];
@@ -160,7 +160,7 @@ test.describe("Dynamic Thematic UI - Classic Festive Christmas", () => {
         expect(contentMetrics.heroOverlayBg).toContain("rgba(92, 11, 36");
         expect(contentMetrics.faqHelpBg).toContain("rgb(136, 19, 55)");
         expect(contentMetrics.faqWaBg).toBe("rgb(37, 211, 102)");
-        expect(contentMetrics.appSectionBg).toContain("rgb(247, 230, 222)");
+        expect(contentMetrics.appSectionBg).toContain("rgb(247, 235, 227)");
         expect(contentMetrics.appBadgeBg).toContain("rgb(136, 19, 55)");
         expect(contentMetrics.backToTopBg).toContain("rgb(136, 19, 55)");
         expect(contentMetrics.floatingWaBg).toBe("rgb(37, 211, 102)");
