@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class RegOnlinePoliReferenceService
@@ -16,17 +16,27 @@ class RegOnlinePoliReferenceService
 
     public const LIST_FALLBACK_CACHE_KEY = 'regonline_poli_references_fallback';
 
+    /** Waktu pemeriksaan terakhir yang berhasil dan umur data di CMS. */
+    public const LAST_CHECK_CACHE_KEY = 'regonline_poli_last_check';
+
+    /** CMS menyinkronkan tiap jam dan memperbarui `synced_at` setiap kali berhasil, jadi umur di atas batas ini berarti sinkronisasinya bermasalah. */
+    public const SOURCE_STALE_AFTER_HOURS = 24;
+
     /**
-     * Mencegah percobaan koneksi SQL Server berulang dalam satu request
-     * ketika koneksi gagal dan cache fallback kosong.
+     * Mencegah percobaan panggilan CMS API berulang dalam satu request
+     * ketika CMS tidak tersedia dan cache fallback kosong.
      */
     protected bool $failedFetchInRequest = false;
 
     protected bool $loggedUnavailableInRequest = false;
 
+    public function __construct(
+        protected ?CmsApiService $cmsApiService = null
+    ) {}
+
     /**
-     * Membaca daftar lengkap referensi poliklinik secara read-only
-     * dari tabel dbo.ref_poli_online pada koneksi SQL Server sekunder.
+     * Membaca daftar lengkap referensi poliklinik dari CMS API (/api/v1/poli-references)
+     * dengan fallback bertingkat ke cache permanen dan snapshot lokal poli_references.json.
      *
      * @return array<int, array{code: string, name: string, is_active: bool}>|null
      */
@@ -48,68 +58,46 @@ class RegOnlinePoliReferenceService
             }
         }
 
-        $connection = (string) config('services.regonline.poli_db_connection', 'sqlsrv');
-        $driver = (string) config("database.connections.{$connection}.driver", 'sqlsrv');
-        $host = trim((string) config("database.connections.{$connection}.host", ''));
-        $database = trim((string) config("database.connections.{$connection}.database", ''));
-
-        if ($host === '' || $database === '') {
+        $baseUrl = trim((string) config('cms_api.base_url', ''));
+        if ($baseUrl === '') {
             $this->failedFetchInRequest = true;
             $this->logUnavailableOnce(
-                'Konfigurasi koneksi SQL Server untuk dbo.ref_poli_online belum lengkap; menggunakan fallback referensi poli.',
-                ['connection' => $connection, 'reason' => 'unconfigured']
-            );
-
-            return $this->resolveAndCacheFallbackPoliReferences($ttl);
-        }
-
-        if ($driver === 'sqlsrv' && ! extension_loaded('pdo_sqlsrv')) {
-            $this->failedFetchInRequest = true;
-            $this->logUnavailableOnce(
-                'Ekstensi PHP pdo_sqlsrv belum aktif untuk membaca dbo.ref_poli_online; menggunakan fallback referensi poli.',
-                ['connection' => $connection, 'reason' => 'missing_driver']
+                'Konfigurasi CMS_API_BASE_URL belum diisi untuk referensi poli RegOnline; menggunakan fallback lokal.',
+                ['reason' => 'unconfigured']
             );
 
             return $this->resolveAndCacheFallbackPoliReferences($ttl);
         }
 
         try {
-            // Query SELECT murni (read-only) agar tidak pernah memodifikasi database RSSES.
-            $rawRows = DB::connection($connection)
-                ->table('dbo.ref_poli_online')
-                ->select(['kode_poli', 'nama_poli', 'isActive'])
-                ->orderBy('nama_poli')
-                ->orderBy('kode_poli')
-                ->get()
-                ->map(fn ($row) => [
-                    'code' => trim((string) ($row->kode_poli ?? '')),
-                    'name' => trim((string) ($row->nama_poli ?? '')),
-                    'is_active' => strtolower(trim((string) ($row->isActive ?? ''))) === 'y',
-                ])
-                ->filter(fn (array $item) => $item['code'] !== '')
-                ->unique('code')
-                ->values();
-
-            $activeCodes = $this->extractActiveCodes($rawRows->all());
-            $items = $rawRows
-                ->filter(fn (array $item) => $item['name'] !== '')
-                ->values()
-                ->all();
+            $cms = $this->cmsApiService ?? app(CmsApiService::class);
+            $payload = $cms->getPoliReferences();
+            $items = $this->normalizeSnapshotItems($payload['items']);
+            $activeCodes = $this->extractActiveCodes($items);
 
             Cache::put(self::LIST_CACHE_KEY, $items, $ttl);
             Cache::forever(self::LIST_FALLBACK_CACHE_KEY, $items);
             Cache::put(self::CACHE_KEY, $activeCodes, $ttl);
             Cache::forever(self::FALLBACK_CACHE_KEY, $activeCodes);
+            Cache::forever(self::LAST_CHECK_CACHE_KEY, [
+                'active_source' => 'cms_api',
+                'checked_at' => now()->toIso8601String(),
+                'source_synced_at' => $payload['synced_at'],
+                'cms_source' => $payload['source'] ?? null,
+                'imported_at' => null,
+            ]);
 
-            if ($items !== []) {
-                $this->writeSnapshotFile($items, 'dbo.ref_poli_online');
+            // Perbarui snapshot lokal otomatis hanya jika daftar item berubah dari berkas di disk.
+            $currentSnapshot = $this->readSnapshotFile();
+            if ($currentSnapshot !== $items) {
+                $this->writeSnapshotFile($items, 'cms_api');
             }
 
             return $items;
         } catch (\Throwable $e) {
             $this->failedFetchInRequest = true;
             $this->logUnavailableOnce(
-                'Gagal membaca referensi dbo.ref_poli_online dari SQL Server; menggunakan fallback referensi poli.',
+                'Gagal membaca referensi poli RegOnline dari CMS API; menggunakan fallback lokal.',
                 ['exception_type' => get_class($e)]
             );
 
@@ -118,8 +106,7 @@ class RegOnlinePoliReferenceService
     }
 
     /**
-     * Membaca daftar kode_poli yang aktif (isActive = 'y') secara read-only
-     * dari tabel dbo.ref_poli_online pada koneksi SQL Server sekunder.
+     * Membaca daftar kode_poli yang aktif (is_active = true) dari referensi poli RegOnline.
      *
      * @return array<int, string>|null Daftar kode poli aktif, atau null jika sumber belum tersedia.
      */
@@ -198,6 +185,13 @@ class RegOnlinePoliReferenceService
         Cache::forever(self::LIST_FALLBACK_CACHE_KEY, $items);
         Cache::put(self::CACHE_KEY, $activeCodes, $ttl);
         Cache::forever(self::FALLBACK_CACHE_KEY, $activeCodes);
+        Cache::forever(self::LAST_CHECK_CACHE_KEY, [
+            'active_source' => $source,
+            'checked_at' => null,
+            'source_synced_at' => null,
+            'cms_source' => null,
+            'imported_at' => now()->toIso8601String(),
+        ]);
 
         return [
             'total' => count($items),
@@ -208,14 +202,17 @@ class RegOnlinePoliReferenceService
     }
 
     /**
-     * Mengembalikan ringkasan diagnostik driver, cache, dan snapshot lokal tanpa kredensial sensitif.
+     * Mengembalikan ringkasan diagnostik sumber CMS API, cache, dan snapshot lokal tanpa kredensial sensitif.
      *
      * @return array{
-     *     connection: string,
-     *     driver: string,
-     *     host_configured: bool,
-     *     database_configured: bool,
-     *     pdo_sqlsrv_loaded: bool,
+     *     source_mode: string,
+     *     cms_base_url_configured: bool,
+     *     active_source: string|null,
+     *     cms_source: string|null,
+     *     imported_at: string|null,
+     *     last_checked_at: string|null,
+     *     source_synced_at: string|null,
+     *     source_is_stale: bool,
      *     cache_fresh_count: int|null,
      *     cache_fallback_count: int|null,
      *     active_codes_cache_count: int|null,
@@ -228,11 +225,6 @@ class RegOnlinePoliReferenceService
      */
     public function getDiagnostics(): array
     {
-        $connection = (string) config('services.regonline.poli_db_connection', 'sqlsrv');
-        $driver = (string) config("database.connections.{$connection}.driver", 'sqlsrv');
-        $host = trim((string) config("database.connections.{$connection}.host", ''));
-        $database = trim((string) config("database.connections.{$connection}.database", ''));
-
         $freshCache = Cache::get(self::LIST_CACHE_KEY);
         $fallbackCache = Cache::get(self::LIST_FALLBACK_CACHE_KEY);
         $activeCache = Cache::get(self::CACHE_KEY);
@@ -241,12 +233,24 @@ class RegOnlinePoliReferenceService
         $snapshotPayload = $this->readSnapshotPayload($snapshotPath);
         $snapshotItems = $snapshotPayload['items'] ?? null;
 
+        $lastCheck = Cache::get(self::LAST_CHECK_CACHE_KEY);
+        $lastCheck = is_array($lastCheck) ? $lastCheck : [];
+        $sourceSyncedAt = is_string($lastCheck['source_synced_at'] ?? null) ? $lastCheck['source_synced_at'] : null;
+        $activeSource = is_string($lastCheck['active_source'] ?? null)
+            ? $lastCheck['active_source']
+            : ($snapshotPayload['source'] ?? null);
+        $cmsSource = is_string($lastCheck['cms_source'] ?? null) ? $lastCheck['cms_source'] : null;
+        $importedAt = is_string($lastCheck['imported_at'] ?? null) ? $lastCheck['imported_at'] : null;
+
         return [
-            'connection' => $connection,
-            'driver' => $driver,
-            'host_configured' => $host !== '',
-            'database_configured' => $database !== '',
-            'pdo_sqlsrv_loaded' => extension_loaded('pdo_sqlsrv'),
+            'source_mode' => 'cms_api',
+            'cms_base_url_configured' => trim((string) config('cms_api.base_url', '')) !== '',
+            'active_source' => $activeSource,
+            'cms_source' => $cmsSource,
+            'imported_at' => $importedAt,
+            'last_checked_at' => is_string($lastCheck['checked_at'] ?? null) ? $lastCheck['checked_at'] : null,
+            'source_synced_at' => $sourceSyncedAt,
+            'source_is_stale' => $this->isSourceStale($sourceSyncedAt),
             'cache_fresh_count' => is_array($freshCache) ? count($freshCache) : null,
             'cache_fallback_count' => is_array($fallbackCache) ? count($fallbackCache) : null,
             'active_codes_cache_count' => is_array($activeCache) ? count($activeCache) : null,
@@ -256,6 +260,15 @@ class RegOnlinePoliReferenceService
             'snapshot_count' => is_array($snapshotItems) ? count($snapshotItems) : null,
             'snapshot_active_count' => is_array($snapshotItems) ? count($this->extractActiveCodes($snapshotItems)) : null,
         ];
+    }
+
+    protected function isSourceStale(?string $sourceSyncedAt): bool
+    {
+        if ($sourceSyncedAt === null || strtotime($sourceSyncedAt) === false) {
+            return false;
+        }
+
+        return Carbon::parse($sourceSyncedAt)->lt(now()->subHours(self::SOURCE_STALE_AFTER_HOURS));
     }
 
     /**
@@ -382,7 +395,7 @@ class RegOnlinePoliReferenceService
     }
 
     /**
-     * @return array{updated_at: string|null, items: array<int, array{code: string, name: string, is_active: bool}>}|null
+     * @return array{updated_at: string|null, source: string|null, items: array<int, array{code: string, name: string, is_active: bool}>}|null
      */
     protected function readSnapshotPayload(string $path): ?array
     {
@@ -417,9 +430,13 @@ class RegOnlinePoliReferenceService
             $updatedAt = isset($decoded['updated_at']) && is_string($decoded['updated_at'])
                 ? trim($decoded['updated_at'])
                 : null;
+            $source = isset($decoded['source']) && is_string($decoded['source'])
+                ? trim($decoded['source'])
+                : null;
 
             return [
                 'updated_at' => $updatedAt !== '' ? $updatedAt : null,
+                'source' => ($source !== null && $source !== '') ? $source : null,
                 'items' => $items,
             ];
         } catch (\Throwable $e) {

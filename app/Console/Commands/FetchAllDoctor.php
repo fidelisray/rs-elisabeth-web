@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Services\DoctorApiService;
+use Illuminate\Console\Command;
 
 class FetchAllDoctor extends Command
 {
@@ -28,6 +28,7 @@ class FetchAllDoctor extends Command
     {
         if (! config('rsapi.enabled', true)) {
             $this->warn('RS API dinonaktifkan; tidak ada penarikan data.');
+
             return Command::FAILURE;
         }
 
@@ -45,6 +46,7 @@ class FetchAllDoctor extends Command
         $total = $apiService->fetchAndCacheAllDokter($force);
         if ($total === 0) {
             $this->error('Warm-up tidak memperoleh hasil lengkap. Cache sebelumnya dipertahankan.');
+
             return Command::FAILURE;
         }
 

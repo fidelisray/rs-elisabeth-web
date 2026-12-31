@@ -1,11 +1,17 @@
+@php
+    $pageDescription = __('Kami menyediakan fasilitas dan layanan berteknologi canggih demi memberikan pelayanan yang berkualitas dan paripurna kepada setiap pasien.');
+@endphp
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('components.seo-meta', ['title' => __('Fasilitas & Layanan') . ' - RS St. Elisabeth Semarang'])
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    @include('components.seo-meta', [
+        'title' => __('Fasilitas & Layanan') . ' - RS St. Elisabeth Semarang',
+        'seoDescription' => $pageDescription,
+    ])
     @vite([
+        'resources/css/vendor.css',
         'resources/css/footer.css',
         'resources/js/components/back-to-top.js',
         'resources/css/style.css',
@@ -18,17 +24,20 @@
 </head>
 <body>
 
+    @if (!empty($previewMeta['is_preview']))
+        @include('components.preview-banner', ['previewMeta' => $previewMeta])
+    @endif
 
     @include('components.navbar')
 
-    <main class="facilities-page-canvas">
+    <main id="main-content" tabindex="-1" class="facilities-page-canvas">
         <h1 class="visually-hidden">{{ __('Fasilitas dan Layanan RS Santa Elisabeth Semarang') }}</h1>
 
         @include('components.hero-section', [
             'badgeIcon' => 'fa-solid fa-hospital',
             'badgeText' => __('Fasilitas & Layanan Unggulan'),
             'title' => __('Fasilitas & Layanan Unggulan'),
-            'subtitle' => __('Kami menyediakan fasilitas dan layanan berteknologi canggih demi memberikan pelayanan yang berkualitas dan paripurna kepada setiap pasien.'),
+            'subtitle' => $pageDescription,
             'headingTag' => 'h2',
             'breadcrumbs' => [
                 ['label' => __('Beranda'), 'url' => url('/')],
@@ -37,6 +46,7 @@
         ])
 
         @php
+            $crmLeadEnabled = \App\Support\CrmLeadFeature::isSourceEnabled('facility_service');
             $categories = collect($facilities)
                 ->pluck('category')
                 ->filter(fn($cat) => is_string($cat) && trim($cat) !== '')
@@ -115,7 +125,7 @@
                                     $targetKey = 'facility-' . ($facility->slug ?? $facility->id);
                                     $thumbUrl = $facility->image_url ?? asset('images/placeholder.jpg');
                                     $catRaw = is_string($facility->category) ? trim($facility->category) : '';
-                                    $searchableDesc = \Illuminate\Support\Str::lower(strip_tags($facility->short_description ?? $facility->description ?? ''));
+                                    $searchableDesc = \Illuminate\Support\Str::lower(\App\Support\RichTextSanitizer::toPlainText($facility->short_description ?? $facility->description) ?? '');
                                 @endphp
                                 <button
                                     type="button"
@@ -126,6 +136,7 @@
                                     aria-controls="{{ $targetKey }}"
                                     tabindex="{{ $index === 0 ? '0' : '-1' }}"
                                     data-target="{{ $targetKey }}"
+                                    data-alt-slugs="{{ implode('|', $facility->matchableSlugs()) }}"
                                     data-name="{{ \Illuminate\Support\Str::lower($facility->name) }}"
                                     data-category="{{ \Illuminate\Support\Str::lower($catRaw) }}"
                                     data-keywords="{{ $searchableDesc }}"
@@ -178,7 +189,7 @@
                                     <h3 class="facility-name">{{ $facility->name }}</h3>
                                     <hr class="facility-divider">
 
-                                    <div class="facility-desc-wrapper facility-desc">
+                                    <div class="facility-desc-wrapper facility-desc cms-content">
                                         {!! $facility->description !!}
                                     </div>
 
@@ -199,20 +210,25 @@
                                     @endif
 
                                     <div class="facility-cta">
-                                        @if(!empty($facility->wa_action_url))
-                                        <a href="{{ $facility->wa_action_url }}" target="_blank" rel="noopener" class="btn-primary-facility">
+                                        @php
+                                            $facilityWaUrl = $facility->officialWhatsappUrl();
+                                        @endphp
+                                        @if($facilityWaUrl !== null)
+                                        <a href="{{ $facilityWaUrl }}" target="_blank" rel="noopener noreferrer" class="btn-primary-facility">
                                             <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-                                            <span>{{ $facility->wa_link_text ?: __('Hubungi Kami') }}</span>
+                                            <span>{{ trim((string) $facility->wa_link_text) !== '' ? $facility->wa_link_text : __('Hubungi Kami') }}</span>
                                         </a>
                                         @endif
 
                                         @if($facility->has_appointment_cta)
-                                        <a href="https://regonline.rs-elisabeth.com" target="_blank" rel="noopener" class="btn-outline-facility">
+                                        <a href="{{ config('services.regonline.base_url') }}" target="_blank" rel="noopener" class="btn-outline-facility">
                                             <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
                                             <span>{{ __('Buat Janji') }}</span>
                                         </a>
                                         @endif
 
+                                        {{-- [TEMP HIDDEN: CRM Leads]
+                                        @if ($crmLeadEnabled)
                                         <button
                                             type="button"
                                             class="btn-outline-facility"
@@ -224,6 +240,8 @@
                                             <i class="fa-regular fa-envelope" aria-hidden="true"></i>
                                             <span>{{ __('Tanya Informasi Layanan') }}</span>
                                         </button>
+                                        @endif
+                                        --}}
                                     </div>
                                 </div>
                             </article>
@@ -275,20 +293,32 @@
 
     </main>
 
-    @include('components.crm-lead-modal')
+    {{-- [TEMP HIDDEN: CRM Leads]
+    @if ($crmLeadEnabled)
+        @include('components.crm-lead-modal')
+    @endif
+    --}}
 
     {{-- ===== FOOTER ===== --}}
     @include('components.footer')
 
     @include('components.floating-buttons')
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-    <script src="https://kit.fontawesome.com/726e331ad1.js" crossorigin="anonymous"></script>
-    @vite([
-        'resources/js/navbar/navbar.js',
-        'resources/js/navbar/navbar-dropdown.js',
-        'resources/js/facilities-and-services/facilities.js',
-        'resources/js/components/crm-lead-modal.js'
-    ])
+    @php
+        $pageScripts = [
+            'resources/js/vendor.js',
+            'resources/js/navbar/navbar.js',
+            'resources/js/navbar/navbar-dropdown.js',
+            'resources/js/facilities-and-services/facilities.js',
+        ];
+    @endphp
+    {{-- [TEMP HIDDEN: CRM Leads]
+    @php
+        if ($crmLeadEnabled) {
+            $pageScripts[] = 'resources/js/components/crm-lead-modal.js';
+        }
+    @endphp
+    --}}
+    @vite($pageScripts)
     @include('components.json-ld')
     </body>
 </html>

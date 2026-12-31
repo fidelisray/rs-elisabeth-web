@@ -1,13 +1,19 @@
+@php
+    $pageDescription = __('Tim Dokter Berpengalaman kami akan selalu siap sedia untuk memberikan pelayanan kesehatan terbaik dan professional untuk anda dan keluarga.');
+@endphp
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    @include('components.seo-meta', ['title' => __('Dokter Kami') . ' - RS St. Elisabeth Semarang'])
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <meta name="regonline-url" content="{{ config('services.regonline.base_url') }}">
+    @include('components.seo-meta', [
+        'title' => __('Dokter Kami') . ' - RS St. Elisabeth Semarang',
+        'seoDescription' => $pageDescription,
+    ])
     @vite([
+        'resources/css/vendor.css',
         'resources/css/footer.css',
         'resources/js/components/back-to-top.js',
         'resources/css/style.css',
@@ -20,24 +26,40 @@
 </head>
 <body>
 
+    @if (!empty($previewMeta['is_preview']))
+        @include('components.preview-banner', ['previewMeta' => $previewMeta])
+    @endif
+
     @include('components.navbar')
 
-    <main class="doctor-page-canvas">
+    <main id="main-content" tabindex="-1" class="doctor-page-canvas">
         @include('components.hero-section', [
             'badgeIcon' => 'fa-solid fa-user-doctor',
             'badgeText' => __('Tenaga Medis Profesional'),
             'title' => __('Dokter Kami'),
-            'subtitle' => __('Tim Dokter Berpengalaman kami akan selalu siap sedia untuk memberikan pelayanan kesehatan terbaik dan professional untuk anda dan keluarga.'),
+            'subtitle' => $pageDescription,
             'headingTag' => 'h2',
         ])
     {{-- Data spesialisasi untuk mapping dan pencarian client-side --}}
     <script id="specialties-json" type="application/json">@json($spesialisasi ?? [])</script>
-    {{-- Daftar kode poli aktif RegOnline (read-only dari dbo.ref_poli_online) --}}
+    {{-- Daftar kode poli aktif RegOnline dari CMS --}}
     <script id="regonline-active-poli-json" type="application/json">@json($activePoliCodes ?? null)</script>
-    {{-- Daftar referensi poliklinik (read-only dari dbo.ref_poli_online) --}}
+    {{-- Daftar referensi poliklinik dari CMS --}}
     <script id="regonline-poli-list-json" type="application/json">@json($poliReferences ?? null)</script>
 
     <div class="doctor-layout main-content py-4">
+        {{-- Form booking dikirim ke tab baru; tanpa pesan ini pasien hanya melihat daftar dokter lagi --}}
+        @if ($errors->any())
+            <div class="alert alert-danger rounded-3 mb-4" role="alert" id="bookingErrorAlert">
+                <p class="fw-bold mb-1">
+                    <i class="fa-solid fa-circle-exclamation me-2" aria-hidden="true"></i>{{ __('Pendaftaran belum dapat dilanjutkan') }}
+                </p>
+                @foreach (array_unique($errors->all()) as $bookingError)
+                    <p class="mb-0">{{ $bookingError }}</p>
+                @endforeach
+            </div>
+        @endif
+
         <section id="dokter-container" aria-label="{{ __('Daftar dokter') }}">
             <div class="doctor-grid">
 
@@ -230,17 +252,18 @@
             <!-- ---------------Detail Dokter Modal--------------- -->
             <!-- ================================================= -->
     
-            <div class="modal fade" id="detailDokter" tabindex="-1">
+            <div class="modal fade" id="detailDokter" tabindex="-1" aria-labelledby="namaDokter" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered modal-dokter">
                     <div class="modal-content border-0 bg-transparent">
                         <div class="doctor-card">
                             <!-- HEADER -->
                             <div class="profile-header">
-                                <button 
+                                <button
                                     type="button"
                                     class="btn-close mb-2 float-end close-btn"
-                                    data-bs-dismiss="modal">
-                                    <i class="fa-solid fa-xmark" style="color: #fff"></i>
+                                    data-bs-dismiss="modal"
+                                    aria-label="{{ __('Tutup') }}">
+                                    <i class="fa-solid fa-xmark" style="color: #fff" aria-hidden="true"></i>
                                 </button>
                                 <div class="d-flex align-items-center gap-3">
                                     <div id="foto-dokter" class="doctor-photo">
@@ -288,60 +311,46 @@
                                         id="tentang-pane">
     
                                         <div class="section-tentang col-lg">
-                                            <div class="section-header row">
-                                                <div class="col-12">
-                                                    <div class="section-title">
-                                                        {{ __('Tentang Dokter') }}
-                                                    </div>
-                                                    <p id="doctor-profile-status" class="text-secondary" role="status" aria-live="polite"></p>
-                                                    <p id="doctor-profile-bio" class="text-secondary" style="white-space: pre-line;"></p>
-                                                </div>
+                                            <p id="doctor-profile-status" class="doctor-profile-status" role="status" aria-live="polite"></p>
+
+                                            <div id="doctor-profile-sections" class="doctor-profile-sections" hidden>
+                                                <section id="doctor-section-bio" class="doctor-profile-section" hidden>
+                                                    <h6 class="doctor-profile-section-title">
+                                                        <i class="bi bi-person-lines-fill" aria-hidden="true"></i>
+                                                        <span>{{ __('Tentang Dokter') }}</span>
+                                                    </h6>
+                                                    <p id="doctor-profile-bio" class="doctor-profile-bio mb-0"></p>
+                                                </section>
+
+                                                <section id="doctor-section-specializations" class="doctor-profile-section" hidden>
+                                                    <h6 class="doctor-profile-section-title">
+                                                        <i class="bi bi-heart-pulse" aria-hidden="true"></i>
+                                                        <span>{{ __('Fokus Keahlian') }}</span>
+                                                    </h6>
+                                                    <ul id="doctor-profile-specializations" class="doctor-skill-chips"></ul>
+                                                </section>
+
+                                                <section id="doctor-section-education" class="doctor-profile-section" hidden>
+                                                    <h6 class="doctor-profile-section-title">
+                                                        <i class="bi bi-mortarboard" aria-hidden="true"></i>
+                                                        <span>{{ __('Riwayat Pendidikan') }}</span>
+                                                    </h6>
+                                                    <ol id="doctor-profile-education" class="doctor-timeline"></ol>
+                                                </section>
+
+                                                <section id="doctor-section-certifications" class="doctor-profile-section" hidden>
+                                                    <h6 class="doctor-profile-section-title">
+                                                        <i class="bi bi-award" aria-hidden="true"></i>
+                                                        <span>{{ __('Sertifikat & Penghargaan') }}</span>
+                                                    </h6>
+                                                    <ul id="doctor-profile-certifications" class="doctor-cert-list"></ul>
+                                                </section>
                                             </div>
-                                            {{-- 
-                                            <div class="dokter-info row gx-3 gy-3">
-                                                <!-- Location -->
-                                                <div class="col-12 col-lg-4">
-                                                    <div class="info-box">
-                                                        <div class="info-icon">
-                                                            <i class="bi bi-geo-alt"></i>
-                                                        </div>
-                                                        <div>
-                                                            <div class="info-label">{{ __('Lokasi') }}</div>
-                                                            <div id="doctor-profile-location" style="white-space: pre-line;"></div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <!-- Experience -->
-                                                <div class="col-12 col-lg-4">
-                                                    <div class="info-box">
-                                                        <div class="info-icon">
-                                                            <i class="bi bi-briefcase"></i>
-                                                        </div>
-                                                        <div>
-                                                            <div class="info-label">{{ __('Pengalaman') }}</div>
-                                                            <strong id="doctor-profile-experience" style="white-space: pre-line;"></strong>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <!-- Education -->
-                                                <div class="col-12 col-lg-4">
-                                                    <div class="info-box">
-                                                        <div class="info-icon">
-                                                            <i class="bi bi-mortarboard"></i>
-                                                        </div>
-                                                        <div>
-                                                            <div class="info-label">{{ __('Pendidikan') }}</div>
-                                                            <strong id="doctor-profile-education" style="white-space: pre-line;"></strong>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                             --}}
                                             <!-- CTA -->
                                             <div class="info-button row">
                                                 <div class="button-group col-lg-12">
                                                     <button type="button" class="cta-btn mt-4 button-janji">
-                                                        <i class="fa-brands fa-whatsapp"></i>
+                                                        <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
                                                         {{ __('Buat Janji Dokter') }}
                                                         <i class="bi bi-chevron-right float-end"></i>
                                                     </button>
@@ -378,7 +387,7 @@
                                             <div class="info-button row">
                                                 <div class="button-group col-lg-12">
                                                     <button type="button" class="cta-btn mt-4 button-janji">
-                                                        <i class="fa-brands fa-whatsapp"></i>
+                                                        <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
                                                         {{ __('Buat Janji Dokter') }}
                                                         <i class="bi bi-chevron-right float-end"></i>
                                                     </button>
@@ -406,7 +415,7 @@
                                 </div>
                                 <h5 class="modal-title fw-bold" id="bookingModalTitle">{{ __('Konfirmasi Janji Dokter') }}</h5>
                             </div>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('Tutup') }}"></button>
                         </div>
                         <form id="bookingConfirmForm" method="POST" action="{{ route('dokter.booking.dispatch') }}" target="_blank">
                             @csrf
@@ -507,7 +516,7 @@
                             </div>
                             <div class="modal-footer border-0 pt-0">
                                 <button type="button" class="btn btn-outline-secondary rounded-pill px-3" data-bs-dismiss="modal">{{ __('Batal') }}</button>
-                                <button type="submit" id="bookingModalConfirmBtn" class="btn btn-primary rounded-pill px-4 fw-bold">
+                                <button type="submit" id="bookingModalConfirmBtn" class="btn btn-primary rounded-pill px-3 px-md-4 fw-bold">
                                     <i class="fa-solid fa-arrow-up-right-from-square me-2"></i>{{ __('Lanjut ke Pendaftaran') }}
                                 </button>
                             </div>
@@ -517,9 +526,8 @@
             </div>
 
     @include('components.floating-buttons')
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-    <script src="https://kit.fontawesome.com/726e331ad1.js" crossorigin="anonymous"></script>
     @vite([
+        'resources/js/vendor.js',
         'resources/js/navbar/navbar.js',
         'resources/js/navbar/navbar-dropdown.js',
         'resources/js/dokter/script.js'

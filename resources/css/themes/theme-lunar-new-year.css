@@ -1,0 +1,76 @@
+@import "./_thematic-base.css";
+
+/* Imperial Crimson and Prosperity Gold preset tokens (data-theme="lunar_new_year"). */
+html[data-theme="lunar_new_year"] {
+    --theme-surface-deep: #5e0910;
+    --theme-deep-rgb: 94, 9, 16;
+    --theme-surface-mid: #750d15;
+    --theme-surface-base: #8f1119;
+    --theme-surface-rgb: 143, 17, 25;
+    --theme-surface-bright: #ab1822;
+    --theme-gold-light: #f7d06b;
+    --theme-gold-light-rgb: 247, 208, 107;
+    --theme-gold-champagne: #f7d06b;
+    --theme-gold-mid: #e5b44a;
+    --theme-gold-border: #cf9c32;
+    --theme-gold-border-rgb: 207, 156, 50;
+    --theme-cream-bg: #fdf8f2;
+    --theme-cream-mid: #f9efe4;
+    --theme-cream-deep: #f6e7d7;
+    --theme-blush-soft: #fcf0eb;
+    --theme-blush-active: #fae5dd;
+    --theme-blush-pressed: #f5d3c6;
+    --theme-espresso: #2c140e;
+    --theme-espresso-rgb: 44, 20, 14;
+    --theme-shadow-dark-rgb: 48, 6, 9;
+    --theme-badge-accent: #7c2d12;
+    --theme-badge-accent-rgb: 124, 45, 18;
+    --theme-badge-accent-bg: #fff4eb;
+    --theme-today-bg: #fef8e7;
+    --theme-divider-clip-path: polygon(
+        50% 0%,
+        64% 18%,
+        85% 15%,
+        82% 36%,
+        100% 50%,
+        82% 64%,
+        85% 85%,
+        64% 82%,
+        50% 100%,
+        36% 82%,
+        15% 85%,
+        18% 64%,
+        0% 50%,
+        18% 36%,
+        15% 15%,
+        36% 18%
+    );
+    --theme-divider-radius: 0;
+    --theme-doctor-silhouette-filter: hue-rotate(156deg) saturate(0.95) brightness(0.6) contrast(1.12);
+
+    --primary-color: #8f1119;
+    --secondary-color: #750d15;
+    --secondary-darker-color: #5e0910;
+    --primary-darker-color: #2c140e;
+    --accent-color: #f7d06b;
+    --primary-lighter-color: #f7d06b;
+    --background-color: #f6e7d7;
+    --bg-soft-beige: #fdf8f2;
+    --bg-warm-beige: #f9efe4;
+
+    --brand-blue-dark: #5e0910;
+    --brand-blue: #8f1119;
+    --brand-blue-light: #ab1822;
+    --rp-blue-dark: #5e0910;
+    --rp-blue: #8f1119;
+    --rp-blue-light: #ab1822;
+    --mayo-primary-blue: #8f1119;
+    --mayo-hover-blue: #5e0910;
+
+    --bs-primary: #8f1119;
+    --bs-primary-rgb: 143, 17, 25;
+    --bs-link-color: #8f1119;
+    --bs-link-color-rgb: 143, 17, 25;
+    --bs-link-hover-color: #5e0910;
+    --bs-link-hover-color-rgb: 94, 9, 16;
+}

@@ -1,0 +1,76 @@
+@import "./_thematic-base.css";
+
+/* Deep Emerald and Crescent Gold preset tokens (data-theme="ramadan"). */
+html[data-theme="ramadan"] {
+    --theme-surface-deep: #062b21;
+    --theme-deep-rgb: 6, 43, 33;
+    --theme-surface-mid: #0a3c2f;
+    --theme-surface-base: #0d4a3a;
+    --theme-surface-rgb: 13, 74, 58;
+    --theme-surface-bright: #12614d;
+    --theme-gold-light: #f4d58d;
+    --theme-gold-light-rgb: 244, 213, 141;
+    --theme-gold-champagne: #f4d58d;
+    --theme-gold-mid: #e0b960;
+    --theme-gold-border: #c99f44;
+    --theme-gold-border-rgb: 201, 159, 68;
+    --theme-cream-bg: #f5faf8;
+    --theme-cream-mid: #ebf4f0;
+    --theme-cream-deep: #e2efe9;
+    --theme-blush-soft: #eef7f4;
+    --theme-blush-active: #e2f1ec;
+    --theme-blush-pressed: #d1e8e0;
+    --theme-espresso: #0f2a22;
+    --theme-espresso-rgb: 15, 42, 34;
+    --theme-shadow-dark-rgb: 4, 26, 20;
+    --theme-badge-accent: #115e59;
+    --theme-badge-accent-rgb: 17, 94, 89;
+    --theme-badge-accent-bg: #ecfdf5;
+    --theme-today-bg: #fef9ec;
+    --theme-divider-clip-path: polygon(
+        50% 0%,
+        64% 18%,
+        85% 15%,
+        82% 36%,
+        100% 50%,
+        82% 64%,
+        85% 85%,
+        64% 82%,
+        50% 100%,
+        36% 82%,
+        15% 85%,
+        18% 64%,
+        0% 50%,
+        18% 36%,
+        15% 15%,
+        36% 18%
+    );
+    --theme-divider-radius: 0;
+    --theme-doctor-silhouette-filter: hue-rotate(-36deg) saturate(0.82) brightness(0.58) contrast(1.12);
+
+    --primary-color: #0d4a3a;
+    --secondary-color: #0a3c2f;
+    --secondary-darker-color: #062b21;
+    --primary-darker-color: #0f2a22;
+    --accent-color: #f4d58d;
+    --primary-lighter-color: #f4d58d;
+    --background-color: #e2efe9;
+    --bg-soft-beige: #f5faf8;
+    --bg-warm-beige: #ebf4f0;
+
+    --brand-blue-dark: #062b21;
+    --brand-blue: #0d4a3a;
+    --brand-blue-light: #12614d;
+    --rp-blue-dark: #062b21;
+    --rp-blue: #0d4a3a;
+    --rp-blue-light: #12614d;
+    --mayo-primary-blue: #0d4a3a;
+    --mayo-hover-blue: #062b21;
+
+    --bs-primary: #0d4a3a;
+    --bs-primary-rgb: 13, 74, 58;
+    --bs-link-color: #0d4a3a;
+    --bs-link-color-rgb: 13, 74, 58;
+    --bs-link-hover-color: #062b21;
+    --bs-link-hover-color-rgb: 6, 43, 33;
+}

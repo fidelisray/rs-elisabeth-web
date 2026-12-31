@@ -33,12 +33,12 @@ class GlossaryPopularityService
             return;
         }
 
-        if (!$this->shouldTrack($request)) {
+        if (! $this->shouldTrack($request)) {
             return;
         }
 
         $column = $this->classifySource($request, $slug);
-        if ($column === null || !in_array($column, self::VALID_COLUMNS, true)) {
+        if ($column === null || ! in_array($column, self::VALID_COLUMNS, true)) {
             return;
         }
 
@@ -47,20 +47,22 @@ class GlossaryPopularityService
         $dedupeTtl = max(60, (int) config('glossary.dedupe_ttl_seconds', 900));
 
         try {
-            if (!Cache::add($dedupeKey, 1, $dedupeTtl)) {
+            if (! Cache::add($dedupeKey, 1, $dedupeTtl)) {
                 return;
             }
         } catch (\Throwable $e) {
             Log::warning('Glossary popularity dedupe cache unavailable', [
                 'error' => $e->getMessage(),
             ]);
+
             return;
         }
 
-        if ($deferToTerminating && !app()->runningUnitTests()) {
+        if ($deferToTerminating && ! app()->runningUnitTests()) {
             app()->terminating(function () use ($slug, $column) {
                 $this->incrementDailyStat($slug, $column);
             });
+
             return;
         }
 
@@ -69,7 +71,7 @@ class GlossaryPopularityService
 
     public function shouldTrack(Request $request): bool
     {
-        if (strtoupper($request->getRealMethod()) !== 'GET' || !$request->isMethod('GET')) {
+        if (strtoupper($request->getRealMethod()) !== 'GET' || ! $request->isMethod('GET')) {
             return false;
         }
 
@@ -104,13 +106,13 @@ class GlossaryPopularityService
         $refererQuery = '';
 
         if ($referer !== '') {
-            $isRelativeInternal = str_starts_with($referer, '/') && !str_starts_with($referer, '//');
+            $isRelativeInternal = str_starts_with($referer, '/') && ! str_starts_with($referer, '//');
             $parsedReferer = parse_url($referer);
 
             if (is_array($parsedReferer)) {
                 $refererScheme = strtolower((string) ($parsedReferer['scheme'] ?? ''));
                 $refererHost = strtolower((string) ($parsedReferer['host'] ?? ''));
-                $refererPath = '/' . trim((string) ($parsedReferer['path'] ?? ''), '/');
+                $refererPath = '/'.trim((string) ($parsedReferer['path'] ?? ''), '/');
                 $refererQuery = (string) ($parsedReferer['query'] ?? '');
 
                 if ($isRelativeInternal) {
@@ -152,7 +154,7 @@ class GlossaryPopularityService
             }
         }
 
-        if ($referer === '' || !$isInternalReferer) {
+        if ($referer === '' || ! $isInternalReferer) {
             return 'direct_views';
         }
 
@@ -221,7 +223,7 @@ class GlossaryPopularityService
         $hasSessionCookie = $request->cookies->has($sessionCookieName);
 
         if ($hasSessionCookie && $request->hasSession() && $request->session()->getId() !== '') {
-            $rawIdentity = 'sess:' . $request->session()->getId();
+            $rawIdentity = 'sess:'.$request->session()->getId();
         } else {
             $ip = (string) ($request->ip() ?? '0.0.0.0');
             $ua = substr((string) $request->userAgent(), 0, 160);
@@ -235,7 +237,7 @@ class GlossaryPopularityService
 
     public function incrementDailyStat(string $canonicalSlug, string $column, ?string $date = null): void
     {
-        if (!in_array($column, self::VALID_COLUMNS, true)) {
+        if (! in_array($column, self::VALID_COLUMNS, true)) {
             return;
         }
 
@@ -249,25 +251,40 @@ class GlossaryPopularityService
         $nowTimestamp = Carbon::now($tz)->toDateTimeString();
 
         try {
-            DB::statement(
-                "INSERT INTO glossary_term_daily_stats (
-                    slug, stat_date, search_clicks, directory_views, direct_views, internal_nav_views, popular_clicks, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT (slug, stat_date) DO UPDATE SET
-                    {$column} = glossary_term_daily_stats.{$column} + 1,
-                    updated_at = EXCLUDED.updated_at",
-                [
-                    $slug,
-                    $statDate,
-                    $column === 'search_clicks' ? 1 : 0,
-                    $column === 'directory_views' ? 1 : 0,
-                    $column === 'direct_views' ? 1 : 0,
-                    $column === 'internal_nav_views' ? 1 : 0,
-                    $column === 'popular_clicks' ? 1 : 0,
-                    $nowTimestamp,
-                    $nowTimestamp,
-                ]
-            );
+            $driver = DB::connection()->getDriverName();
+            $bindings = [
+                $slug,
+                $statDate,
+                $column === 'search_clicks' ? 1 : 0,
+                $column === 'directory_views' ? 1 : 0,
+                $column === 'direct_views' ? 1 : 0,
+                $column === 'internal_nav_views' ? 1 : 0,
+                $column === 'popular_clicks' ? 1 : 0,
+                $nowTimestamp,
+                $nowTimestamp,
+            ];
+
+            if (in_array($driver, ['mysql', 'mariadb'], true)) {
+                DB::statement(
+                    "INSERT INTO glossary_term_daily_stats (
+                        slug, stat_date, search_clicks, directory_views, direct_views, internal_nav_views, popular_clicks, created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON DUPLICATE KEY UPDATE
+                        {$column} = {$column} + 1,
+                        updated_at = VALUES(updated_at)",
+                    $bindings
+                );
+            } else {
+                DB::statement(
+                    "INSERT INTO glossary_term_daily_stats (
+                        slug, stat_date, search_clicks, directory_views, direct_views, internal_nav_views, popular_clicks, created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT (slug, stat_date) DO UPDATE SET
+                        {$column} = glossary_term_daily_stats.{$column} + 1,
+                        updated_at = EXCLUDED.updated_at",
+                    $bindings
+                );
+            }
         } catch (\Throwable $e) {
             Log::warning('Failed to upsert glossary_term_daily_stats', [
                 'slug' => $slug,
@@ -283,11 +300,11 @@ class GlossaryPopularityService
 
         $lookupBySlug = [];
         foreach ($allGlossaryItems as $item) {
-            if (!isset($item['slug'])) {
+            if (! isset($item['slug'])) {
                 continue;
             }
             $key = strtolower(trim((string) $item['slug']));
-            if ($key !== '' && !isset($lookupBySlug[$key])) {
+            if ($key !== '' && ! isset($lookupBySlug[$key])) {
                 $lookupBySlug[$key] = $item;
             }
         }
@@ -303,12 +320,12 @@ class GlossaryPopularityService
 
         foreach ($rankedEntries as $entry) {
             $slug = strtolower(trim((string) ($entry['slug'] ?? '')));
-            if ($slug === '' || isset($seenSlugs[$slug]) || !isset($lookupBySlug[$slug])) {
+            if ($slug === '' || isset($seenSlugs[$slug]) || ! isset($lookupBySlug[$slug])) {
                 continue;
             }
 
             $baseItem = $lookupBySlug[$slug];
-            $isTrending = !empty($entry['is_trending']) && $trendingAssigned < $trendingMaxBadges;
+            $isTrending = ! empty($entry['is_trending']) && $trendingAssigned < $trendingMaxBadges;
             if ($isTrending) {
                 $trendingAssigned++;
             }
@@ -332,7 +349,7 @@ class GlossaryPopularityService
         }
 
         // Backfill from remaining dictionary items if dictionary was smaller than curated list.
-        if (count($popularTerms) < $limit && !empty($lookupBySlug)) {
+        if (count($popularTerms) < $limit && ! empty($lookupBySlug)) {
             foreach ($lookupBySlug as $slug => $baseItem) {
                 if (isset($seenSlugs[$slug])) {
                     continue;
@@ -438,7 +455,7 @@ class GlossaryPopularityService
                 $decayFactor = pow(0.5, $ageInDays / $halfLifeDays);
                 $decayedScore = $dailyRaw * $decayFactor;
 
-                if (!isset($statsBySlug[$slug])) {
+                if (! isset($statsBySlug[$slug])) {
                     $statsBySlug[$slug] = [
                         'slug' => $slug,
                         'score_30d' => 0.0,
@@ -577,7 +594,7 @@ class GlossaryPopularityService
                         break;
                     }
                     if (
-                        !empty($entry['is_organic'])
+                        ! empty($entry['is_organic'])
                         && $entry['score_7d'] >= $trendingMinScore
                         && $entry['velocity'] >= $trendingVelocityThreshold
                     ) {
@@ -639,7 +656,7 @@ class GlossaryPopularityService
         );
 
         foreach ($pinnedSlugs as $pinSlug) {
-            if ($pinSlug !== '' && !isset($seen[$pinSlug])) {
+            if ($pinSlug !== '' && ! isset($seen[$pinSlug])) {
                 $entry = $this->emptyStatEntry($pinSlug);
                 $entry['is_pinned'] = true;
                 $entries[] = $entry;
@@ -649,7 +666,7 @@ class GlossaryPopularityService
 
         foreach ((array) config('glossary.curated_fallback_slugs', []) as $rawSlug) {
             $slug = strtolower(trim((string) $rawSlug));
-            if ($slug !== '' && !isset($seen[$slug])) {
+            if ($slug !== '' && ! isset($seen[$slug])) {
                 $entries[] = $this->emptyStatEntry($slug);
                 $seen[$slug] = true;
             }
@@ -706,7 +723,7 @@ class GlossaryPopularityService
             $truncated = mb_substr($truncated, 0, $lastSpace);
         }
 
-        return rtrim($truncated, " \t\n\r\0\x0B.,;:") . '...';
+        return rtrim($truncated, " \t\n\r\0\x0B.,;:").'...';
     }
 
     public function getTopRelevantSearchMatches(array $matchedItems, string $keyword, ?int $limit = null): array
@@ -718,7 +735,7 @@ class GlossaryPopularityService
             return [];
         }
 
-        $searchService = $this->searchService ??= new GlossarySearchService();
+        $searchService = $this->searchService ??= new GlossarySearchService;
         $ranked = $searchService->searchTitleMatches($matchedItems, $trimmed);
         $topMatches = array_slice($ranked, 0, $limit);
 
@@ -749,11 +766,11 @@ class GlossaryPopularityService
 
         foreach ($ranking['entries'] as $entry) {
             $slug = $entry['slug'];
-            if (!isset($lookupBySlug[$slug])) {
+            if (! isset($lookupBySlug[$slug])) {
                 continue;
             }
 
-            $isTrending = !empty($entry['is_trending']) && $trendingAssigned < $trendingMaxBadges;
+            $isTrending = ! empty($entry['is_trending']) && $trendingAssigned < $trendingMaxBadges;
             if ($isTrending) {
                 $trendingAssigned++;
             }
@@ -781,7 +798,7 @@ class GlossaryPopularityService
     {
         try {
             Cache::forget(self::RANKING_CACHE_KEY);
-            Cache::forget('illuminate:cache:flexible:created:' . self::RANKING_CACHE_KEY);
+            Cache::forget('illuminate:cache:flexible:created:'.self::RANKING_CACHE_KEY);
         } catch (\Throwable $e) {
             Log::warning('Failed to clear glossary popular ranking cache', [
                 'error' => $e->getMessage(),

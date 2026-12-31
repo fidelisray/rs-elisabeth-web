@@ -31,9 +31,35 @@ Dockerfile
 /public/storage
 
 # --- Storage & Logs (bersifat ephemeral / mount via volume) ---
+# Catatan: storage/app/json/** (kamus medis) dan storage/api-docs/** TETAP disertakan.
 /storage/logs/*
 /storage/pail
 !/storage/logs/.gitignore
+/storage/app/private/*
+!/storage/app/private/.gitignore
+/storage/app/public/*
+!/storage/app/public/.gitignore
+/storage/framework/cache/data/*
+!/storage/framework/cache/data/.gitignore
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+/storage/framework/testing/*
+!/storage/framework/testing/.gitignore
+
+# --- Tooling, Analisis & Artefak Uji Lokal (tidak dibutuhkan runtime) ---
+/.codegraph
+/.agents
+/docs
+/scratch
+/playwright-report
+/test-results
+playwright.config.mjs
+switch-env.bat
+switch-env.ps1
+compose.sail.yaml.bak
+phpstan.neon
 
 # --- Editor & IDE Files ---
 .vscode
@@ -58,8 +84,6 @@ phpunit.xml
 *.md
 !README.md
 20250727_laporan_analisis_ui
-commit-msg.txt
-commit_msg.txt
 HEADLESS_CMS_CONTEXT.md
 SOP-GIT-REBASE.md
 

@@ -17,7 +17,7 @@ class VerifyCmsWebhookSignature
     public function handle(Request $request, Closure $next): Response
     {
         // 1. Cek apakah fitur webhook diaktifkan
-        if (!config('cms_api.webhook.enabled', true)) {
+        if (! config('cms_api.webhook.enabled', true)) {
             return response()->json([
                 'success' => false,
                 'message' => 'CMS Webhook integration is currently disabled.',
@@ -48,7 +48,7 @@ class VerifyCmsWebhookSignature
         }
 
         // 4. Validasi Consumer ID
-        if (!empty($expectedConsId) && !hash_equals($expectedConsId, $consId)) {
+        if (! empty($expectedConsId) && ! hash_equals($expectedConsId, $consId)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid Consumer ID (X-Cons-ID).',
@@ -60,7 +60,7 @@ class VerifyCmsWebhookSignature
         $currentTime = time();
         $requestTime = (int) $timestamp;
 
-        if (!is_numeric($timestamp) || abs($currentTime - $requestTime) > $tolerance) {
+        if (! ctype_digit($timestamp) || abs($currentTime - $requestTime) > $tolerance) {
             return response()->json([
                 'success' => false,
                 'message' => 'Request timestamp expired or out of tolerance window.',
@@ -71,10 +71,10 @@ class VerifyCmsWebhookSignature
         // Signature WAJIB mengikat isi body (timestamp + consId + raw request content)
         // agar mencegah replay-attack: signature lama tidak dapat dipakai ulang
         // dengan body yang berbeda dalam jendela toleransi timestamp.
-        $contentRaw = hash_hmac('sha256', $timestamp . $consId . $request->getContent(), $secretKey, true);
+        $contentRaw = hash_hmac('sha256', $timestamp.$consId.$request->getContent(), $secretKey, true);
         $expectedSignature = base64_encode($contentRaw);
 
-        if (!hash_equals($expectedSignature, $signature)) {
+        if (! hash_equals($expectedSignature, $signature)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid HMAC signature (X-Signature).',

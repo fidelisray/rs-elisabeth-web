@@ -4,6 +4,8 @@ export const state = {
     filteredDoctorList: [],
     currentPage: 1,
     days: [1, 2, 3, 4, 5, 6, 7],
+    /** @type {'loading' | 'ready' | 'unavailable'} */
+    loadStatus: "loading",
 };
 
 export function preprocessingApiData(doctorData, knownSpecialtyCode = null, activePoliCodesOverride = undefined) {
@@ -108,7 +110,7 @@ function isElisabethClinic(unitName = "") {
     return String(unitName).toLowerCase().includes("elisabeth");
 }
 
-// Menentukan status bookable dari referensi aktif dbo.ref_poli_online, batas sesi RegOnline, dan aturan Elisabeth vs Reguler.
+// Menentukan status bookable dari referensi poli aktif di CMS, batas sesi RegOnline, dan aturan Elisabeth vs Reguler.
 function markRegOnlineBookableSlots(doc, activePoliSet = null) {
     state.days.forEach((day) => {
         const dayItems = doc.schedule[day] || [];
@@ -361,7 +363,7 @@ export function getAvailablePolis(doctors = state.fullDoctorList, poliReferences
     let sourceItems = [];
 
     if (Array.isArray(poliRefList) && poliRefList.length > 0) {
-        // Menampilkan seluruh poli dari ref_poli_online (isActive y/n) yang punya jadwal dokter di halaman
+        // Menampilkan seluruh poli dari referensi CMS (aktif maupun nonaktif) yang punya jadwal dokter di halaman
         sourceItems = poliRefList
             .filter((item) => doctorUnitStats.has(item.code))
             .map((item) => ({
@@ -371,7 +373,7 @@ export function getAvailablePolis(doctors = state.fullDoctorList, poliReferences
                 totalDoctors: doctorUnitStats.get(item.code)?.totalDoctors || 0,
             }));
     } else {
-        // Fallback aman saat referensi SQL Server dan cache fallback belum tersedia
+        // Fallback aman saat referensi poli dari CMS dan cache fallback belum tersedia
         sourceItems = [...doctorUnitStats.values()]
             .filter((item) => item.fallbackName)
             .map((item) => ({
@@ -815,7 +817,14 @@ export function filterDoctors(keyword = "", selectedSpecialtyCodes = [], selecte
     return state.filteredDoctorList;
 }
 
-export async function fetchAllDokter() {
+// Batas tunggu melebihi waktu server mengisi cache kosong dari SIMRS, tetapi tidak membiarkan pasien menunggu tanpa akhir.
+const DOCTORS_REQUEST_TIMEOUT_MS = 30000;
+
+export async function fetchAllDokter(timeoutMs = DOCTORS_REQUEST_TIMEOUT_MS) {
+    state.loadStatus = "loading";
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
     try {
         const csrfTokenElement = document.querySelector(
             'meta[name="csrf-token"]',
@@ -827,6 +836,7 @@ export async function fetchAllDokter() {
         const response = await fetch(
             `/dokter/all-dokter?_t=${new Date().getTime()}`,
             {
+                signal: controller.signal,
                 headers: {
                     "X-Requested-With": "XMLHttpRequest",
                     "X-CSRF-TOKEN": csrfToken,
@@ -839,14 +849,18 @@ export async function fetchAllDokter() {
             throw new Error(`${response.status}: Data tidak tersedia`);
 
         const data = await response.json();
-        if (!data || data.length === 0) return false;
+        if (!data || data.length === 0) throw new Error("Data dokter kosong");
 
         const doctorList = preprocessingApiData(data);
         setDoctorContext(doctorList);
+        state.loadStatus = "ready";
         return true;
     } catch (error) {
         console.error("Error fetching all doctors:", error);
+        state.loadStatus = "unavailable";
         return false;
+    } finally {
+        clearTimeout(timeout);
     }
 }
 

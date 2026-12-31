@@ -1,11 +1,14 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('components.seo-meta', ['title' => __('Informasi Pelanggan') . ' - RS St. Elisabeth Semarang'])
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    @include('components.seo-meta', [
+        'title' => __('Informasi Pelanggan') . ' - RS St. Elisabeth Semarang',
+        'seoDescription' => __('Jam kunjungan pasien, ketentuan pengunjung, dan lokasi Rumah Sakit St. Elisabeth Semarang.'),
+    ])
     @vite([
+        'resources/css/vendor.css',
         'resources/css/footer.css',
         'resources/js/components/back-to-top.js',
         'resources/css/style.css',
@@ -18,9 +21,13 @@
 </head>
 <body>
 
+    @if (!empty($previewMeta['is_preview']))
+        @include('components.preview-banner', ['previewMeta' => $previewMeta])
+    @endif
+
     @include('components.navbar')
 
-<main>
+<main id="main-content" tabindex="-1">
         @include('components.hero-section', [
             'badgeIcon' => 'fa-solid fa-circle-info',
             'badgeText' => __('Panduan Pasien & Pengunjung'),
@@ -116,6 +123,9 @@
                 </div>
 
                 <!-- PERMINTAAN INFORMASI / HUBUNGI KAMI -->
+                @php
+                    $crmLeadEnabled = \App\Support\CrmLeadFeature::isSourceEnabled('general');
+                @endphp
                 <div class="row justify-content-center mt-5">
                     <div class="col-md-10">
                         <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white text-center">
@@ -127,16 +137,20 @@
                                 {{ __('Kirimkan pertanyaan Anda terkait layanan, jadwal, maupun persiapan kunjungan agar tim layanan pelanggan kami dapat menghubungi Anda kembali.') }}
                             </p>
                             <div class="d-flex flex-wrap justify-content-center gap-2">
-                                <button
-                                    type="button"
-                                    class="btn btn-primary rounded-pill px-4 py-2 fw-bold"
-                                    data-crm-lead-trigger
-                                    data-lead-source-type="general"
-                                    data-lead-source-id=""
-                                    data-lead-context-title="{{ __('Permintaan Informasi Umum') }}"
-                                >
-                                    <i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i> {{ __('Kirim Permintaan Informasi') }}
-                                </button>
+                                {{-- [TEMP HIDDEN: CRM Leads]
+                                @if ($crmLeadEnabled)
+                                    <button
+                                        type="button"
+                                        class="btn btn-primary rounded-pill px-4 py-2 fw-bold"
+                                        data-crm-lead-trigger
+                                        data-lead-source-type="general"
+                                        data-lead-source-id=""
+                                        data-lead-context-title="{{ __('Permintaan Informasi Umum') }}"
+                                    >
+                                        <i class="fa-solid fa-paper-plane me-2" aria-hidden="true"></i> {{ __('Kirim Permintaan Informasi') }}
+                                    </button>
+                                @endif
+                                --}}
                                 <a href="https://wa.me/{{ config('services.whatsapp.number') }}" target="_blank" rel="noopener" class="btn btn-outline-success rounded-pill px-4 py-2 fw-semibold">
                                     <i class="fa-brands fa-whatsapp me-2" aria-hidden="true"></i> {{ __('Hubungi via WhatsApp') }}
                                 </a>
@@ -169,17 +183,29 @@
         </section>
     </main>
 
-    @include('components.crm-lead-modal')
+    {{-- [TEMP HIDDEN: CRM Leads]
+    @if ($crmLeadEnabled)
+        @include('components.crm-lead-modal', ['leadTopics' => $leadTopics ?? []])
+    @endif
+    --}}
     @include('components.footer')
 
     @include('components.floating-buttons')
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-    <script src="https://kit.fontawesome.com/726e331ad1.js" crossorigin="anonymous"></script>
-    @vite([
-        'resources/js/navbar/navbar.js',
-        'resources/js/navbar/navbar-dropdown.js',
-        'resources/js/components/crm-lead-modal.js'
-    ])
+    @php
+        $pageScripts = [
+            'resources/js/vendor.js',
+            'resources/js/navbar/navbar.js',
+            'resources/js/navbar/navbar-dropdown.js',
+        ];
+    @endphp
+    {{-- [TEMP HIDDEN: CRM Leads]
+    @php
+        if ($crmLeadEnabled) {
+            $pageScripts[] = 'resources/js/components/crm-lead-modal.js';
+        }
+    @endphp
+    --}}
+    @vite($pageScripts)
     @include('components.json-ld')
     </body>
 </html>

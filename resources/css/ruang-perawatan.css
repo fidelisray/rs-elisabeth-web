@@ -545,6 +545,13 @@ main,
     outline-offset: 2px;
 }
 
+@media (min-width: 768px) {
+    .room-description.cms-content {
+        font-size: 1.25rem;
+        line-height: 1.8;
+    }
+}
+
 /* =====================================================
    TABLET BREAKPOINT (768px - 991.98px)
    ===================================================== */
@@ -571,13 +578,13 @@ main,
    ===================================================== */
 @media (max-width: 767.98px) {
     #inpatient-room-facilities {
-        padding: 1.35rem 0 2.25rem;
+        padding: var(--m-section-padding) 0;
     }
 
     .room-discovery-bar {
         flex-direction: column;
         align-items: stretch;
-        padding: 0.95rem 1rem;
+        padding: var(--m-card-padding);
         margin-bottom: 1.5rem;
         border-radius: 14px;
         gap: 0.65rem;
@@ -590,7 +597,7 @@ main,
 
     .room-counter-pill {
         justify-content: center;
-        font-size: 0.84rem;
+        font-size: var(--m-text-support);
     }
 
     .inpatient-room-card {
@@ -602,19 +609,20 @@ main,
     }
 
     .inpatient-room-card .room-class-badge {
-        font-size: 0.72rem;
+        font-size: var(--m-text-badge);
         padding: 0.28rem 0.78rem;
         bottom: 10px;
         left: 12px;
     }
 
     .inpatient-room-card .room-card-body {
-        padding: 1.25rem;
+        padding: var(--m-card-padding);
     }
 
     .inpatient-room-card .room-name {
-        font-size: 1.18rem;
+        font-size: var(--m-text-card-title);
         margin-bottom: 0.55rem;
+        line-height: 1.35;
     }
 
     .inpatient-room-card .room-specs {
@@ -622,13 +630,13 @@ main,
     }
 
     .inpatient-room-card .spec-chip {
-        font-size: 0.76rem;
+        font-size: var(--m-text-caption);
         padding: 0.28rem 0.65rem;
     }
 
     .inpatient-room-card .room-description {
-        font-size: 0.88rem;
-        line-height: 1.62;
+        font-size: var(--m-text-compact);
+        line-height: 1.6;
         margin-bottom: 0.9rem;
     }
 
@@ -638,14 +646,14 @@ main,
     }
 
     .inpatient-room-card .room-tags .tag-pill {
-        font-size: 0.74rem;
+        font-size: var(--m-text-caption);
         padding: 0.24rem 0.65rem;
     }
 
     .inpatient-room-card .btn-detail {
         min-height: 44px;
         padding: 0.55rem 1rem;
-        font-size: 0.86rem;
+        font-size: var(--m-text-compact);
     }
 
     .inpatient-room-card .btn-wa-icon {
@@ -655,17 +663,18 @@ main,
     }
 
     #room-cta-banner {
-        padding: 0.5rem 0 3rem;
+        padding: 0 0 var(--m-section-padding);
     }
 
     .room-cta-card {
-        padding: 2rem 1.25rem;
+        padding: 1.5rem 1.25rem;
         border-radius: 18px;
     }
 
     .room-cta-card .cta-subtitle {
-        font-size: 0.9rem;
+        font-size: var(--m-text-body);
         margin-bottom: 1.35rem;
+        line-height: 1.6;
     }
 
     .room-cta-actions {
@@ -679,44 +688,48 @@ main,
         width: 100%;
         justify-content: center;
         padding: 0.65rem 1.25rem;
-        font-size: 0.9rem;
-        min-height: 46px;
+        font-size: var(--m-text-compact);
+        min-height: var(--m-control-height);
     }
 
     /* Ruang Perawatan Show / Detail Page on Mobile */
     main section.py-5 {
-        padding-top: 1.5rem !important;
-        padding-bottom: 2.25rem !important;
+        padding-top: var(--m-section-padding) !important;
+        padding-bottom: var(--m-section-padding) !important;
     }
 
     main section.py-5 .row.g-5 {
         --bs-gutter-y: 1.5rem;
     }
 
-    main section.py-5 .position-relative[style*="height: 400px"] {
+    #room-detail .object-fit-cover[style*="height: 400px"] {
         height: 225px !important;
-        margin-bottom: 0.75rem !important;
     }
 
     main section.py-5 .p-4.p-md-5 {
-        padding: 1.15rem !important;
+        padding: var(--m-card-padding) !important;
     }
 
     main section.py-5 .p-4.p-md-5 h3 {
-        font-size: 1.15rem !important;
+        font-size: var(--m-text-card-title) !important;
         margin-bottom: 0.65rem !important;
     }
 
     main section.py-5 .p-4.p-md-5 .text-secondary[style*="font-size: 1.05rem"] {
-        font-size: 0.9rem !important;
+        font-size: var(--m-text-body) !important;
         line-height: 1.65 !important;
     }
 
     main section.py-5 .sticky-lg-top.p-4 {
-        padding: 1.15rem !important;
+        padding: var(--m-card-padding) !important;
     }
 
     main section.py-5 .sticky-lg-top h2.fs-3 {
-        font-size: 1.25rem !important;
+        font-size: var(--m-text-content-title) !important;
+    }
+
+    .room-search-input {
+        font-size: var(--m-text-body);
+        min-height: var(--m-control-height);
     }
 }

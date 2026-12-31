@@ -7,7 +7,8 @@ use Illuminate\Console\Command;
 
 class RefreshGlossaryCache extends Command
 {
-    protected $signature   = 'glossary:refresh';
+    protected $signature = 'glossary:refresh';
+
     protected $description = 'Validasi file JSON kamus medis lokal (per locale)';
 
     public function handle(HospitalApiService $apiService): int
@@ -28,6 +29,7 @@ class RefreshGlossaryCache extends Command
 
         if ($total === 0) {
             $this->error('Kamus Medis Elisabeth saat ini sedang kami siapkan... Mohon tunggu informasi lebih lanjut dari kami..');
+
             return self::FAILURE;
         }
 

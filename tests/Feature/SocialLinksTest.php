@@ -19,8 +19,6 @@ class SocialLinksTest extends TestCase
             'rsapi.medin_consid' => 'MEDIN-CONS',
             'rsapi.medin_secretkey' => 'medin-secret',
             'rsapi.cache_ttl.specialty' => 3600,
-            'database.connections.sqlsrv.host' => '',
-            'database.connections.sqlsrv.database' => '',
             'cache.default' => 'array',
         ]);
 

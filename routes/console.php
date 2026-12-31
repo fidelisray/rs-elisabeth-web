@@ -17,19 +17,15 @@ Artisan::command('inspire', function () {
 
 // 1. Fetch Data Dokter (Jadwal, Unit, Spesialisasi)
 // Karena jadwal dokter bisa berubah sewaktu-waktu, kita set tiap jam.
-Schedule::command('dokter:fetch-all')
+// --force diperlukan agar cache per spesialisasi (TTL 1 jam) tidak membuat jadwal basi sampai 2 jam.
+Schedule::command('dokter:fetch-all --force')
     ->when(fn () => config('rsapi.enabled', true))
     ->hourly()
     ->withoutOverlapping();
 
-// 1b. Sinkronisasi referensi poliklinik RegOnline ke cache dan snapshot lokal tiap jam.
+// 1b. Sinkronisasi referensi poliklinik RegOnline dari CMS API ke cache dan snapshot lokal tiap jam.
 Schedule::command('dokter:sync-poli-ref')
-    ->when(function (): bool {
-        $connection = (string) config('services.regonline.poli_db_connection', 'sqlsrv');
-
-        return trim((string) config("database.connections.{$connection}.host", '')) !== ''
-            && trim((string) config("database.connections.{$connection}.database", '')) !== '';
-    })
+    ->when(fn (): bool => trim((string) config('cms_api.base_url', '')) !== '')
     ->hourly()
     ->withoutOverlapping();
 

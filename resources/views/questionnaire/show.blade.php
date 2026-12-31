@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     @include('components.seo-meta', ['title' => __($title) . ' - RS St. Elisabeth Semarang'])
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     @vite([
+        'resources/css/vendor.css',
         'resources/css/footer.css',
         'resources/js/components/back-to-top.js',
         'resources/css/style.css',
@@ -20,7 +20,7 @@
 
     @include('components.navbar')
 
-    <main class="questionnaire-page-wrapper">
+    <main id="main-content" tabindex="-1" class="questionnaire-page-wrapper">
 
         @include('components.hero-section', [
             'badgeIcon' => $badgeIcon,
@@ -58,7 +58,7 @@
                                 </a>
                                 <a href="{{ url('/') }}" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold d-inline-flex align-items-center justify-content-center gap-2 questionnaire-success-btn">
                                     <img
-                                        src="{{ Vite::asset('resources/images/web-icon.webp') }}"
+                                        src="{{ Vite::asset('resources/images/web-icon-256.webp') }}"
                                         alt=""
                                         width="22"
                                         height="22"
@@ -73,7 +73,7 @@
                         {{-- FORMULIR PENGISIAN --}}
                         @else
                         @php
-                            $fieldMeta = \App\Support\QuestionnaireDefinition::fieldMetadata($type, $suggestionPrompt ?? null);
+                            $fieldMeta = \App\Support\QuestionnaireDefinition::fieldMetadata($type, $suggestionPrompt ?? null, $questions);
                         @endphp
                         <div class="questionnaire-main-card">
 
@@ -82,7 +82,7 @@
                             <div class="alert alert-danger alert-dismissible fade show rounded-3 mb-4" role="alert">
                                 <i class="fa-solid fa-circle-exclamation me-2"></i>
                                 {{ session('questionnaire_error') }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ __('Tutup') }}"></button>
                             </div>
                             @endif
 
@@ -94,7 +94,7 @@
                                 tabindex="-1"
                                 data-label-question-prefix="{{ __('Pertanyaan') }}"
                                 data-label-default-required="{{ __('Mohon pilih salah satu penilaian pada pertanyaan ini.') }}"
-                                data-label-suggestions-required="{{ __('Mohon tuliskan saran atau masukan Anda untuk peningkatan layanan rawat jalan kami.') }}"
+                                data-label-suggestions-required="{{ \App\Support\QuestionnaireDefinition::suggestionRequiredReason($type) }}"
                                 data-label-suggestions-min="{{ __('Saran atau masukan minimal memuat :min karakter.', ['min' => 3]) }}"
                             >
                                 <div class="questionnaire-error-summary-header">
@@ -159,6 +159,7 @@
                                     <label for="hp_website">Leave this empty</label>
                                     <input type="text" name="hp_website" id="hp_website" tabindex="-1" autocomplete="off">
                                     <input type="hidden" name="questionnaire_type" value="{{ $type }}">
+                                    <input type="hidden" name="source" value="{{ old('source', $submissionSource ?? 'web_public') }}">
                                 </div>
 
                                 <!-- BAGIAN 1: PROFIL RESPONDEN -->
@@ -178,11 +179,11 @@
                                         data-question-title="{{ __('Berapakah usia anda?') }}"
                                         data-required-reason="{{ __('Mohon pilih kelompok usia Anda.') }}"
                                     >
-                                        <div class="question-text">
+                                        <div class="question-text" id="question_age_group">
                                             <span class="question-number-badge">A</span>
-                                            {{ __('Berapakah usia anda?') }} <span class="text-danger">*</span>
+                                            {{ __('Berapakah usia anda?') }}&nbsp;<span class="text-danger">*</span>
                                         </div>
-                                        <div class="demography-pill-group">
+                                        <div class="demography-pill-group" role="radiogroup" aria-labelledby="question_age_group" aria-describedby="error_age_group" aria-required="true">
                                             @foreach($demographics['age_groups'] as $age)
                                             <label class="demography-pill-label">
                                                 <input type="radio" 
@@ -192,12 +193,12 @@
                                                        {{ old('age_group') === $age ? 'checked' : '' }} 
                                                        required>
                                                 <span class="demography-pill-btn">
-                                                    <i class="fa-regular fa-circle-dot"></i> {{ __($age) }}
+                                                    {{ __($age) }}
                                                 </span>
                                             </label>
                                             @endforeach
                                         </div>
-                                        <div class="questionnaire-inline-error text-danger small mt-2 {{ $errors->has('age_group') ? '' : 'd-none' }}" data-inline-error="age_group">
+                                        <div id="error_age_group" class="questionnaire-inline-error text-danger small mt-2 {{ $errors->has('age_group') ? '' : 'd-none' }}" data-inline-error="age_group">
                                             <i class="fa-solid fa-circle-exclamation me-1" aria-hidden="true"></i>
                                             <span class="inline-error-text">{{ $errors->first('age_group') }}</span>
                                         </div>
@@ -213,11 +214,11 @@
                                         data-question-title="{{ __('Apakah jenis kelamin anda?') }}"
                                         data-required-reason="{{ __('Mohon pilih jenis kelamin Anda.') }}"
                                     >
-                                        <div class="question-text">
+                                        <div class="question-text" id="question_gender">
                                             <span class="question-number-badge">B</span>
-                                            {{ __('Apakah jenis kelamin anda?') }} <span class="text-danger">*</span>
+                                            {{ __('Apakah jenis kelamin anda?') }}&nbsp;<span class="text-danger">*</span>
                                         </div>
-                                        <div class="demography-pill-group">
+                                        <div class="demography-pill-group" role="radiogroup" aria-labelledby="question_gender" aria-describedby="error_gender" aria-required="true">
                                             @foreach($demographics['genders'] as $gen)
                                             <label class="demography-pill-label">
                                                 <input type="radio" 
@@ -227,12 +228,12 @@
                                                        {{ old('gender') === $gen ? 'checked' : '' }} 
                                                        required>
                                                 <span class="demography-pill-btn">
-                                                    <i class="fa-regular fa-circle-dot"></i> {{ __($gen) }}
+                                                    {{ __($gen) }}
                                                 </span>
                                             </label>
                                             @endforeach
                                         </div>
-                                        <div class="questionnaire-inline-error text-danger small mt-2 {{ $errors->has('gender') ? '' : 'd-none' }}" data-inline-error="gender">
+                                        <div id="error_gender" class="questionnaire-inline-error text-danger small mt-2 {{ $errors->has('gender') ? '' : 'd-none' }}" data-inline-error="gender">
                                             <i class="fa-solid fa-circle-exclamation me-1" aria-hidden="true"></i>
                                             <span class="inline-error-text">{{ $errors->first('gender') }}</span>
                                         </div>
@@ -248,11 +249,11 @@
                                         data-question-title="{{ __('Apakah cara bayar yang anda gunakan untuk melakukan pemeriksaan di Rumah Sakit ST. Elisabeth Semarang saat ini?') }}"
                                         data-required-reason="{{ __('Mohon pilih cara bayar yang Anda gunakan.') }}"
                                     >
-                                        <div class="question-text">
+                                        <div class="question-text" id="question_payment_method">
                                             <span class="question-number-badge">C</span>
-                                            {{ __('Apakah cara bayar yang anda gunakan untuk melakukan pemeriksaan di Rumah Sakit ST. Elisabeth Semarang saat ini?') }} <span class="text-danger">*</span>
+                                            {{ __('Apakah cara bayar yang anda gunakan untuk melakukan pemeriksaan di Rumah Sakit ST. Elisabeth Semarang saat ini?') }}&nbsp;<span class="text-danger">*</span>
                                         </div>
-                                        <div class="demography-pill-group">
+                                        <div class="demography-pill-group" role="radiogroup" aria-labelledby="question_payment_method" aria-describedby="error_payment_method" aria-required="true">
                                             @foreach($demographics['payments'] as $pay)
                                             <label class="demography-pill-label">
                                                 <input type="radio" 
@@ -262,12 +263,12 @@
                                                        {{ old('payment_method') === $pay ? 'checked' : '' }} 
                                                        required>
                                                 <span class="demography-pill-btn">
-                                                    <i class="fa-regular fa-circle-dot"></i> {{ __($pay) }}
+                                                    {{ __($pay) }}
                                                 </span>
                                             </label>
                                             @endforeach
                                         </div>
-                                        <div class="questionnaire-inline-error text-danger small mt-2 {{ $errors->has('payment_method') ? '' : 'd-none' }}" data-inline-error="payment_method">
+                                        <div id="error_payment_method" class="questionnaire-inline-error text-danger small mt-2 {{ $errors->has('payment_method') ? '' : 'd-none' }}" data-inline-error="payment_method">
                                             <i class="fa-solid fa-circle-exclamation me-1" aria-hidden="true"></i>
                                             <span class="inline-error-text">{{ $errors->first('payment_method') }}</span>
                                         </div>
@@ -296,11 +297,11 @@
                                         data-question-title="{{ $qTranslated }}"
                                         data-required-reason="{{ __('Mohon pilih salah satu penilaian pada pertanyaan ini.') }}"
                                     >
-                                        <div class="question-text">
+                                        <div class="question-text" id="question_{{ $qName }}">
                                             <span class="question-number-badge">{{ $qNumber }}</span>
-                                            {{ $qTranslated }} <span class="text-danger">*</span>
+                                            {{ $qTranslated }}&nbsp;<span class="text-danger">*</span>
                                         </div>
-                                        <div class="rating-pill-group">
+                                        <div class="rating-pill-group" role="radiogroup" aria-labelledby="question_{{ $qName }}" aria-describedby="error_{{ $qName }}" aria-required="true">
                                             @foreach($scales[$q['scale']] as $scaleOpt)
                                             <label class="rating-pill-label">
                                                 <input type="radio" 
@@ -315,7 +316,7 @@
                                             </label>
                                             @endforeach
                                         </div>
-                                        <div class="questionnaire-inline-error text-danger small mt-2 {{ $errors->has($qName) ? '' : 'd-none' }}" data-inline-error="{{ $qName }}">
+                                        <div id="error_{{ $qName }}" class="questionnaire-inline-error text-danger small mt-2 {{ $errors->has($qName) ? '' : 'd-none' }}" data-inline-error="{{ $qName }}">
                                             <i class="fa-solid fa-circle-exclamation me-1" aria-hidden="true"></i>
                                             <span class="inline-error-text">{{ $errors->first($qName) }}</span>
                                         </div>
@@ -336,7 +337,7 @@
                                     data-is-required="{{ $isSuggestionRequired ? '1' : '0' }}"
                                     data-question-badge="{{ __('Saran & Masukan') }}"
                                     data-question-title="{{ __($suggestionPrompt) }}"
-                                    data-required-reason="{{ __('Mohon tuliskan saran atau masukan Anda untuk peningkatan layanan rawat jalan kami.') }}"
+                                    data-required-reason="{{ \App\Support\QuestionnaireDefinition::suggestionRequiredReason($type) }}"
                                 >
                                     <label for="suggestions" class="question-text d-block">
                                         {{ __($suggestionPrompt) }}
@@ -355,7 +356,7 @@
                                               {{ $isSuggestionRequired ? 'required' : '' }}>{{ old('suggestions') }}</textarea>
                                     <div class="d-flex justify-content-between align-items-center mt-1">
                                         @if($isSuggestionRequired)
-                                        <small class="text-muted">{{ __('Wajib diisi untuk membantu kami mengevaluasi layanan rawat jalan.') }}</small>
+                                        <small class="text-muted">{{ $type === 'rawat-jalan' ? __('Wajib diisi untuk membantu kami mengevaluasi layanan rawat jalan.') : __('Wajib diisi untuk membantu kami mengevaluasi layanan.') }}</small>
                                         @else
                                         <small class="text-muted">{{ __('Masukan Anda akan menjadi bahan pertimbangan utama kami.') }}</small>
                                         @endif
@@ -398,10 +399,13 @@
 
     @include('components.footer')
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9HjB+Zp6Gvpepeco+dpeP4bF+rPz5mJ5+F5u5b5Fk5b5Fk5b5" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/js/all.min.js" crossorigin="anonymous"></script>
+    @vite([
+        'resources/js/vendor.js',
+        'resources/js/navbar/navbar.js',
+        'resources/js/navbar/navbar-dropdown.js',
+    ])
 
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         document.addEventListener('DOMContentLoaded', function () {
             const form = document.getElementById('patientQuestionnaireForm');
             if (!form) return;

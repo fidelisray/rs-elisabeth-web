@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
   <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1">
       @include('components.seo-meta', ['title' => 'RS St. Elisabeth Semarang'])
-      <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
       @vite([
+        'resources/css/vendor.css',
         'resources/css/footer.css',
         'resources/css/style.css',
         'resources/css/btn-accent.css',
@@ -17,19 +17,25 @@
         'resources/css/app-section.css',
         'resources/css/top-bar.css',
         'resources/css/promo-banner.css',
+        'resources/css/promotions.css',
         'resources/css/customer-info-section.css',
         'resources/css/faq-section.css'
       ])
   </head>
   <body>
+    @if (!empty($previewMeta['is_preview']))
+        @include('components.preview-banner', ['previewMeta' => $previewMeta])
+    @endif
 
     @include('components.navbar')
 
-    <main class="home-canvas">
+    <main id="main-content" tabindex="-1" class="home-canvas">
         <h1 class="visually-hidden">Rumah Sakit Santa Elisabeth Semarang</h1>
 
         <!-- Modern Promo Banner Section (Hero Baru) -->
-        <section id="promo-banner-section">
+        <section id="promo-banner-section" class="position-relative">
+            <x-thematic-ornaments zone="hero-corners" />
+            <x-thematic-snow-layer placement="home-hero" />
             <div id="promo-banner-carousel" class="carousel slide" data-bs-ride="carousel">
 
                 {{-- ===== INDIKATOR SLIDE (Dinamis dari CMS) ===== --}}
@@ -58,7 +64,7 @@
                     @empty
                     {{-- Fallback: Tampilkan Default Hero Banner jika data CMS sedang kosong --}}
                     <div class="carousel-item active">
-                        <div class="d-flex flex-column align-items-center justify-content-center text-center px-4" style="min-height: 420px; background: linear-gradient(135deg, var(--primary-color, #008fd7) 0%, var(--secondary-darker-color, #1a2740) 100%); position: relative; overflow: hidden;">
+                        <div class="home-fallback-banner d-flex flex-column align-items-center justify-content-center text-center px-4" style="min-height: 420px; background: linear-gradient(135deg, var(--primary-color, #008fd7) 0%, var(--secondary-darker-color, #1a2740) 100%); position: relative; overflow: hidden;">
                             <!-- Watermark Ikon -->
                             <div class="position-absolute top-50 start-50 translate-middle" style="opacity: 0.03; pointer-events: none;">
                                 <i class="fa-solid fa-house-medical" style="font-size: 30rem; color: #ffffff;"></i>
@@ -98,43 +104,58 @@
         <section id="quick-access" class="py-0">
             <div class="container quick-access-container">
                 <div class="row g-0 quick-access-options">
-                    <div class="col-6 col-md-3 quick-access-option-1">
+                    <div class="col-12 col-md-3 quick-access-option-1">
                         <a href="{{{ route('dokter.index') }}}" class="text-decoration-none h-100">
                             <div class="card card-doctor h-100 border-0 rounded-0 shadow-sm">
-                                <div class="card-body d-flex flex-column text-center align-items-center justify-content-center text-white py-4 py-md-5">
-                                    <i class="fa-solid fa-user-doctor doctor-icon mb-2 mb-md-3"></i>
-                                    <h5 class="fw-bold m-0 text-white fs-6 fs-md-5">{{ __('Cari Dokter') }}</h5>
+                                <div class="card-body d-flex flex-md-column text-start text-md-center align-items-center justify-content-md-center text-white py-md-5">
+                                    <i class="fa-solid fa-user-doctor doctor-icon mb-md-3" aria-hidden="true"></i>
+                                    <div class="quick-access-text">
+                                        <h5 class="fw-bold m-0 text-white fs-6 fs-md-5">{{ __('Cari Dokter') }}</h5>
+                                        <p class="quick-access-desc mb-0 d-md-none">{{ __('Lihat profil & jadwal praktik') }}</p>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right quick-access-arrow d-md-none" aria-hidden="true"></i>
                                 </div>
                             </div>
                         </a>
                     </div>
-                    <div class="col-6 col-md-3 quick-access-option-2">
-                        <a href="https://regonline.rs-elisabeth.com" class="text-decoration-none h-100">
+                    <div class="col-12 col-md-3 quick-access-option-2">
+                        <a href="{{ config('services.regonline.base_url') }}" class="text-decoration-none h-100">
                             <div class="card card-appointment h-100 border-0 rounded-0 shadow-sm">
-                                <div class="card-body d-flex flex-column text-center align-items-center justify-content-center text-white py-4 py-md-5">
-                                    <i class="fa-regular fa-calendar appointment-icon mb-2 mb-md-3"></i>
-                                    <h5 class="fw-bold m-0 text-white fs-6 fs-md-5">{{ __('Buat Janji') }}</h5>
+                                <div class="card-body d-flex flex-md-column text-start text-md-center align-items-center justify-content-md-center text-white py-md-5">
+                                    <i class="fa-regular fa-calendar appointment-icon mb-md-3" aria-hidden="true"></i>
+                                    <div class="quick-access-text">
+                                        <h5 class="fw-bold m-0 text-white fs-6 fs-md-5">{{ __('Buat Janji') }}</h5>
+                                        <p class="quick-access-desc mb-0 d-md-none">{{ __('Daftar pemeriksaan online') }}</p>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right quick-access-arrow d-md-none" aria-hidden="true"></i>
                                 </div>
                             </div>
                         </a>
                     </div>
-                    <div class="col-6 col-md-3 quick-access-option-3">
-                        <a href="https://wa.me/{{ config('services.whatsapp.number') }}?text={{ urlencode(__('Halo, saya ingin membuat janji temu')) }}" class="text-decoration-none h-100">
+                    <div class="col-12 col-md-3 quick-access-option-3">
+                        <a href="https://wa.me/{{ config('services.whatsapp.number') }}?text={{ urlencode(__('Halo, saya ingin membuat janji temu')) }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none h-100">
                             <div class="card card-contact h-100 border-0 rounded-0 shadow-sm">
-                                <div class="card-body d-flex flex-column text-center align-items-center justify-content-center text-white py-4 py-md-5">
-                                    <i class="fa-brands fa-whatsapp whatsapp-icon mb-2 mb-md-3"></i>
-                                    <h5 class="fw-bold m-0 text-white fs-6 fs-md-5">{{ __('Hubungi Kami') }}</h5>
+                                <div class="card-body d-flex flex-md-column text-start text-md-center align-items-center justify-content-md-center text-white py-md-5">
+                                    <i class="fa-brands fa-whatsapp whatsapp-icon mb-md-3" aria-hidden="true"></i>
+                                    <div class="quick-access-text">
+                                        <h5 class="fw-bold m-0 text-white fs-6 fs-md-5">{{ __('Hubungi Kami') }}</h5>
+                                        <p class="quick-access-desc mb-0 d-md-none">{{ __('Tanya petugas via WhatsApp') }}</p>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right quick-access-arrow d-md-none" aria-hidden="true"></i>
                                 </div>
                             </div>
                         </a>
                     </div>
-                    <div class="col-6 col-md-3 quick-access-option-4">
+                    <div class="col-12 col-md-3 quick-access-option-4">
                         <a href="{{{ route('glossary.index') }}}" class="text-decoration-none h-100">
                             <div class="card card-emergency h-100 border-0 rounded-0 shadow-sm">
-                                <div class="card-body d-flex flex-column text-center align-items-center justify-content-center text-white py-4 py-md-5">
-                                    <i class="fa-solid fa-book-medical glossary-icon mb-2 mb-md-3"></i>
-                                    <h5 class="fw-bold m-0 text-white fs-6 fs-md-5">{{ __('Kamus Medis') }}</h5>
-                                    <p class="mb-0 mt-1 mt-md-2 opacity-75 small d-none d-md-block">{{ __('Temukan penyakit & istilah medis') }}</p>
+                                <div class="card-body d-flex flex-md-column text-start text-md-center align-items-center justify-content-md-center text-white py-md-5">
+                                    <i class="fa-solid fa-book-medical glossary-icon mb-md-3" aria-hidden="true"></i>
+                                    <div class="quick-access-text">
+                                        <h5 class="fw-bold m-0 text-white fs-6 fs-md-5">{{ __('Kamus Medis') }}</h5>
+                                        <p class="quick-access-desc mb-0 mt-md-2 small">{{ __('Temukan penyakit & istilah medis') }}</p>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right quick-access-arrow d-md-none" aria-hidden="true"></i>
                                 </div>
                             </div>
                         </a>
@@ -186,7 +207,7 @@
                         </div>
                         <div class="about-cta-wrapper mt-4 pt-1">
                             <a href="{{ route('tentang-kami.index') }}" class="btn-about-explore">
-                                <span>{{ __('Pelajari Selengkapnya Tentang Kami') }}</span>
+                                <span>{{ __('Sejarah dan Komitmen Pelayanan Kami') }}</span>
                                 <i class="fa-solid fa-arrow-right"></i>
                             </a>
                         </div>
@@ -195,7 +216,11 @@
                         <div class="about-visual-wrapper">
                             <div class="about-glow-aura"></div>
                             <div class="about-img-frame">
-                                <img src="{{ Vite::asset('resources/images/feature.jfif') }}" class="img-fluid about-main-img" alt="{{ __('Fasilitas RS St. Elisabeth Semarang') }}">
+                                <img src="{{ Vite::asset('resources/images/feature-1200.webp') }}"
+                                     srcset="{{ Vite::asset('resources/images/feature-640.webp') }} 640w, {{ Vite::asset('resources/images/feature-1200.webp') }} 1200w"
+                                     sizes="(max-width: 991.98px) 100vw, 50vw"
+                                     width="1200" height="1200" loading="lazy"
+                                     class="img-fluid about-main-img" alt="{{ __('Fasilitas RS St. Elisabeth Semarang') }}">
                             </div>
                             <!-- Floating Badge 1: Akreditasi Paripurna KARS -->
                             <div class="about-floating-badge badge-akreditasi">
@@ -250,10 +275,10 @@
                                 <div class="col-md-6 text-center facility-img-wrapper">
                                     <img src="{{ $facility->image_url ?? asset('images/placeholder.jpg') }}" class="w-100 h-100 object-fit-cover" alt="{{ $facility->name }}">
                                 </div>
-                                <div class="col-md-6 p-4 p-md-5">
+                                <div class="col-md-6 p-4 p-md-5 facility-content">
                                     <span class="badge bg-warning text-dark mb-3 px-3 py-2 rounded-pill fw-bold">{{ $facility->category ?? 'Featured' }}</span>
                                     <h3 class="fw-bold" style="color: var(--secondary-color);">{{ $facility->name }}</h3>
-                                    <p class="text-muted fs-5 mt-3">{{ $facility->short_description ?? \Illuminate\Support\Str::limit(strip_tags($facility->description ?? ''), 150) }}</p>
+                                    <p class="text-muted fs-5 mt-3">{{ $facility->short_description ?? \App\Support\RichTextSanitizer::toPlainText($facility->description, 150) }}</p>
                                     <div class="mt-4">
                                         <a href="{{ route('facilities.index') }}#facility-{{ $facility->slug ?? $facility->id }}" class="btn btn-outline-primary rounded-pill px-4 fw-bold">{{ __('Selengkapnya') }} <i class="fas fa-arrow-right ms-2"></i></a>
                                     </div>
@@ -282,7 +307,7 @@
         <section id="home-hero">
             <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-pause="false">
                 <div class="carousel-inner">
-                    <div class="carousel-item active hero-bg-image" style="background-image: url('{{ Vite::asset('resources/images/hero-v2.png') }}');"></div>
+                    <div class="carousel-item active hero-bg-image" style="background-image: url('{{ Vite::asset('resources/images/hero.webp') }}');"></div>
                 </div>
             </div>
 
@@ -375,33 +400,10 @@
                 <div class="divider"></div>
             </div>
             <div class="container pb-5">
-                <div class="row g-4 justify-content-center" id="promoTrack">
+                <div class="row g-4 justify-content-center promo-page" id="promoTrack">
                     @forelse($promotions as $promo)
-                        @php
-                            $promoImg = !empty($promo->image_url) ? $promo->image_url : asset('images/placeholder.jpg');
-                            $promoTitle = $promo->title ?? __('Promo');
-                            $promoDesc = $promo->description ?? __('Penawaran spesial dari RS St. Elisabeth Semarang.');
-                        @endphp
                         <div class="col-md-6 col-lg-4">
-                            <div class="promo-card" 
-                                 data-bs-toggle="modal" 
-                                 data-bs-target="#promoModal" 
-                                 data-title="{{ $promoTitle }}" 
-                                 data-desc="{{ $promoDesc }}" 
-                                 data-img="{{ $promoImg }}">
-                                <div class="card h-100">
-                                    <div class="promo-img-wrapper">
-                                        <img src="{{ $promoImg }}" class="card-img-top promo-card-img" alt="{{ $promoTitle }}" loading="lazy">
-                                    </div>
-                                    <div class="card-body d-flex flex-column p-4">
-                                        <h5 class="card-title fw-bold text-primary mb-2" style="text-transform: capitalize;">{{ $promoTitle }}</h5>
-                                        <p class="card-text text-muted small flex-grow-1">{{ Str::limit($promo->excerpt ?? strip_tags($promoDesc), 90) }}</p>
-                                        <div class="mt-3 text-end">
-                                            <span class="text-secondary fw-semibold small">{{ __('Lihat Detail') }} <i class="fa-solid fa-arrow-right ms-1"></i></span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            <x-promotions.promo-card :promotion="$promo" />
                         </div>
                     @empty
                     <div class="col-12">
@@ -417,10 +419,10 @@
             </div>
 
             <!-- Modal Promotion -->
-            <div class="modal fade" id="promoModal" tabindex="-1" aria-labelledby="promoModalLabel" aria-hidden="true">
+            <div class="modal fade" id="promoModal" tabindex="-1" aria-labelledby="promoModalTitle" aria-hidden="true">
                 <div class="modal-dialog modal-dialog-centered modal-xl">
                     <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-                        <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-3 bg-white p-2 rounded-circle shadow-sm" data-bs-dismiss="modal" aria-label="{{ __('Tutup') }}" style="opacity: 0.9;"></button>
+                        <button type="button" class="btn-close position-absolute top-0 end-0 m-3 z-3 bg-white p-3 p-md-2 rounded-circle shadow-sm" data-bs-dismiss="modal" aria-label="{{ __('Tutup') }}" style="opacity: 0.9;"></button>
                         <div class="modal-body p-0">
                             <div class="row g-0">
                                 <!-- Bagian Kiri: Gambar Promo -->
@@ -436,7 +438,7 @@
                                     <div class="mt-auto border-top pt-4">
                                         <p class="text-muted fw-semibold mb-3">{{ __('Dapatkan penawaran ini sekarang!') }}</p>
                                         <div class="d-flex flex-wrap gap-2">
-                                            <a href="https://wa.me/{{ config('services.whatsapp.number') }}" target="_blank" class="btn btn-success px-4 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center flex-grow-1 justify-content-center">
+                                            <a id="promoModalWaBtn" href="https://wa.me/{{ config('services.whatsapp.number') }}" target="_blank" rel="noopener noreferrer" class="btn btn-success px-4 py-2 rounded-pill fw-bold shadow-sm d-flex align-items-center flex-grow-1 justify-content-center">
                                                 <i class="fa-brands fa-whatsapp fs-5 me-2"></i> {{ __('Hubungi Kami') }}
                                             </a>
                                             <button type="button" class="btn btn-light px-4 py-2 rounded-pill fw-semibold flex-grow-0" data-bs-dismiss="modal">{{ __('Tutup') }}</button>
@@ -472,7 +474,7 @@
                         <div class="news-card h-100">
                             <div class="news-card-img-wrapper">
                                 <a href="{{ $articleUrl }}" aria-label="{{ $item->title }}">
-                                    <img src="{{ $item->image_url ?? Vite::asset('resources/images/hero-v2.png') }}" class="news-card-img" alt="{{ $item->title }}" loading="lazy">
+                                    <img src="{{ $item->image_url ?? Vite::asset('resources/images/hero-960.webp') }}" class="news-card-img" alt="{{ $item->title }}" loading="lazy">
                                 </a>
                             </div>
                             <div class="news-card-body">
@@ -486,7 +488,7 @@
                                 <a href="{{ $articleUrl }}">
                                     <h3 class="news-title">{{ $item->title }}</h3>
                                 </a>
-                                <p class="news-excerpt">{{ Str::limit(strip_tags($item->excerpt ?? $item->content ?? ''), 95) }}</p>
+                                <p class="news-excerpt">{{ \App\Support\RichTextSanitizer::toPlainText($item->excerpt ?? $item->content, 95) }}</p>
                                 <a href="{{ $articleUrl }}" class="news-read-more">
                                     {{ __('Baca Selengkapnya') }} <i class="fa-solid fa-arrow-right"></i>
                                 </a>
@@ -528,7 +530,7 @@
                         <div class="news-card h-100">
                             <div class="news-card-img-wrapper">
                                 <a href="{{ $newsUrl }}" aria-label="{{ $item->title }}">
-                                    <img src="{{ $item->image_url ?? Vite::asset('resources/images/hero-v2.png') }}" class="news-card-img" alt="{{ $item->title }}" loading="lazy">
+                                    <img src="{{ $item->image_url ?? Vite::asset('resources/images/hero-960.webp') }}" class="news-card-img" alt="{{ $item->title }}" loading="lazy">
                                 </a>
                             </div>
                             <div class="news-card-body">
@@ -542,7 +544,7 @@
                                 <a href="{{ $newsUrl }}">
                                     <h3 class="news-title">{{ $item->title }}</h3>
                                 </a>
-                                <p class="news-excerpt">{{ Str::limit(strip_tags($item->excerpt ?? $item->content ?? ''), 95) }}</p>
+                                <p class="news-excerpt">{{ \App\Support\RichTextSanitizer::toPlainText($item->excerpt ?? $item->content, 95) }}</p>
                                 <a href="{{ $newsUrl }}" class="news-read-more">
                                     {{ __('Baca Selengkapnya') }} <i class="fa-solid fa-arrow-right"></i>
                                 </a>
@@ -706,8 +708,8 @@
                                                 </h4>
                                                 <div class="d-flex align-items-center gap-2">
                                                     <span class="faq-guide-badge">{{ __('Portal Web') }}</span>
-                                                    <a href="https://regonline.elisabeth.or.id" target="_blank" rel="noopener noreferrer" class="faq-guide-portal-link ms-2">
-                                                        <i class="fa-solid fa-arrow-up-right-from-square"></i> regonline.elisabeth.or.id
+                                                    <a href="{{ config('services.regonline.base_url') }}" target="_blank" rel="noopener noreferrer" class="faq-guide-portal-link ms-2">
+                                                        <i class="fa-solid fa-arrow-up-right-from-square"></i> {{ parse_url((string) config('services.regonline.base_url'), PHP_URL_HOST) }}
                                                     </a>
                                                 </div>
                                             </div>
@@ -1085,10 +1087,10 @@
                     <div class="col-lg-6">
                         <div class="app-mockup-container">
                             <div class="mobile-frame app-mockup-secondary">
-                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-2.webp') }}" alt="Elisameds Feature">
+                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-2.webp') }}" alt="Elisameds Feature" loading="lazy">
                             </div>
                             <div class="mobile-frame app-mockup-main">
-                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-1.webp') }}" alt="Elisameds Main App">
+                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-1.webp') }}" alt="Elisameds Main App" loading="lazy">
                             </div>
                             
                             <div class="floating-badge">
@@ -1111,7 +1113,7 @@
                         <div class="static-mockup-wrapper">
                             <div class="mockup-glow"></div>
                             <div class="static-mobile-frame">
-                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-2.webp') }}" alt="{{ __('Layanan Digital Terpadu ElisaMeds') }}">
+                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-2.webp') }}" alt="{{ __('Layanan Digital Terpadu ElisaMeds') }}" loading="lazy">
                             </div>
                         </div>
                     </div>
@@ -1122,7 +1124,7 @@
                         <div class="static-mockup-wrapper">
                             <div class="mockup-glow"></div>
                             <div class="static-mobile-frame">
-                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-3.webp') }}" alt="{{ __('Reservasi Dokter Online') }}">
+                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-3.webp') }}" alt="{{ __('Reservasi Dokter Online') }}" loading="lazy">
                             </div>
                         </div>
                     </div>
@@ -1133,7 +1135,7 @@
                         <div class="static-mockup-wrapper">
                             <div class="mockup-glow"></div>
                             <div class="static-mobile-frame">
-                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-4.webp') }}" alt="{{ __('Pantau Antrean Real-Time') }}">
+                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-4.webp') }}" alt="{{ __('Pantau Antrean Real-Time') }}" loading="lazy">
                             </div>
                         </div>
                     </div>
@@ -1144,7 +1146,7 @@
                         <div class="static-mockup-wrapper">
                             <div class="mockup-glow"></div>
                             <div class="static-mobile-frame">
-                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-5.webp') }}" alt="{{ __('Rekam Medis & E-Resep') }}">
+                                <img src="{{ Vite::asset('resources/images/elisameds/elisameds-5.webp') }}" alt="{{ __('Rekam Medis & E-Resep') }}" loading="lazy">
                             </div>
                         </div>
                     </div>
@@ -1156,7 +1158,7 @@
                         <h4 class="elisameds-info-title mb-1 fw-bold"></h4>
                         <p class="elisameds-info-desc text-muted mb-3"></p>
                     </div>
-                    <div class="elisameds-dots-nav d-flex justify-content-center align-items-center gap-2">
+                    <div class="elisameds-dots-nav d-flex justify-content-center align-items-center gap-3 gap-md-2">
                         <button type="button" class="elisameds-dot active" data-target-index="0" aria-label="{{ __('Fitur 1: Layanan Terpadu') }}"></button>
                         <button type="button" class="elisameds-dot" data-target-index="1" aria-label="{{ __('Fitur 2: Reservasi') }}"></button>
                         <button type="button" class="elisameds-dot" data-target-index="2" aria-label="{{ __('Fitur 3: Antrean') }}"></button>
@@ -1170,11 +1172,9 @@
     @include('components.footer')
 
     @include('components.floating-buttons')
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-    <script src="https://kit.fontawesome.com/726e331ad1.js" crossorigin="anonymous"></script>
-    
-
+    <x-thematic-greeting-modal />
     @vite([
+        'resources/js/vendor.js',
         'resources/js/navbar/navbar.js',
         'resources/js/navbar/navbar-dropdown.js',
         'resources/js/promotions/promotions.js',

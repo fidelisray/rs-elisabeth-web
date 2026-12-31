@@ -345,3 +345,23 @@ test('resolves specific question summary metadata and clears field error reactiv
     wizard.clearFieldErrorIfValid(visibleFields[2]);
     assert.deepEqual(wizard.fieldErrors, {});
 });
+
+test('sends what a bot typed into the honeypot even though the form is redrawn before submitting', async (t) => {
+    let honeypot = { value: 'https://spam.example' };
+    const root = { querySelector: (selector) => (selector.includes('hp_website') ? honeypot : null) };
+    const wizard = new DynamicFormWizard(root, { schema: { sections: [] }, submitUrl: '/forms/token/submit' });
+    wizard.render = () => { honeypot = { value: '' }; };
+    wizard.focusFirstAlert = () => {};
+
+    const payloads = [];
+    t.mock.method(globalThis, 'fetch', async (_url, options) => {
+        payloads.push(JSON.parse(options.body));
+        return Response.json({ message: 'Ditolak', errors: { hp_website: ['Spam'] } }, { status: 422 });
+    });
+
+    await wizard.submitForm();
+    await wizard.submitForm();
+
+    // Pengiriman kedua kosong: pasien yang kolom jebakannya terisi autofill browser masih bisa mengirim ulang.
+    assert.deepEqual(payloads.map((payload) => payload.hp_website), ['https://spam.example', '']);
+});

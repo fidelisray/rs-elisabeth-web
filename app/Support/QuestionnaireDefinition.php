@@ -12,6 +12,18 @@ final class QuestionnaireDefinition
         'memadai' => ['Sangat Tidak Memadai', 'Tidak Memadai', 'Memadai', 'Sangat Memadai'],
     ];
 
+    public const DEMOGRAPHIC_OPTIONS = [
+        'age_groups' => ['< 15 tahun', '15 - 64 tahun', '> 64 tahun'],
+        'genders' => ['Laki-laki', 'Perempuan'],
+        'payments' => ['Tunai', 'BPJS Kesehatan', 'Asuransi', 'Jaminan Perusahaan'],
+    ];
+
+    /** Nama isian formulir yang tidak boleh dipakai sebagai kode pertanyaan. */
+    private const RESERVED_FIELDS = [
+        '_token', 'hp_website', 'questionnaire_type', 'source',
+        'age_group', 'gender', 'payment_method', 'suggestions',
+    ];
+
     public const QUESTIONS = [
         'igd' => [
             'speed_triage_arrival' => 'puas', 'triage_efficiency' => 'puas',
@@ -114,33 +126,50 @@ final class QuestionnaireDefinition
         ],
     ];
 
+    /** Kode dari CMS menjadi nama isian dan kunci aturan validasi, jadi titik, wildcard, dan nama khusus ditolak. */
+    public static function isValidQuestionCode(string $code): bool
+    {
+        return preg_match('/^[A-Za-z][A-Za-z0-9_-]{0,99}$/', $code) === 1
+            && ! in_array($code, self::RESERVED_FIELDS, true);
+    }
+
+    public static function suggestionRequiredReason(string $type): string
+    {
+        return $type === 'rawat-jalan'
+            ? __('Mohon tuliskan saran atau masukan Anda untuk peningkatan layanan rawat jalan kami.')
+            : __('Mohon tuliskan saran atau masukan Anda.');
+    }
+
     /**
      * Kembalikan peta metadata terurut untuk seluruh butir pertanyaan kuesioner.
      *
+     * @param  ?list<array{name: string, text: string, scale: string}>  $questions  Pertanyaan dari skema aktif; null memakai definisi lokal
      * @return array<string, array{code: string, badge: string, text: string, card_id: string}>
      */
-    public static function fieldMetadata(string $type, ?string $suggestionPrompt = null): array
+    public static function fieldMetadata(string $type, ?string $suggestionPrompt = null, ?array $questions = null): array
     {
         $meta = [];
+        $questionTexts = $questions !== null
+            ? array_column($questions, 'text', 'name')
+            : self::QUESTION_TEXTS[$type] ?? [];
 
         foreach (self::DEMOGRAPHIC_TEXTS as $field => $info) {
             $meta[$field] = [
                 'code' => $info['code'],
                 'badge' => __('Pertanyaan :number', ['number' => $info['code']]),
                 'text' => __($info['text']),
-                'card_id' => 'card_' . $field,
+                'card_id' => 'card_'.$field,
             ];
         }
 
         $idx = 1;
-        foreach (array_keys(self::QUESTIONS[$type] ?? []) as $code) {
-            $rawText = self::QUESTION_TEXTS[$type][$code] ?? $code;
+        foreach ($questionTexts as $code => $rawText) {
             $numStr = (string) $idx;
             $meta[$code] = [
                 'code' => $numStr,
                 'badge' => __('Pertanyaan :number', ['number' => $numStr]),
                 'text' => __($rawText),
-                'card_id' => 'card_' . $code,
+                'card_id' => 'card_'.$code,
             ];
             $idx++;
         }

@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Services\CmsApiService;
+use App\Services\RegOnlinePoliReferenceService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class CmsWebhookCacheInvalidationTest extends TestCase
@@ -216,6 +219,52 @@ class CmsWebhookCacheInvalidationTest extends TestCase
         $this->assertEquals('news_data', Cache::tags(['cms', 'cms_news'])->get('test_news_key'));
     }
 
+    public function test_successfully_invalidates_poli_references_module_cache_and_service_keys(): void
+    {
+        Config::set('cms_api.base_url', 'https://cms.invalid/api/v1');
+        Config::set('cms_api.cons_id', 'TEST-READER');
+        Config::set('cms_api.secret_key', 'test-secret');
+        Config::set('cms_api.circuit_breaker.failure_threshold', 3);
+        Http::fake(['https://cms.invalid/api/v1/news*' => Http::failedConnection()]);
+
+        $cmsService = app(CmsApiService::class);
+        foreach (range(1, 3) as $ignored) {
+            $cmsService->getNews();
+        }
+        $this->assertTrue($cmsService->isCircuitOpen());
+
+        $fallbackList = [['code' => 'PL-01', 'name' => 'KLINIK ANAK', 'is_active' => true]];
+        Cache::tags(['cms', 'cms_news'])->put('test_news_key', 'news_data', 600);
+        Cache::put(RegOnlinePoliReferenceService::LIST_CACHE_KEY, $fallbackList, 300);
+        Cache::put(RegOnlinePoliReferenceService::CACHE_KEY, ['PL-01'], 300);
+        Cache::forever(RegOnlinePoliReferenceService::LIST_FALLBACK_CACHE_KEY, $fallbackList);
+        Cache::forever(RegOnlinePoliReferenceService::FALLBACK_CACHE_KEY, ['PL-01']);
+
+        $body = [
+            'module' => 'poli_references',
+            'event' => 'content.updated',
+        ];
+        $headers = $this->generateHmacHeaders($body);
+        $response = $this->postJson($this->endpoint, $body, $headers);
+
+        $response->assertStatus(200)
+            ->assertJson([
+                'success' => true,
+                'data' => [
+                    'module' => 'poli_references',
+                    'event' => 'content.updated',
+                    'tags_flushed' => [],
+                ],
+            ]);
+
+        $this->assertFalse($cmsService->isCircuitOpen());
+        $this->assertNull(Cache::get(RegOnlinePoliReferenceService::LIST_CACHE_KEY));
+        $this->assertNull(Cache::get(RegOnlinePoliReferenceService::CACHE_KEY));
+        $this->assertSame($fallbackList, Cache::get(RegOnlinePoliReferenceService::LIST_FALLBACK_CACHE_KEY));
+        $this->assertSame(['PL-01'], Cache::get(RegOnlinePoliReferenceService::FALLBACK_CACHE_KEY));
+        $this->assertEquals('news_data', Cache::tags(['cms', 'cms_news'])->get('test_news_key'));
+    }
+
     public function test_successfully_invalidates_dynamic_forms_module_cache(): void
     {
         Cache::tags(['cms', 'cms_dynamic_forms'])->put('test_dynamic_form_key', 'old_form_schema', 600);
@@ -271,12 +320,12 @@ class CmsWebhookCacheInvalidationTest extends TestCase
     {
         Config::set('cache.default', 'file');
         Cache::store('file')->flush();
-        \Illuminate\Support\Facades\Http::fake([
-            '*' => \Illuminate\Support\Facades\Http::response(['data' => [['id' => 1, 'title' => 'Sample Article']]], 200),
+        Http::fake([
+            '*' => Http::response(['data' => [['id' => 1, 'title' => 'Sample Article']]], 200),
         ]);
 
         try {
-            $service = app(\App\Services\CmsApiService::class);
+            $service = app(CmsApiService::class);
             $articles = $service->getArticles(['id' => 'sample-long-filter-parameter-test']);
             $this->assertNotEmpty($articles);
 

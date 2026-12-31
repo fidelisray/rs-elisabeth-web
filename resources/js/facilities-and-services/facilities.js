@@ -473,14 +473,24 @@ function initFacilitiesShowcase() {
     let initialTarget = null;
 
     if (queryFacility !== "") {
-        const candidateId = queryFacility.startsWith("facility-")
-            ? queryFacility
-            : `facility-${queryFacility}`;
-        const matchingBtn = facilityButtons.find(
-            (btn) => btn.getAttribute("data-target") === candidateId
-        );
+        const normalizedSlug = queryFacility.startsWith("facility-")
+            ? queryFacility.slice("facility-".length)
+            : queryFacility;
+        const candidateId = `facility-${normalizedSlug}`;
+        const matchingBtn = facilityButtons.find((btn) => {
+            if (btn.getAttribute("data-target") === candidateId) {
+                return true;
+            }
+
+            const altSlugs = (btn.getAttribute("data-alt-slugs") || "")
+                .split("|")
+                .map((s) => s.trim())
+                .filter(Boolean);
+
+            return altSlugs.includes(normalizedSlug);
+        });
         if (matchingBtn) {
-            initialTarget = candidateId;
+            initialTarget = matchingBtn.getAttribute("data-target");
         }
     }
 

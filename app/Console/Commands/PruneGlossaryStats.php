@@ -27,7 +27,8 @@ class PruneGlossaryStats extends Command
                 ->where('stat_date', '<', $cutoffDate)
                 ->delete();
         } catch (\Throwable $e) {
-            $this->error('Gagal menghapus data statistik kamus medis: ' . $e->getMessage());
+            $this->error('Gagal menghapus data statistik kamus medis: '.$e->getMessage());
+
             return self::FAILURE;
         }
 

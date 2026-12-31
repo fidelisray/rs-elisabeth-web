@@ -24,15 +24,13 @@ class DokterPageAndCmsSyncTest extends TestCase
             'rsapi.medin_consid' => 'MEDIN-CONS',
             'rsapi.medin_secretkey' => 'medin-secret',
             'rsapi.cache_ttl.specialty' => 3600,
-            'cms_api.base_url' => 'https://cms.invalid/api/v1/cms',
+            'cms_api.base_url' => 'https://cms.invalid/api/v1',
             'cms_api.cons_id' => 'TEST-READER',
             'cms_api.secret_key' => 'test-secret',
             'cms_api.webhook.enabled' => true,
             'cms_api.webhook.cons_id' => $this->webhookConsId,
             'cms_api.webhook.secret_key' => $this->webhookSecretKey,
             'cms_api.webhook.tolerance_seconds' => 300,
-            'database.connections.sqlsrv.host' => '',
-            'database.connections.sqlsrv.database' => '',
             'cache.default' => 'array',
         ]);
 
@@ -108,7 +106,7 @@ class DokterPageAndCmsSyncTest extends TestCase
         ], 3600);
 
         Http::fake([
-            'https://cms.invalid/api/v1/cms/doctors*' => Http::response([
+            'https://cms.invalid/api/v1/doctors*' => Http::response([
                 'data' => [
                     [
                         'paramedic_code' => '0011223344',
@@ -147,7 +145,7 @@ class DokterPageAndCmsSyncTest extends TestCase
         ], 3600);
 
         Http::fake([
-            'https://cms.invalid/api/v1/cms/doctors*' => Http::sequence()
+            'https://cms.invalid/api/v1/doctors*' => Http::sequence()
                 ->push([
                     'data' => [
                         ['paramedic_code' => 'DOC-1', 'name' => 'dr. Satu', 'is_active' => true],
@@ -201,7 +199,7 @@ class DokterPageAndCmsSyncTest extends TestCase
         ], 3600);
 
         Http::fake([
-            'https://cms.invalid/api/v1/cms/doctors*' => Http::response([], 503),
+            'https://cms.invalid/api/v1/doctors*' => Http::response([], 503),
         ]);
 
         $this->getJson('/dokter/all-dokter', ['X-Requested-With' => 'XMLHttpRequest'])
@@ -212,11 +210,6 @@ class DokterPageAndCmsSyncTest extends TestCase
 
     public function test_dokter_page_embeds_poli_references_and_segmented_filter_tabs(): void
     {
-        config([
-            'database.connections.sqlsrv.host' => '',
-            'database.connections.sqlsrv.database' => '',
-        ]);
-
         Cache::put(RegOnlinePoliReferenceService::LIST_CACHE_KEY, [
             ['code' => 'PL-31', 'name' => 'KLINIK ELISABETH BEDAH', 'is_active' => true],
             ['code' => 'PL-27', 'name' => 'KLINIK UMUM', 'is_active' => false],
@@ -258,8 +251,7 @@ class DokterPageAndCmsSyncTest extends TestCase
 
         try {
             config([
-                'database.connections.sqlsrv.host' => '',
-                'database.connections.sqlsrv.database' => '',
+                'cms_api.base_url' => '',
                 'services.regonline.poli_snapshot_path' => $snapshotPath,
             ]);
 

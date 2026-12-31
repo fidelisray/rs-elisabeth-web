@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     @include('components.seo-meta', ['title' => __('Kuesioner Kepuasan Pasien') . ' - RS St. Elisabeth Semarang'])
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     @vite([
+        'resources/css/vendor.css',
         'resources/css/footer.css',
         'resources/js/components/back-to-top.js',
         'resources/css/style.css',
@@ -20,7 +20,7 @@
 
     @include('components.navbar')
 
-    <main class="questionnaire-page-wrapper">
+    <main id="main-content" tabindex="-1" class="questionnaire-page-wrapper">
 
         @include('components.hero-section', [
             'badgeIcon' => 'fa-solid fa-clipboard-check',
@@ -80,7 +80,10 @@
 
     @include('components.footer')
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9HjB+Zp6Gvpepeco+dpeP4bF+rPz5mJ5+F5u5b5Fk5b5Fk5b5" crossorigin="anonymous"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/js/all.min.js" crossorigin="anonymous"></script>
+    @vite([
+        'resources/js/vendor.js',
+        'resources/js/navbar/navbar.js',
+        'resources/js/navbar/navbar-dropdown.js',
+    ])
 </body>
 </html>

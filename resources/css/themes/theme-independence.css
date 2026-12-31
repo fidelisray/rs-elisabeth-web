@@ -1,0 +1,59 @@
+@import "./_thematic-base.css";
+
+/* Heritage Merah Putih and Garuda Gold preset tokens (data-theme="independence"). */
+html[data-theme="independence"] {
+    --theme-surface-deep: #6b0f12;
+    --theme-deep-rgb: 107, 15, 18;
+    --theme-surface-mid: #821417;
+    --theme-surface-base: #991b1b;
+    --theme-surface-rgb: 153, 27, 27;
+    --theme-surface-bright: #b42323;
+    --theme-gold-light: #f5d07a;
+    --theme-gold-light-rgb: 245, 208, 122;
+    --theme-gold-champagne: #f5d07a;
+    --theme-gold-mid: #e3b555;
+    --theme-gold-border: #ca9836;
+    --theme-gold-border-rgb: 202, 152, 54;
+    --theme-cream-bg: #fdf8f8;
+    --theme-cream-mid: #f9efef;
+    --theme-cream-deep: #f5e5e5;
+    --theme-blush-soft: #fbeeee;
+    --theme-blush-active: #f8e2e2;
+    --theme-blush-pressed: #f2cfcf;
+    --theme-espresso: #2c1414;
+    --theme-espresso-rgb: 44, 20, 20;
+    --theme-shadow-dark-rgb: 54, 7, 9;
+    --theme-badge-accent: #7f1d1d;
+    --theme-badge-accent-rgb: 127, 29, 29;
+    --theme-badge-accent-bg: #fef2f2;
+    --theme-today-bg: #fef9ea;
+    --theme-divider-clip-path: polygon(50% 0%, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0% 50%, 37% 37%);
+    --theme-divider-radius: 0;
+    --theme-doctor-silhouette-filter: hue-rotate(160deg) saturate(0.92) brightness(0.62) contrast(1.12);
+
+    --primary-color: #991b1b;
+    --secondary-color: #821417;
+    --secondary-darker-color: #6b0f12;
+    --primary-darker-color: #2c1414;
+    --accent-color: #f5d07a;
+    --primary-lighter-color: #f5d07a;
+    --background-color: #f5e5e5;
+    --bg-soft-beige: #fdf8f8;
+    --bg-warm-beige: #f9efef;
+
+    --brand-blue-dark: #6b0f12;
+    --brand-blue: #991b1b;
+    --brand-blue-light: #b42323;
+    --rp-blue-dark: #6b0f12;
+    --rp-blue: #991b1b;
+    --rp-blue-light: #b42323;
+    --mayo-primary-blue: #991b1b;
+    --mayo-hover-blue: #6b0f12;
+
+    --bs-primary: #991b1b;
+    --bs-primary-rgb: 153, 27, 27;
+    --bs-link-color: #991b1b;
+    --bs-link-color-rgb: 153, 27, 27;
+    --bs-link-hover-color: #6b0f12;
+    --bs-link-hover-color-rgb: 107, 15, 18;
+}

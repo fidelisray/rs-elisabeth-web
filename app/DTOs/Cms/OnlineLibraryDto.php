@@ -2,12 +2,13 @@
 
 namespace App\DTOs\Cms;
 
+use App\Support\RichTextSanitizer;
 use Illuminate\Support\Carbon;
 
 class OnlineLibraryDto
 {
     /**
-     * @param array<string, string|null> $alternate_slugs
+     * @param  array<string, string|null>  $alternate_slugs
      */
     public function __construct(
         public readonly int|string $id,
@@ -32,7 +33,7 @@ class OnlineLibraryDto
             slug: $data['slug'] ?? '',
             alternate_slugs: is_array($data['alternate_slugs'] ?? null) ? $data['alternate_slugs'] : [],
             category: $data['category'] ?? null,
-            description: $data['description'] ?? null,
+            description: RichTextSanitizer::sanitizeContent($data['description'] ?? null),
             file_path: $data['file_path'] ?? null,
             file_name: $data['file_name'] ?? null,
             file_size: isset($data['file_size']) ? (int) $data['file_size'] : null,

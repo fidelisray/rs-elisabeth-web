@@ -29,21 +29,22 @@ class HomeNewsDisplayTest extends TestCase
         $mockNews = [];
         for ($i = 1; $i <= 7; $i++) {
             $mockNews[] = [
-                'id'           => $i,
-                'title'        => "Berita Pengujian {$i}",
-                'slug'         => "berita-pengujian-{$i}",
-                'category'     => 'Kesehatan',
-                'author'       => 'Humas RS',
-                'excerpt'      => "Ringkasan berita ke-{$i} untuk pengujian.",
-                'content'      => "<p>Konten lengkap berita ke-{$i}</p>",
-                'image_path'   => "/images/news{$i}.jpg",
-                'image_url'    => "https://example.com/news{$i}.jpg",
+                'id' => $i,
+                'title' => "Berita Pengujian {$i}",
+                'slug' => "berita-pengujian-{$i}",
+                'category' => 'Kesehatan',
+                'author' => 'Humas RS',
+                'excerpt' => "Ringkasan berita ke-{$i} untuk pengujian.",
+                'content' => "<p>Konten lengkap berita ke-{$i}</p>",
+                'image_path' => "/images/news{$i}.jpg",
+                'image_url' => "https://example.com/news{$i}.jpg",
                 'is_published' => true,
-                'created_at'   => '2026-10-19 10:00:00',
+                'created_at' => '2026-10-19 10:00:00',
             ];
         }
 
         $mockCms = Mockery::mock(CmsApiService::class);
+        $mockCms->shouldReceive('warmHomeCache')->andReturn(0);
         $mockCms->shouldReceive('getArticles')->andReturn([]);
         $mockCms->shouldReceive('getNews')->andReturn($mockNews);
         $mockCms->shouldReceive('getPromotions')->andReturn([]);
@@ -80,21 +81,22 @@ class HomeNewsDisplayTest extends TestCase
         $mockArticles = [];
         for ($i = 1; $i <= 6; $i++) {
             $mockArticles[] = [
-                'id'         => $i,
-                'title'      => "Artikel Kesehatan {$i}",
-                'slug'       => "artikel-kesehatan-{$i}",
-                'excerpt'    => "Ringkasan artikel {$i}.",
-                'content'    => "<p>Konten artikel {$i}.</p>",
+                'id' => $i,
+                'title' => "Artikel Kesehatan {$i}",
+                'slug' => "artikel-kesehatan-{$i}",
+                'excerpt' => "Ringkasan artikel {$i}.",
+                'content' => "<p>Konten artikel {$i}.</p>",
                 'image_path' => "/images/art{$i}.jpg",
-                'image_url'  => "https://example.com/art{$i}.jpg",
-                'tags'       => 'Penyakit Dalam',
-                'author'     => 'dr. Elisabeth',
-                'views'      => 10,
+                'image_url' => "https://example.com/art{$i}.jpg",
+                'tags' => 'Penyakit Dalam',
+                'author' => 'dr. Elisabeth',
+                'views' => 10,
                 'created_at' => '2026-10-19 10:00:00',
             ];
         }
 
         $mockCms = Mockery::mock(CmsApiService::class);
+        $mockCms->shouldReceive('warmHomeCache')->andReturn(0);
         $mockCms->shouldReceive('getArticles')->andReturn($mockArticles);
         $mockCms->shouldReceive('getNews')->andReturn([]);
         $mockCms->shouldReceive('getPromotions')->andReturn([]);
@@ -125,18 +127,20 @@ class HomeNewsDisplayTest extends TestCase
         $mockPromos = [];
         for ($i = 1; $i <= 6; $i++) {
             $mockPromos[] = [
-                'id'          => $i,
-                'title'       => "Paket Promo {$i}",
-                'slug'        => "paket-promo-{$i}",
-                'excerpt'     => "Ringkasan promo {$i}.",
+                'id' => $i,
+                'title' => "Paket Promo {$i}",
+                'slug' => "paket-promo-{$i}",
+                'excerpt' => "Ringkasan promo {$i}.",
                 'description' => "Deskripsi promo {$i}.",
-                'image_path'  => "/images/promo{$i}.jpg",
-                'image_url'   => "https://example.com/promo{$i}.jpg",
-                'is_active'   => true,
+                'image_path' => "/images/promo{$i}.jpg",
+                'image_url' => "https://example.com/promo{$i}.jpg",
+                'is_active' => true,
             ];
         }
+        array_unshift($mockPromos, ['id' => 99, 'title' => 'Promo Kedaluwarsa', 'slug' => 'promo-kedaluwarsa', 'is_active' => true, 'end_date' => '2020-01-01']);
 
         $mockCms = Mockery::mock(CmsApiService::class);
+        $mockCms->shouldReceive('warmHomeCache')->andReturn(0);
         $mockCms->shouldReceive('getArticles')->andReturn([]);
         $mockCms->shouldReceive('getNews')->andReturn([]);
         $mockCms->shouldReceive('getPromotions')->andReturn($mockPromos);
@@ -160,14 +164,19 @@ class HomeNewsDisplayTest extends TestCase
         $response->assertSee('Paket Promo 2');
         $response->assertSee('Paket Promo 3');
         $response->assertDontSee('Paket Promo 4');
+        $response->assertDontSee('Promo Kedaluwarsa');
 
-        // Pastikan modal trigger terpasang pada semua kartu yang ditampilkan
-        $response->assertSee('data-bs-target="#promoModal"', false);
+        // Setiap kartu membawa data yang dibaca modal, plus tautan detail untuk pengguna keyboard
+        $this->assertSame(3, preg_match_all('/<article\s[^>]*data-promo-card\s/', $response->getContent()));
+        $response->assertSee('data-title="Paket Promo 1"', false);
+        $response->assertSee('data-desc="Deskripsi promo 1."', false);
+        $response->assertSee('href="'.route('promotions.show', ['slug' => 'paket-promo-1']).'"', false);
     }
 
     public function test_home_page_handles_empty_news_gracefully(): void
     {
         $mockCms = Mockery::mock(CmsApiService::class);
+        $mockCms->shouldReceive('warmHomeCache')->andReturn(0);
         $mockCms->shouldReceive('getArticles')->andReturn([]);
         $mockCms->shouldReceive('getNews')->andReturn([]);
         $mockCms->shouldReceive('getPromotions')->andReturn([]);
@@ -192,33 +201,34 @@ class HomeNewsDisplayTest extends TestCase
     {
         $mockNews = [
             [
-                'id'           => 1,
-                'title'        => 'Berita Tanpa Slug',
-                'slug'         => null,
-                'category'     => null,
-                'excerpt'      => 'Ringkasan aman.',
-                'image_url'    => null,
+                'id' => 1,
+                'title' => 'Berita Tanpa Slug',
+                'slug' => null,
+                'category' => null,
+                'excerpt' => 'Ringkasan aman.',
+                'image_url' => null,
                 'is_published' => true,
-                'created_at'   => null,
-            ]
+                'created_at' => null,
+            ],
         ];
 
         $mockArticles = [
             [
-                'id'         => 1,
-                'title'      => 'Artikel Tanpa Slug',
-                'slug'       => null,
-                'tags'       => null,
-                'author'     => null,
-                'excerpt'    => 'Ringkasan aman.',
-                'content'    => null,
-                'image_url'  => null,
-                'views'      => 0,
+                'id' => 1,
+                'title' => 'Artikel Tanpa Slug',
+                'slug' => null,
+                'tags' => null,
+                'author' => null,
+                'excerpt' => 'Ringkasan aman.',
+                'content' => null,
+                'image_url' => null,
+                'views' => 0,
                 'created_at' => null,
-            ]
+            ],
         ];
 
         $mockCms = Mockery::mock(CmsApiService::class);
+        $mockCms->shouldReceive('warmHomeCache')->andReturn(0);
         $mockCms->shouldReceive('getArticles')->andReturn($mockArticles);
         $mockCms->shouldReceive('getNews')->andReturn($mockNews);
         $mockCms->shouldReceive('getPromotions')->andReturn([]);
@@ -243,6 +253,7 @@ class HomeNewsDisplayTest extends TestCase
     public function test_home_page_renders_faq_section_properly(): void
     {
         $mockCms = Mockery::mock(CmsApiService::class);
+        $mockCms->shouldReceive('warmHomeCache')->andReturn(0);
         $mockCms->shouldReceive('getArticles')->andReturn([]);
         $mockCms->shouldReceive('getNews')->andReturn([]);
         $mockCms->shouldReceive('getPromotions')->andReturn([]);
@@ -271,6 +282,7 @@ class HomeNewsDisplayTest extends TestCase
     public function test_home_page_faq_renders_english_translations(): void
     {
         $mockCms = Mockery::mock(CmsApiService::class);
+        $mockCms->shouldReceive('warmHomeCache')->andReturn(0);
         $mockCms->shouldReceive('getArticles')->andReturn([]);
         $mockCms->shouldReceive('getNews')->andReturn([]);
         $mockCms->shouldReceive('getPromotions')->andReturn([]);
@@ -306,4 +318,3 @@ class HomeNewsDisplayTest extends TestCase
         $response->assertSee('Chat on WhatsApp');
     }
 }
-

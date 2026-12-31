@@ -2,15 +2,19 @@
 
 namespace App\Services;
 
-use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class HospitalApiService
 {
     protected string $baseUrl;
+
     protected string $apiKey;
+
     protected int $timeout;
+
     protected array $localGlossaryMemo = [];
 
     // protected const TOKEN_CACHE_KEY = null;
@@ -19,7 +23,7 @@ class HospitalApiService
     public function __construct()
     {
         $this->baseUrl = config('rsapi.base_url') ?? '';
-        $this->apiKey  = config('rsapi.api_key') ?? '';
+        $this->apiKey = config('rsapi.api_key') ?? '';
         $this->timeout = (int) config('rsapi.timeout', 5);
     }
 
@@ -48,19 +52,21 @@ class HospitalApiService
      */
     protected function generateNewToken(): string
     {
-        if (! config('rsapi.enabled', true)) throw new \RuntimeException('RS API dinonaktifkan pada environment ini.');
+        if (! config('rsapi.enabled', true)) {
+            throw new \RuntimeException('RS API dinonaktifkan pada environment ini.');
+        }
         $authEndpoint = config('rsapi.auth.endpoint');
-        $buffer       = config('rsapi.token_ttl_buffer', 60);
+        $buffer = config('rsapi.token_ttl_buffer', 60);
 
         try {
             $response = Http::withHeaders([
                 'Accept' => 'application/json',
             ])
-            ->timeout($this->timeout)
-            ->post($this->baseUrl . $authEndpoint, [
-                'username' => config('rsapi.auth.username'),
-                'password' => config('rsapi.auth.password'),
-            ]);
+                ->timeout($this->timeout)
+                ->post($this->baseUrl.$authEndpoint, [
+                    'username' => config('rsapi.auth.username'),
+                    'password' => config('rsapi.auth.password'),
+                ]);
 
             // cek token yang berhasil di-generate
             // dd($response->json());
@@ -68,21 +74,21 @@ class HospitalApiService
             if ($response->successful()) {
                 $data = $response->json();
 
-                
                 // Sesuaikan key ini dengan response auth API kamu
                 // Setelah dd($response->json()) kamu tahu struktur pastinya
                 // $token     = $data['token']      ?? $data['access_token'] ?? null;
                 $token = $data['X-Token'] ?? null;
-                
+
                 // dd($token);
-                
-                if (!$token) {
+
+                if (! $token) {
                     Log::error('X-Token tidak ditemukan di response', [
-                        'response' => $data
+                        'response' => $data,
                     ]);
+
                     return $this->apiKey;
                 }
-                        
+
                 // if (!$token) {
                 //     Log::error('Token tidak ditemukan di response auth', [
                 //         'response' => $data
@@ -90,7 +96,7 @@ class HospitalApiService
                 //     // Fallback ke api_key statis dari .env
                 //     return $this->apiKey;
                 // }
-                                
+
                 // Simpan ke cache dengan TTL dikurangi buffer
                 // Contoh: expires_in = 300 detik, buffer = 60 detik
                 // Maka cache selama 240 detik → token pasti masih valid saat dipakai
@@ -101,14 +107,14 @@ class HospitalApiService
 
                 Log::info('Token baru berhasil di-generate', [
                     'expires_in' => $expiresIn,
-                    'cached_for' => $cacheTtl . ' detik',
+                    'cached_for' => $cacheTtl.' detik',
                 ]);
 
                 return $token;
             }
 
             Log::error('Gagal generate token baru', [
-                'status'   => $response->status(),
+                'status' => $response->status(),
                 'response' => $response->body(),
             ]);
 
@@ -117,7 +123,7 @@ class HospitalApiService
 
         } catch (\Exception $e) {
             Log::error('Exception saat generate token', [
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return $this->apiKey;
@@ -131,6 +137,7 @@ class HospitalApiService
     protected function refreshToken(): string
     {
         Cache::forget(self::TOKEN_CACHE_KEY);
+
         return $this->generateNewToken();
     }
 
@@ -138,9 +145,11 @@ class HospitalApiService
     // HTTP CLIENT
     // =========================================================
 
-    protected function apiRequest(): \Illuminate\Http\Client\PendingRequest
-    {   
-        if (! config('rsapi.enabled', true)) throw new \RuntimeException('RS API dinonaktifkan pada environment ini.');
+    protected function apiRequest(): PendingRequest
+    {
+        if (! config('rsapi.enabled', true)) {
+            throw new \RuntimeException('RS API dinonaktifkan pada environment ini.');
+        }
         $token = $this->getValidToken();
 
         // dd($token);
@@ -148,7 +157,7 @@ class HospitalApiService
         return Http::withHeaders([
             // 'Authorization' => 'Bearer ' . $this->apiKey,
             'X-Token' => $token,
-            'Accept'  => 'application/json',
+            'Accept' => 'application/json',
             'Accept-Language' => app()->getLocale(),
         ])->timeout($this->timeout);
     }
@@ -167,10 +176,10 @@ class HospitalApiService
             try {
                 $request = $this->apiRequest();
 
-                $response = match(strtoupper($method)) {
-                    'GET'  => $request->get($this->baseUrl . $endpoint, $params),
-                    'POST' => $request->post($this->baseUrl . $endpoint, $params),
-                    default => $request->get($this->baseUrl . $endpoint, $params),
+                $response = match (strtoupper($method)) {
+                    'GET' => $request->get($this->baseUrl.$endpoint, $params),
+                    'POST' => $request->post($this->baseUrl.$endpoint, $params),
+                    default => $request->get($this->baseUrl.$endpoint, $params),
                 };
 
                 // dd($response);
@@ -183,14 +192,15 @@ class HospitalApiService
                 if ($response->status() === 401 && $attempt < $maxRetry) {
                     Log::warning("Token expired (401), mencoba refresh token... [attempt {$attempt}]");
                     $this->refreshToken();
+
                     continue; // lanjut ke iterasi berikutnya (attempt 2)
                 }
 
                 // Error lain (404, 500, dll)
                 Log::warning('API request gagal', [
                     'endpoint' => $endpoint,
-                    'status'   => $response->status(),
-                    'attempt'  => $attempt,
+                    'status' => $response->status(),
+                    'attempt' => $attempt,
                 ]);
 
                 return [];
@@ -198,8 +208,8 @@ class HospitalApiService
             } catch (\Exception $e) {
                 Log::error('Exception pada API request', [
                     'endpoint' => $endpoint,
-                    'attempt'  => $attempt,
-                    'error'    => $e->getMessage(),
+                    'attempt' => $attempt,
+                    'error' => $e->getMessage(),
                 ]);
 
                 if ($attempt >= $maxRetry) {
@@ -225,7 +235,7 @@ class HospitalApiService
         // Pastikan hanya locale yang kita dukung yang dipetakan ke file yang benar.
         $supported = ['en', 'id'];
 
-        if (!in_array($locale, $supported, true)) {
+        if (! in_array($locale, $supported, true)) {
             $locale = config('app.fallback_locale', 'en');
         }
 
@@ -244,14 +254,15 @@ class HospitalApiService
     {
         $path = $this->getLocalGlossaryJsonPath();
 
-        if (!file_exists($path)) {
+        if (! file_exists($path)) {
             Log::error('File JSON kamus medis lokal tidak ditemukan', ['path' => $path]);
+
             return [];
         }
 
         $locale = app()->getLocale();
-        $mtime  = filemtime($path);
-        $ttl    = (int) config('rsapi.cache_ttl.glosarium', 86400);
+        $mtime = filemtime($path);
+        $ttl = (int) config('rsapi.cache_ttl.glosarium', 86400);
 
         $cacheKey = "local_glossary_{$locale}_{$mtime}";
 
@@ -264,28 +275,30 @@ class HospitalApiService
 
             if ($raw === false) {
                 Log::error('Gagal membaca file JSON kamus medis lokal', ['path' => $path]);
+
                 return [];
             }
 
             $decoded = json_decode($raw, true);
 
-            if (!is_array($decoded) || !isset($decoded['data']) || !is_array($decoded['data'])) {
+            if (! is_array($decoded) || ! isset($decoded['data']) || ! is_array($decoded['data'])) {
                 Log::error('Struktur file JSON kamus medis lokal tidak valid', ['path' => $path]);
+
                 return [];
             }
 
             return array_values(array_filter(array_map(
                 function ($entry) {
-                    if (!is_array($entry) || empty($entry['name'])) {
+                    if (! is_array($entry) || empty($entry['name'])) {
                         return null;
                     }
 
                     return [
-                        'slug'       => $entry['name'],
-                        'istilah'    => ucwords(str_replace('-', ' ', (string) $entry['name'])),
-                        'deskripsi'  => $entry['description'] ?? '',
-                        'source'     => $entry['source'] ?? '',
-                        'category'   => strtoupper((string) ($entry['category'] ?? substr((string) $entry['name'], 0, 1))),
+                        'slug' => $entry['name'],
+                        'istilah' => ucwords(str_replace('-', ' ', (string) $entry['name'])),
+                        'deskripsi' => $entry['description'] ?? '',
+                        'source' => $entry['source'] ?? '',
+                        'category' => strtoupper((string) ($entry['category'] ?? substr((string) $entry['name'], 0, 1))),
                     ];
                 },
                 $decoded['data']
@@ -315,9 +328,10 @@ class HospitalApiService
         foreach (['id', 'en'] as $locale) {
             $path = $this->getLocalGlossaryJsonPath($locale);
 
-            if (!file_exists($path)) {
+            if (! file_exists($path)) {
                 Log::warning('File JSON kamus medis lokal tidak ditemukan', ['path' => $path]);
                 $summary[$locale] = 0;
+
                 continue;
             }
 
@@ -326,14 +340,16 @@ class HospitalApiService
             if ($raw === false) {
                 Log::error('Gagal membaca file JSON kamus medis lokal', ['path' => $path]);
                 $summary[$locale] = 0;
+
                 continue;
             }
 
             $decoded = json_decode($raw, true);
 
-            if (!is_array($decoded) || !isset($decoded['data']) || !is_array($decoded['data'])) {
+            if (! is_array($decoded) || ! isset($decoded['data']) || ! is_array($decoded['data'])) {
                 Log::error('Struktur file JSON kamus medis lokal tidak valid', ['path' => $path]);
                 $summary[$locale] = 0;
+
                 continue;
             }
 
@@ -355,14 +371,14 @@ class HospitalApiService
         if ($letter !== 'ALL') {
             $items = array_values(array_filter(
                 $items,
-                fn($item) => strtoupper(substr($item['istilah'], 0, 1)) === strtoupper($letter)
+                fn ($item) => strtoupper(substr($item['istilah'], 0, 1)) === strtoupper($letter)
             ));
         }
 
         $grouped = [];
 
         foreach ($items as $item) {
-            $prefix            = strtoupper(substr($item['istilah'], 0, 2));
+            $prefix = strtoupper(substr($item['istilah'], 0, 2));
             $grouped[$prefix][] = $item;
         }
 
@@ -370,5 +386,4 @@ class HospitalApiService
 
         return $grouped;
     }
-
 }

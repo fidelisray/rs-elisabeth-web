@@ -21,6 +21,16 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Prohibit Destructive Database Commands
+    |--------------------------------------------------------------------------
+    | Set true di produksi (Schema Freeze) untuk memblokir db:wipe,
+    | migrate:fresh, migrate:refresh, migrate:reset, dan migrate:rollback.
+    */
+
+    'prohibit_destructive' => filter_var(env('DB_PROHIBIT_DESTRUCTIVE', false), FILTER_VALIDATE_BOOLEAN),
+
+    /*
+    |--------------------------------------------------------------------------
     | Database Connections
     |--------------------------------------------------------------------------
     |
@@ -101,19 +111,17 @@ return [
 
         'sqlsrv' => [
             'driver' => 'sqlsrv',
-            'url' => env('DB_SQLSRV_URL'),
-            'host' => env('DB_SQLSRV_HOST', ''),
-            'port' => env('DB_SQLSRV_PORT', '1433'),
-            'database' => env('DB_SQLSRV_DATABASE', ''),
-            'username' => env('DB_SQLSRV_USERNAME', ''),
-            'password' => env('DB_SQLSRV_PASSWORD', ''),
-            'charset' => env('DB_SQLSRV_CHARSET', 'utf8'),
+            'url' => env('DB_URL'),
+            'host' => env('DB_HOST', 'localhost'),
+            'port' => env('DB_PORT', '1433'),
+            'database' => env('DB_DATABASE', 'laravel'),
+            'username' => env('DB_USERNAME', 'root'),
+            'password' => env('DB_PASSWORD', ''),
+            'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
-            'encrypt' => env('DB_SQLSRV_ENCRYPT', 'yes'),
-            'trust_server_certificate' => env('DB_SQLSRV_TRUST_SERVER_CERTIFICATE', 'true'),
-            'login_timeout' => (int) env('DB_SQLSRV_TIMEOUT', 5),
-            'appname' => env('APP_NAME', 'rs-elisabeth') . '-readonly',
+            // 'encrypt' => env('DB_ENCRYPT', 'yes'),
+            // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
 
     ],
@@ -175,6 +183,20 @@ return [
             'password' => env('REDIS_PASSWORD'),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_CACHE_DB', '1'),
+            'max_retries' => env('REDIS_MAX_RETRIES', 3),
+            'backoff_algorithm' => env('REDIS_BACKOFF_ALGORITHM', 'decorrelated_jitter'),
+            'backoff_base' => env('REDIS_BACKOFF_BASE', 100),
+            'backoff_cap' => env('REDIS_BACKOFF_CAP', 1000),
+        ],
+
+        // Dipakai saat SESSION_CONNECTION=session. Tanpa REDIS_SESSION_* tetap memakai server Redis utama.
+        'session' => [
+            'url' => env('REDIS_SESSION_URL', env('REDIS_URL')),
+            'host' => env('REDIS_SESSION_HOST', env('REDIS_HOST', '127.0.0.1')),
+            'username' => env('REDIS_SESSION_USERNAME', env('REDIS_USERNAME')),
+            'password' => env('REDIS_SESSION_PASSWORD', env('REDIS_PASSWORD')),
+            'port' => env('REDIS_SESSION_PORT', env('REDIS_PORT', '6379')),
+            'database' => env('REDIS_SESSION_DB', env('REDIS_DB', '0')),
             'max_retries' => env('REDIS_MAX_RETRIES', 3),
             'backoff_algorithm' => env('REDIS_BACKOFF_ALGORITHM', 'decorrelated_jitter'),
             'backoff_base' => env('REDIS_BACKOFF_BASE', 100),

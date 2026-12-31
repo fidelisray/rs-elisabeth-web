@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\DTOs\Cms\RoomFacilityDto;
 use App\Services\CmsApiService;
+use Illuminate\Http\Request;
 
 class RoomController extends Controller
 {
@@ -33,7 +34,7 @@ class RoomController extends Controller
     /**
      * Menampilkan halaman detail khusus untuk satu Ruang Perawatan.
      */
-    public function show($slug)
+    public function show(Request $request, $slug)
     {
         $activeLocale = app()->getLocale();
         $rawRoom = $this->cmsApiService->getRoomFacilityBySlug($slug, $activeLocale);
@@ -46,7 +47,7 @@ class RoomController extends Controller
                 $translatedSlug = $fallbackRoom['alternate_slugs'][$activeLocale] ?? null;
 
                 if (is_string($translatedSlug) && $translatedSlug !== '' && $translatedSlug !== $slug) {
-                    return redirect()->route('ruang-perawatan.show', ['slug' => $translatedSlug]);
+                    return redirect()->route('ruang-perawatan.show', ['slug' => $translatedSlug] + $request->only('lang'));
                 }
 
                 $rawRoom = $fallbackRoom;

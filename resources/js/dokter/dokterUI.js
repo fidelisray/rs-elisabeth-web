@@ -1,4 +1,5 @@
 import { state, getSpecialtyMap } from "./dokterService.js";
+import { toIsoDate, toJakartaDate } from "../utils/jakarta-date.js";
 
 export const DEFAULT_DOCTOR_PHOTO = new URL(
     "../../images/default.png",
@@ -40,6 +41,10 @@ export const I18N = {
         doctorNotFoundTitle: "Dokter Tidak Ditemukan",
         doctorNotFoundDesc:
             "Maaf, kami tidak dapat menemukan dokter atau poliklinik yang sesuai dengan pencarian atau filter Anda. Silakan coba kata kunci, spesialisasi, atau poliklinik lain.",
+        doctorsUnavailableTitle: "Data Dokter Belum Dapat Dimuat",
+        doctorsUnavailableDesc:
+            "Maaf, layanan jadwal dokter sedang mengalami gangguan. Silakan coba lagi beberapa saat lagi.",
+        retry: "Coba Lagi",
         loadingDoctors: "Memuat data dokter...",
         modalScheduleNotAvailable:
             "Jadwal praktik belum tersedia untuk saat ini.",
@@ -57,7 +62,7 @@ export const I18N = {
         poliNotFound: "Poliklinik tidak ditemukan.",
         poliUnavailable: "Daftar poliklinik belum tersedia.",
         profileLoading: "Memuat profil dokter...",
-        profileEmpty: "Informasi belum diisi.",
+        profileEmpty: "Informasi profil dokter belum tersedia.",
         profileNotFound: "Profil dokter belum tersedia.",
         profileUnavailable:
             "Profil belum dapat dimuat. Silakan coba lagi nanti.",
@@ -102,6 +107,10 @@ export const I18N = {
         doctorNotFoundTitle: "Doctor Not Found",
         doctorNotFoundDesc:
             "Sorry, we could not find any doctors or clinics matching your search or filters. Please try a different keyword, specialty, or clinic.",
+        doctorsUnavailableTitle: "Doctor Information Could Not Be Loaded",
+        doctorsUnavailableDesc:
+            "Sorry, the doctor schedule service is temporarily unavailable. Please try again in a moment.",
+        retry: "Try Again",
         loadingDoctors: "Loading doctors data...",
         modalScheduleNotAvailable:
             "Practice schedule is not available at the moment.",
@@ -119,7 +128,7 @@ export const I18N = {
         poliNotFound: "No clinic found.",
         poliUnavailable: "Clinic list is not available yet.",
         profileLoading: "Loading doctor profile...",
-        profileEmpty: "Information has not been provided.",
+        profileEmpty: "Doctor profile information is not available yet.",
         profileNotFound: "Doctor profile is not available.",
         profileUnavailable:
             "The profile could not be loaded. Please try again later.",
@@ -157,10 +166,19 @@ export function escapeHtml(value) {
     );
 }
 
-export function calculateNextDate(targetDayNumber, timeSlotStr = "") {
-    const now = new Date();
-    // JavaScript getDay(): 0 is Sunday, 1 is Monday ... 6 is Saturday
-    const currentDayNumber = now.getDay() === 0 ? 7 : now.getDay();
+/** Alamat portal RegOnline dari config/services.php, disisipkan oleh halaman dokter. */
+export function getRegOnlineUrl() {
+    return (
+        document.querySelector('meta[name="regonline-url"]')?.content ||
+        "https://regonline.rs-elisabeth.com"
+    );
+}
+
+export function calculateNextDate(targetDayNumber, timeSlotStr = "", instant = new Date()) {
+    // Jadwal praktik memakai WIB, jadi zona waktu perangkat pengunjung tidak boleh ikut menentukan harinya
+    const now = toJakartaDate(instant);
+    // JavaScript getUTCDay(): 0 is Sunday, 1 is Monday ... 6 is Saturday
+    const currentDayNumber = now.getUTCDay() === 0 ? 7 : now.getUTCDay();
 
     let daysUntil = parseInt(targetDayNumber, 10) - currentDayNumber;
     if (daysUntil < 0) {
@@ -174,7 +192,7 @@ export function calculateNextDate(targetDayNumber, timeSlotStr = "") {
             const endHour = parseInt(timeMatch[1], 10);
             const endMin = parseInt(timeMatch[2], 10);
             const slotEndTime = new Date(now);
-            slotEndTime.setHours(endHour, endMin, 0, 0);
+            slotEndTime.setUTCHours(endHour, endMin, 0, 0);
             if (now > slotEndTime) {
                 // Jam praktik hari ini sudah lewat, jadwalkan minggu depan
                 daysUntil = 7;
@@ -183,12 +201,8 @@ export function calculateNextDate(targetDayNumber, timeSlotStr = "") {
     }
 
     const targetDate = new Date(now);
-    targetDate.setDate(now.getDate() + daysUntil);
-
-    const yyyy = targetDate.getFullYear();
-    const mm = String(targetDate.getMonth() + 1).padStart(2, "0");
-    const dd = String(targetDate.getDate()).padStart(2, "0");
-    const dateIso = `${yyyy}-${mm}-${dd}`;
+    targetDate.setUTCDate(now.getUTCDate() + daysUntil);
+    const dateIso = toIsoDate(targetDate);
 
     const locale = getLocale();
     const formatted = new Intl.DateTimeFormat(
@@ -198,11 +212,11 @@ export function calculateNextDate(targetDayNumber, timeSlotStr = "") {
             day: "numeric",
             month: "long",
             year: "numeric",
+            timeZone: "UTC",
         },
     ).format(targetDate);
 
     return {
-        date: targetDate,
         dateIso,
         formatted,
         isToday: daysUntil === 0,
@@ -210,6 +224,59 @@ export function calculateNextDate(targetDayNumber, timeSlotStr = "") {
 }
 
 let isBookingPrefillListenerBound = false;
+let isBookingModalTransitioning = false;
+
+function cleanupOrphanModalBackdrops() {
+    if (!document.querySelector(".modal.show")) {
+        document.querySelectorAll(".modal-backdrop").forEach((el) => el.remove());
+        document.body.classList.remove("modal-open");
+        document.body.style.removeProperty("overflow");
+        document.body.style.removeProperty("padding-right");
+    }
+}
+
+function showBookingModalSafely(bookingModalEl) {
+    if (!bookingModalEl || !window.bootstrap?.Modal || isBookingModalTransitioning) {
+        return;
+    }
+
+    const activeModal = Array.from(document.querySelectorAll(".modal.show")).find(
+        (el) => el !== bookingModalEl,
+    );
+
+    if (!activeModal) {
+        window.bootstrap.Modal.getOrCreateInstance(bookingModalEl).show();
+        return;
+    }
+
+    const activeInstance = window.bootstrap.Modal.getOrCreateInstance(activeModal);
+    isBookingModalTransitioning = true;
+
+    const hideThenOpen = () => {
+        let opened = false;
+        const openTarget = () => {
+            if (opened) return;
+            opened = true;
+            isBookingModalTransitioning = false;
+            window.bootstrap.Modal.getOrCreateInstance(bookingModalEl).show();
+        };
+
+        activeModal.addEventListener("hidden.bs.modal", openTarget, { once: true });
+        activeInstance.hide();
+
+        window.setTimeout(() => {
+            if (!activeModal.classList.contains("show")) {
+                openTarget();
+            }
+        }, 450);
+    };
+
+    if (activeInstance._isTransitioning) {
+        activeModal.addEventListener("shown.bs.modal", hideThenOpen, { once: true });
+    } else {
+        hideThenOpen();
+    }
+}
 
 function syncBookingPrefillState() {
     const toggle = document.getElementById("bookingPrefillToggle");
@@ -254,7 +321,10 @@ function initBookingPrefillToggle() {
 
     if (!isBookingPrefillListenerBound && toggle) {
         toggle.addEventListener("change", syncBookingPrefillState);
-        modalEl?.addEventListener("hidden.bs.modal", resetBookingPrefillState);
+        modalEl?.addEventListener("hidden.bs.modal", () => {
+            resetBookingPrefillState();
+            cleanupOrphanModalBackdrops();
+        });
         isBookingPrefillListenerBound = true;
     }
 
@@ -315,45 +385,205 @@ export function openBookingModal(bookingData) {
     if (dateFormattedEl) dateFormattedEl.textContent = nextDate.formatted;
 
     const modalEl = document.getElementById("bookingConfirmModal");
-    if (modalEl && window.bootstrap?.Modal) {
-        const modal = window.bootstrap.Modal.getOrCreateInstance(modalEl);
-        modal.show();
-    }
+    showBookingModalSafely(modalEl);
 }
 
 export function renderProfile(status, profile = null) {
     const notice = document.getElementById("doctor-profile-status");
-    if (notice) {
-        notice.textContent =
-            status === "ready"
-                ? ""
-                : t(
-                      {
-                          loading: "profileLoading",
-                          not_found: "profileNotFound",
-                          unavailable: "profileUnavailable",
-                      }[status] ?? "profileEmpty",
-                  );
-        notice.hidden = status === "ready";
+    const sectionsWrapper = document.getElementById("doctor-profile-sections");
+    const bioSection = document.getElementById("doctor-section-bio");
+    const bioEl = document.getElementById("doctor-profile-bio");
+    const specSection = document.getElementById("doctor-section-specializations");
+    const specList = document.getElementById("doctor-profile-specializations");
+    const eduSection = document.getElementById("doctor-section-education");
+    const eduList = document.getElementById("doctor-profile-education");
+    const certSection = document.getElementById("doctor-section-certifications");
+    const certList = document.getElementById("doctor-profile-certifications");
+
+    if (bioEl) bioEl.textContent = "";
+    if (specList) specList.innerHTML = "";
+    if (eduList) eduList.innerHTML = "";
+    if (certList) certList.innerHTML = "";
+
+    if (bioSection) bioSection.hidden = true;
+    if (specSection) specSection.hidden = true;
+    if (eduSection) eduSection.hidden = true;
+    if (certSection) certSection.hidden = true;
+    if (sectionsWrapper) sectionsWrapper.hidden = true;
+
+    if (status !== "ready" || !profile) {
+        if (notice) {
+            notice.textContent = t(
+                {
+                    loading: "profileLoading",
+                    not_found: "profileNotFound",
+                    unavailable: "profileUnavailable",
+                }[status] ?? "profileEmpty",
+            );
+            notice.className = `doctor-profile-status ${
+                status === "unavailable" ? "is-error" : status === "loading" ? "is-loading" : "is-empty"
+            }`;
+            notice.hidden = false;
+        }
+        return;
     }
-    for (const field of ["bio", "location", "experience", "education"]) {
-        const element = document.getElementById(`doctor-profile-${field}`);
-        if (element)
-            element.textContent =
-                status === "ready" &&
-                typeof profile?.[field] === "string" &&
-                profile[field].trim()
-                    ? profile[field]
-                    : t("profileEmpty");
+
+    const name = document.getElementById("namaDokter");
+    if (name && profile.name) name.textContent = profile.name;
+    const specialty = document.querySelector("#detailDokter .speciality-title");
+    if (specialty && profile.specialty_name) {
+        specialty.textContent = profile.specialty_name;
     }
-    if (status === "ready" && profile) {
-        const name = document.getElementById("namaDokter");
-        if (name) name.textContent = profile.name;
-        const specialty = document.querySelector(
-            "#detailDokter .speciality-title",
-        );
-        if (specialty && profile.specialty_name)
-            specialty.textContent = profile.specialty_name;
+
+    let renderedSections = 0;
+
+    // 1. Biografi / Tentang Dokter
+    const bioText = typeof profile.bio === "string" ? profile.bio.trim() : "";
+    if (bioText && bioEl && bioSection) {
+        bioEl.textContent = bioText;
+        bioSection.hidden = false;
+        renderedSections++;
+    }
+
+    // 2. Fokus Keahlian / Subspesialisasi (Chip)
+    const specializations = Array.isArray(profile.specializations)
+        ? profile.specializations.filter((item) => typeof item === "string" && item.trim() !== "")
+        : [];
+    if (specializations.length > 0 && specList && specSection) {
+        const frag = document.createDocumentFragment();
+        specializations.forEach((label) => {
+            const li = document.createElement("li");
+            li.className = "doctor-skill-chip";
+            li.textContent = label.trim();
+            frag.appendChild(li);
+        });
+        specList.appendChild(frag);
+        specSection.hidden = false;
+        renderedSections++;
+    }
+
+    // 3. Riwayat Pendidikan (Timeline vertikal)
+    const educationItems = Array.isArray(profile.education)
+        ? profile.education.filter(
+              (item) =>
+                  item &&
+                  typeof item === "object" &&
+                  ((typeof item.institution === "string" && item.institution.trim() !== "") ||
+                      (typeof item.degree === "string" && item.degree.trim() !== "")),
+          )
+        : [];
+    if (educationItems.length > 0 && eduList && eduSection) {
+        const frag = document.createDocumentFragment();
+        educationItems.forEach((item) => {
+            const degree = typeof item.degree === "string" ? item.degree.trim() : "";
+            const institution = typeof item.institution === "string" ? item.institution.trim() : "";
+            const year = typeof item.year === "string" ? item.year.trim() : "";
+
+            const li = document.createElement("li");
+            li.className = "doctor-timeline-item";
+
+            const body = document.createElement("div");
+            body.className = "doctor-timeline-body";
+
+            const header = document.createElement("div");
+            header.className = "doctor-timeline-head";
+
+            const primary = document.createElement("strong");
+            primary.className = "doctor-timeline-primary";
+            primary.textContent = degree || institution;
+            header.appendChild(primary);
+
+            if (year) {
+                const yearBadge = document.createElement("span");
+                yearBadge.className = "doctor-meta-year";
+                yearBadge.textContent = year;
+                header.appendChild(yearBadge);
+            }
+
+            body.appendChild(header);
+
+            if (degree && institution) {
+                const secondary = document.createElement("div");
+                secondary.className = "doctor-timeline-secondary";
+                secondary.textContent = institution;
+                body.appendChild(secondary);
+            }
+
+            li.appendChild(body);
+            frag.appendChild(li);
+        });
+        eduList.appendChild(frag);
+        eduSection.hidden = false;
+        renderedSections++;
+    }
+
+    // 4. Sertifikat & Penghargaan (Daftar opsional)
+    const certifications = Array.isArray(profile.certifications)
+        ? profile.certifications.filter(
+              (item) => item && typeof item === "object" && typeof item.title === "string" && item.title.trim() !== "",
+          )
+        : [];
+    if (certifications.length > 0 && certList && certSection) {
+        const frag = document.createDocumentFragment();
+        certifications.forEach((item) => {
+            const title = item.title.trim();
+            const issuer = typeof item.issuer === "string" ? item.issuer.trim() : "";
+            const year = typeof item.year === "string" ? item.year.trim() : "";
+
+            const li = document.createElement("li");
+            li.className = "doctor-cert-item";
+
+            const iconWrap = document.createElement("span");
+            iconWrap.className = "doctor-cert-icon";
+            iconWrap.setAttribute("aria-hidden", "true");
+            iconWrap.innerHTML = '<i class="bi bi-award"></i>';
+
+            const content = document.createElement("div");
+            content.className = "doctor-cert-content";
+
+            const head = document.createElement("div");
+            head.className = "doctor-cert-head";
+
+            const titleEl = document.createElement("strong");
+            titleEl.className = "doctor-cert-title";
+            titleEl.textContent = title;
+            head.appendChild(titleEl);
+
+            if (year) {
+                const yearBadge = document.createElement("span");
+                yearBadge.className = "doctor-meta-year";
+                yearBadge.textContent = year;
+                head.appendChild(yearBadge);
+            }
+
+            content.appendChild(head);
+
+            if (issuer) {
+                const issuerEl = document.createElement("div");
+                issuerEl.className = "doctor-cert-issuer";
+                issuerEl.textContent = issuer;
+                content.appendChild(issuerEl);
+            }
+
+            li.appendChild(iconWrap);
+            li.appendChild(content);
+            frag.appendChild(li);
+        });
+        certList.appendChild(frag);
+        certSection.hidden = false;
+        renderedSections++;
+    }
+
+    if (renderedSections > 0) {
+        if (sectionsWrapper) sectionsWrapper.hidden = false;
+        if (notice) {
+            notice.textContent = "";
+            notice.hidden = true;
+        }
+    } else if (notice) {
+        notice.textContent = t("profileEmpty");
+        notice.className = "doctor-profile-status is-empty";
+        notice.hidden = false;
     }
 }
 
@@ -470,7 +700,7 @@ export function createDoctorCard(dokter) {
                                 class="img-fluid mb-3 rounded-3"
                                 style="width:165px;height:200px;object-fit:cover;object-position:top center;"
                                 alt="${t("doctorPhoto")}"
-                                onerror="this.onerror=null; this.src='${DEFAULT_DOCTOR_PHOTO}';">
+                                data-doctor-photo>
                             <span class="badge bg-primary mb-3 d-none fw-bold">
                                     ${escapeHtml(getSpecialtyName(dokter.specialtyCode))}
                             </span>
@@ -486,9 +716,10 @@ export function createDoctorCard(dokter) {
                                     <span>${t("checkProfile")}</span>
                                 </a>
                                 <a
-                                    href='https://regonline.rs-elisabeth.com/'
+                                    href='${escapeHtml(getRegOnlineUrl())}'
                                     class='btn-buat-janji'
-                                    target='_blank'>
+                                    target='_blank'
+                                    rel='noopener'>
                                     <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
                                     <span>${t("makeAppointment")}</span>
                                 </a>
@@ -711,19 +942,40 @@ export function showError() {
     const container = document.getElementById("daftar-dokter");
     if (container) {
         container.innerHTML = `
-            <div class="doctor-state empty-state-container container text-center py-5 my-4 bg-white rounded-4 shadow-sm" style="max-width: 600px; border: 1px solid rgba(0,0,0,0.05);">
+            <div class="doctor-state empty-state-container container text-center py-5 my-4 bg-white rounded-4 shadow-sm" role="alert" style="max-width: 600px; border: 1px solid rgba(0,0,0,0.05);">
                 <div class="empty-state-icon mb-4">
-                    <i class="fa-solid fa-user-doctor" style="font-size: 4.5rem; color: var(--secondary-color); opacity: 0.2;"></i>
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true" style="font-size: 4.5rem; color: var(--secondary-color); opacity: 0.2;"></i>
                 </div>
-                <h4 class="fw-bold text-dark mb-3">${t("doctorNotFoundTitle")}</h4>
-                <p class="text-muted mb-0 mx-auto" style="max-width: 80%;">
-                    ${t("doctorNotFoundDesc")}
+                <h4 class="fw-bold text-dark mb-3">${t("doctorsUnavailableTitle")}</h4>
+                <p class="text-muted mb-4 mx-auto" style="max-width: 80%;">
+                    ${t("doctorsUnavailableDesc")}
                 </p>
+                <button type="button" class="btn btn-primary-custom" data-retry-doctors>
+                    <i class="fa-solid fa-rotate-right me-2" aria-hidden="true"></i>${t("retry")}
+                </button>
             </div>
         `;
     }
     const pagination = document.getElementById("doctorPagination");
     if (pagination) pagination.innerHTML = "";
+}
+
+/**
+ * Ganti foto dokter yang gagal dimuat dengan foto bawaan. Event error tidak bubble, jadi ditangkap pada
+ * fase capture; atribut onerror di HTML tidak dipakai karena diblokir Content-Security-Policy.
+ */
+export function bindDoctorPhotoFallback() {
+    document.addEventListener(
+        "error",
+        (event) => {
+            const photo = event.target;
+            if (photo instanceof HTMLImageElement && photo.hasAttribute("data-doctor-photo")) {
+                photo.removeAttribute("data-doctor-photo");
+                photo.src = DEFAULT_DOCTOR_PHOTO;
+            }
+        },
+        true,
+    );
 }
 
 export function renderModal(doctorData) {
@@ -733,7 +985,7 @@ export function renderModal(doctorData) {
         fotoDokter.innerHTML = `
             <img src="https://mobile.rs-elisabeth.com/paramedic/webp/${encodeURIComponent(doctorData.paramedicCode)}.webp"
             alt="${t("doctorPhoto")}"
-            onerror="this.onerror=null; this.src='${DEFAULT_DOCTOR_PHOTO}';">
+            data-doctor-photo>
         `;
     }
 

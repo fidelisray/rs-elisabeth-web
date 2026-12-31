@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\DTOs\Cms\ArticleDto;
 use App\Services\CmsApiService;
+use App\Support\CmsPaginator;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator;
 
 class ArticleController extends Controller
 {
@@ -11,15 +14,18 @@ class ArticleController extends Controller
         protected CmsApiService $cmsApiService
     ) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $rawArticles = $this->cmsApiService->getArticles();
-        $articlesList = array_map(fn ($item) => ArticleDto::fromArray($item), $rawArticles);
+        $articlesList = CmsPaginator::make(
+            $this->cmsApiService->getPage('articles', Paginator::resolveCurrentPage()),
+            ArticleDto::fromArray(...),
+            $request,
+        );
 
         return view('articles.index', compact('articlesList'));
     }
 
-    public function show($slug)
+    public function show(Request $request, $slug)
     {
         $activeLocale = app()->getLocale();
         $rawArticle = $this->cmsApiService->getArticleBySlug($slug, $activeLocale);
@@ -32,7 +38,7 @@ class ArticleController extends Controller
                 $translatedSlug = $fallbackArticle['alternate_slugs'][$activeLocale] ?? null;
 
                 if (is_string($translatedSlug) && $translatedSlug !== '' && $translatedSlug !== $slug) {
-                    return redirect()->route('articles.show', ['slug' => $translatedSlug]);
+                    return redirect()->route('articles.show', ['slug' => $translatedSlug] + $request->only('lang'));
                 }
 
                 $rawArticle = $fallbackArticle;

@@ -1,12 +1,17 @@
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('components.seo-meta', ['title' => $room->name . ' - ' . __('Ruang Perawatan') . ' - RS St. Elisabeth Semarang', 'noindex' => $noindex ?? false])
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    @include('components.seo-meta', [
+        'title' => $room->name . ' - ' . __('Ruang Perawatan') . ' - RS St. Elisabeth Semarang',
+        'noindex' => $noindex ?? false,
+        'seoDescription' => $room->description ?: $room->tagline,
+        'seoImage' => $room->image_url,
+        'seoUrls' => \App\Support\LocalizedUrl::forContent('ruang-perawatan.show', $room->slug, $room->alternate_slugs),
+    ])
     @vite([
+        'resources/css/vendor.css',
         'resources/css/footer.css',
         'resources/js/components/back-to-top.js',
         'resources/css/style.css',
@@ -25,7 +30,7 @@
     @endif
     @include('components.navbar')
 
-<main>
+<main id="main-content" tabindex="-1">
         <h1 class="visually-hidden">{{ __('Detail Ruang Perawatan') }} {{ $room->name }} - RS Santa Elisabeth Semarang</h1>
 
         @include('components.hero-section', [
@@ -45,7 +50,7 @@
                     {{-- KIRI: Gambar Utama & Deskripsi --}}
                     <div class="col-lg-8">
                         <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
-                            <img src="{{ $room->image_url ?? Vite::asset('resources/images/feature.jfif') }}" class="w-100 object-fit-cover" alt="{{ $room->name }}" style="height: 400px;">
+                            <img src="{{ $room->image_url ?? Vite::asset('resources/images/feature-1200.webp') }}" class="w-100 object-fit-cover" alt="{{ $room->name }}" style="height: 400px;">
                             <div class="card-body p-4 p-md-5">
                                 <span class="badge bg-primary px-3 py-2 rounded-pill fw-normal mb-3 text-uppercase" style="letter-spacing: 1px;">
                                     {{ $room->category === 'premium' ? __('Premium & Eksklusif') : __('Standar') }}
@@ -75,7 +80,7 @@
 
                                 <hr class="mb-4">
 
-                                <div class="room-description fs-5" style="line-height: 1.8; color: #4b5563;">
+                                <div class="room-description cms-content" style="color: #4b5563;">
                                     {!! $room->description !!}
                                 </div>
                             </div>
@@ -93,6 +98,7 @@
                                     <p class="text-muted small mb-4">{{ __('Hubungi kami untuk menanyakan ketersediaan kamar :name atau informasi lebih lanjut.', ['name' => $room->name]) }}</p>
                                     
                                     @php
+                                        $crmLeadEnabled = \App\Support\CrmLeadFeature::isSourceEnabled('room_facility');
                                         $waText = $room->whatsapp_text ?? __('Halo, saya ingin menanyakan ketersediaan ruang perawatan :name', ['name' => $room->name]);
                                     @endphp
                                     
@@ -100,20 +106,24 @@
                                         <i class="fa-brands fa-whatsapp fs-4"></i> {{ __('Tanya via WhatsApp') }}
                                     </a>
                                     
-                                    <a href="https://regonline.rs-elisabeth.com" target="_blank" rel="noopener" class="btn btn-outline-primary w-100 rounded-pill py-3 fw-bold mb-3 d-flex justify-content-center align-items-center gap-2">
+                                    <a href="{{ config('services.regonline.base_url') }}" target="_blank" rel="noopener" class="btn btn-outline-primary w-100 rounded-pill py-3 fw-bold {{-- [TEMP HIDDEN: CRM Leads] {{ $crmLeadEnabled ? 'mb-3' : '' }} --}} d-flex justify-content-center align-items-center gap-2">
                                         <i class="fa-regular fa-calendar-check fs-5"></i> {{ __('Daftar Online') }}
                                     </a>
 
-                                    <button
-                                        type="button"
-                                        class="btn btn-primary w-100 rounded-pill py-3 fw-bold d-flex justify-content-center align-items-center gap-2"
-                                        data-crm-lead-trigger
-                                        data-lead-source-type="room_facility"
-                                        data-lead-source-id="{{ $room->id }}"
-                                        data-lead-context-title="{{ $room->name }}"
-                                    >
-                                        <i class="fa-regular fa-envelope fs-5" aria-hidden="true"></i> {{ __('Minta Dihubungi / Info Kamar') }}
-                                    </button>
+                                    {{-- [TEMP HIDDEN: CRM Leads]
+                                    @if ($crmLeadEnabled)
+                                        <button
+                                            type="button"
+                                            class="btn btn-primary w-100 rounded-pill py-3 fw-bold d-flex justify-content-center align-items-center gap-2"
+                                            data-crm-lead-trigger
+                                            data-lead-source-type="room_facility"
+                                            data-lead-source-id="{{ $room->id }}"
+                                            data-lead-context-title="{{ $room->name }}"
+                                        >
+                                            <i class="fa-regular fa-envelope fs-5" aria-hidden="true"></i> {{ __('Minta Dihubungi / Info Kamar') }}
+                                        </button>
+                                    @endif
+                                    --}}
                                 </div>
                             </div>
 
@@ -175,20 +185,32 @@
 
     </main>
 
-    @include('components.crm-lead-modal')
+    {{-- [TEMP HIDDEN: CRM Leads]
+    @if ($crmLeadEnabled)
+        @include('components.crm-lead-modal')
+    @endif
+    --}}
 
     {{-- ===== FOOTER ===== --}}
     @include('components.footer')
 
     @include('components.floating-buttons')
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-    <script src="https://kit.fontawesome.com/726e331ad1.js" crossorigin="anonymous"></script>
-    @vite([
-        'resources/js/navbar/navbar.js',
-        'resources/js/navbar/navbar-dropdown.js',
-        'resources/js/ruang-perawatan/ruang-perawatan.js',
-        'resources/js/components/crm-lead-modal.js'
-    ])
+    @php
+        $pageScripts = [
+            'resources/js/vendor.js',
+            'resources/js/navbar/navbar.js',
+            'resources/js/navbar/navbar-dropdown.js',
+            'resources/js/ruang-perawatan/ruang-perawatan.js',
+        ];
+    @endphp
+    {{-- [TEMP HIDDEN: CRM Leads]
+    @php
+        if ($crmLeadEnabled) {
+            $pageScripts[] = 'resources/js/components/crm-lead-modal.js';
+        }
+    @endphp
+    --}}
+    @vite($pageScripts)
     @include('components.json-ld')
     </body>
 </html>

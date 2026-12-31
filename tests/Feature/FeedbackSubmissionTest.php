@@ -137,4 +137,46 @@ class FeedbackSubmissionTest extends TestCase
             'ticket_number' => 'FB-20261024-XYZ789',
         ]);
     }
+
+    public function test_feedback_normalizes_indonesian_phone_and_rejects_sqli_and_invalid_inputs(): void
+    {
+        $mockCms = Mockery::mock(CmsApiService::class);
+        $mockCms->shouldReceive('submitFeedback')
+            ->once()
+            ->withArgs(function (array $payload): bool {
+                return ($payload['phone_number'] ?? null) === '081234567890'
+                    && ($payload['reporter_name'] ?? null) === "dr. Maria Syafi'i";
+            })
+            ->andReturn([
+                'status' => 'success',
+                'http_code' => 201,
+                'ticket_number' => 'FB-20261203-NORM01',
+            ]);
+
+        $this->app->instance(CmsApiService::class, $mockCms);
+
+        $this->postJson(route('feedback.store'), $this->validPayload([
+            'reporter_name' => "  dr.   Maria   Syafi'i ",
+            'phone_number' => '+62 812-3456-7890',
+        ]))->assertOk()
+            ->assertJsonPath('ticket_number', 'FB-20261203-NORM01');
+
+        // Percobaan SQLi pada nama, nomor telepon tercemar kutip, keluhan, dan kategori palsu harus ditolak 422.
+        $this->postJson(route('feedback.store'), $this->validPayload([
+            'reporter_name' => 'Budi -- DROP TABLE',
+            'patient_name' => '=CMD|calc',
+            'phone_number' => "081234567890' OR 1=1",
+            'complaint_categories' => ['Kategori Injeksi Tidak Valid'],
+            'complaint_detail' => "Waktu tunggu lama'; DELETE FROM feedbacks; --",
+            'expected_solution' => "Solusi ' UNION SELECT null, version()",
+        ]))->assertStatus(422)
+            ->assertJsonValidationErrors([
+                'reporter_name',
+                'patient_name',
+                'phone_number',
+                'complaint_categories.0',
+                'complaint_detail',
+                'expected_solution',
+            ]);
+    }
 }

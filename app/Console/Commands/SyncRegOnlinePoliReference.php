@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Services\RegOnlinePoliReferenceService;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 
 class SyncRegOnlinePoliReference extends Command
 {
@@ -13,15 +14,15 @@ class SyncRegOnlinePoliReference extends Command
      * @var string
      */
     protected $signature = 'dokter:sync-poli-ref
-        {--status : Tampilkan status driver pdo_sqlsrv, cache, dan snapshot lokal}
-        {--import= : Impor berkas JSON snapshot referensi poli asli untuk lingkungan offline}';
+        {--status : Tampilkan status sumber CMS API, cache, dan snapshot lokal}
+        {--import= : Impor berkas JSON snapshot referensi poli asli untuk pemulihan darurat offline}';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Sinkronisasi referensi poliklinik aktif dari dbo.ref_poli_online ke cache dan snapshot lokal';
+    protected $description = 'Sinkronisasi referensi poliklinik aktif dari CMS API ke cache dan snapshot lokal';
 
     public function handle(RegOnlinePoliReferenceService $poliReferenceService): int
     {
@@ -34,17 +35,15 @@ class SyncRegOnlinePoliReference extends Command
             return $this->handleImport($poliReferenceService, trim($importPath));
         }
 
-        $this->info('Menyinkronkan referensi poliklinik dari dbo.ref_poli_online...');
+        $this->info('Menyinkronkan referensi poliklinik dari CMS API...');
         $references = $poliReferenceService->getPoliReferences(forceRefresh: true);
         $diagnostics = $poliReferenceService->getDiagnostics();
 
         if ($poliReferenceService->lastFetchFailed() || ! is_array($references)) {
-            if (! $diagnostics['host_configured'] || ! $diagnostics['database_configured']) {
-                $this->error('Sinkronisasi gagal: konfigurasi DB_SQLSRV_HOST atau DB_SQLSRV_DATABASE belum diisi.');
-            } elseif ($diagnostics['driver'] === 'sqlsrv' && ! $diagnostics['pdo_sqlsrv_loaded']) {
-                $this->error('Sinkronisasi gagal: ekstensi PHP pdo_sqlsrv belum aktif.');
+            if (! $diagnostics['cms_base_url_configured']) {
+                $this->error('Sinkronisasi gagal: konfigurasi CMS_API_BASE_URL belum diisi.');
             } else {
-                $this->error('Sinkronisasi gagal: SQL Server dbo.ref_poli_online tidak dapat dijangkau.');
+                $this->error('Sinkronisasi gagal: endpoint CMS /api/v1/poli-references tidak dapat dijangkau atau datanya tidak utuh. Lihat log aplikasi untuk penyebabnya.');
             }
 
             if ($diagnostics['snapshot_exists'] && $diagnostics['snapshot_count'] !== null) {
@@ -63,19 +62,37 @@ class SyncRegOnlinePoliReference extends Command
         $this->info("Sinkronisasi selesai: {$total} poli ({$active} aktif, {$inactive} non-aktif).");
         $this->line("Snapshot tersimpan di: {$diagnostics['snapshot_path']}");
 
+        if ($diagnostics['source_is_stale']) {
+            $this->warn('Data poli di CMS sudah lebih dari '.RegOnlinePoliReferenceService::SOURCE_STALE_AFTER_HOURS." jam tidak disinkronkan (terakhir {$diagnostics['source_synced_at']}). Periksa poli:sync di CMS.");
+            Log::warning('Data referensi poli di CMS sudah lama tidak disinkronkan dari RegOnline.', [
+                'source_synced_at' => $diagnostics['source_synced_at'],
+            ]);
+        }
+
         return self::SUCCESS;
     }
 
     protected function renderStatus(RegOnlinePoliReferenceService $poliReferenceService): int
     {
         $diagnostics = $poliReferenceService->getDiagnostics();
+        $activeSourceLabel = match ($diagnostics['active_source']) {
+            'cms_api' => 'CMS API',
+            'manual_import' => $diagnostics['imported_at'] !== null
+                ? "Impor Manual ({$diagnostics['imported_at']})"
+                : 'Impor Manual',
+            null => 'Tidak diketahui',
+            default => $diagnostics['active_source'],
+        };
 
         $this->table(
             ['Parameter', 'Nilai'],
             [
-                ['Koneksi', "{$diagnostics['connection']} ({$diagnostics['driver']})"],
-                ['Konfigurasi Host & DB', ($diagnostics['host_configured'] && $diagnostics['database_configured']) ? 'Terisi' : 'Belum lengkap'],
-                ['Ekstensi pdo_sqlsrv', $diagnostics['pdo_sqlsrv_loaded'] ? 'Aktif' : 'Tidak aktif'],
+                ['Mode Sumber', 'CMS API (/api/v1/poli-references)'],
+                ['Konfigurasi CMS_API_BASE_URL', $diagnostics['cms_base_url_configured'] ? 'Terisi' : 'Belum diisi'],
+                ['Sumber Data Aktif', $activeSourceLabel],
+                ['Asal Data di CMS', $diagnostics['cms_source'] ?? 'Tidak diketahui'],
+                ['Terakhir Berhasil Dicek ke CMS', $diagnostics['last_checked_at'] ?? 'Belum pernah'],
+                ['Sinkronisasi Terakhir di CMS', ($diagnostics['source_synced_at'] ?? 'Tidak diketahui').($diagnostics['source_is_stale'] ? ' (sudah lama)' : '')],
                 ['Cache Fresh (poli list)', $diagnostics['cache_fresh_count'] !== null ? "{$diagnostics['cache_fresh_count']} poli" : 'Kosong'],
                 ['Cache Fallback Permanen', $diagnostics['cache_fallback_count'] !== null ? "{$diagnostics['cache_fallback_count']} poli" : 'Kosong'],
                 ['Cache Kode Poli Aktif', $diagnostics['active_codes_cache_count'] !== null ? "{$diagnostics['active_codes_cache_count']} kode aktif" : 'Kosong'],

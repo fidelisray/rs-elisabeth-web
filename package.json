@@ -5,6 +5,7 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
+        "test:js": "node --test \"tests/Frontend/**/*.test.mjs\"",
         "test:doctor-ui": "node --test tests/Frontend/doctor-profile.test.mjs tests/Frontend/doctor-poli-filter.test.mjs",
         "test:e2e": "playwright test",
         "test:e2e:headed": "playwright test --headed"
@@ -19,6 +20,9 @@
         "vite": "^8.0.16"
     },
     "dependencies": {
+        "@fortawesome/fontawesome-free": "^7.3.1",
+        "bootstrap": "^5.3.9",
+        "bootstrap-icons": "^1.13.2",
         "gsap": "^3.15.0"
     }
 }

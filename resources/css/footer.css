@@ -218,6 +218,7 @@ h4.footer-title {
 .elisameds-desc {
     font-size: 0.95rem;
     font-weight: 500;
+    line-height: 2;
     color: rgba(255, 255, 255, 0.78);
 }
 
@@ -262,14 +263,25 @@ h4.footer-title {
     }
 
     h4.footer-title {
-        font-size: 1.05rem;
+        font-size: var(--m-text-content-title);
         margin-bottom: 0.65rem !important;
     }
 
     #footer .footer-list {
         margin-bottom: 0.35rem;
         margin-left: 0;
-        font-size: 0.88rem;
+        font-size: var(--m-text-compact);
+    }
+
+    /* Baris kedua sejajar dengan teks, bukan dengan ikon */
+    #footer .footer-list > a {
+        display: flex;
+        align-items: center;
+        min-height: var(--m-tap-min);
+    }
+
+    #footer .footer-list i {
+        flex-shrink: 0;
     }
 
     #footer .footer-list a {
@@ -305,7 +317,8 @@ h4.footer-title {
     }
 
     .elisameds-desc {
-        font-size: 0.92rem;
+        font-size: var(--m-text-compact);
+        line-height: 1.6;
     }
 
     #footer .footer-copyright {
@@ -313,6 +326,6 @@ h4.footer-title {
     }
 
     #footer .footer-copyright p {
-        font-size: 0.8rem;
+        font-size: var(--m-text-caption);
     }
 }

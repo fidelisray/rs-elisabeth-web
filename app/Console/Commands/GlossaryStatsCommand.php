@@ -23,8 +23,9 @@ class GlossaryStatsCommand extends Command
         $doSimulate = (bool) $this->option('simulate');
         $doReset = (bool) $this->option('reset');
 
-        if (($doSimulate || $doReset) && !app()->environment(['local', 'testing'])) {
+        if (($doSimulate || $doReset) && ! app()->environment(['local', 'testing'])) {
             $this->error('Opsi --simulate dan --reset hanya diizinkan pada environment local atau testing.');
+
             return self::FAILURE;
         }
 
@@ -53,26 +54,26 @@ class GlossaryStatsCommand extends Command
         $tableRows = [];
         foreach ($report['rows'] as $row) {
             $flags = [];
-            if (!empty($row['is_pinned'])) {
+            if (! empty($row['is_pinned'])) {
                 $flags[] = 'PINNED';
             }
-            if (!empty($row['is_organic'])) {
+            if (! empty($row['is_organic'])) {
                 $flags[] = 'LIVE';
             } else {
                 $flags[] = 'CURATED';
             }
-            if (!empty($row['is_trending'])) {
+            if (! empty($row['is_trending'])) {
                 $flags[] = 'TRENDING';
             }
 
             $tableRows[] = [
-                '#' . $row['rank'],
+                '#'.$row['rank'],
                 $row['slug'],
                 $row['istilah'],
                 implode(', ', $flags),
                 number_format((float) $row['score_30d'], 2),
                 number_format((float) $row['score_7d'], 2),
-                number_format((float) $row['velocity'], 2) . 'x',
+                number_format((float) $row['velocity'], 2).'x',
                 (int) $row['organic_hits'],
                 sprintf(
                     '%d / %d / %d / %d / %d',

@@ -4,7 +4,12 @@ namespace App\Support;
 
 final class PatientFormErrors
 {
-    public static function map(array $errors, ?string $type = null): array
+    /**
+     * @param  array<string, mixed>  $errors
+     * @param  ?list<string>  $questionCodes  Kode pertanyaan kuesioner yang tampil; null berarti formulir kritik dan saran
+     * @return array<string, list<string>>
+     */
+    public static function map(array $errors, ?array $questionCodes = null): array
     {
         $result = [];
         foreach ($errors as $field => $messages) {
@@ -12,9 +17,9 @@ final class PatientFormErrors
                 continue;
             }
             $mapped = $field;
-            if ($type !== null) {
+            if ($questionCodes !== null) {
                 $mapped = preg_replace('/^(demographics|ratings)\./', '', $field);
-                $allowed = array_merge(['age_group', 'gender', 'payment_method', 'suggestions', 'questionnaire_type'], array_keys(QuestionnaireDefinition::QUESTIONS[$type] ?? []));
+                $allowed = array_merge(['age_group', 'gender', 'payment_method', 'suggestions', 'questionnaire_type'], $questionCodes);
             } else {
                 $mapped = preg_replace('/^categories(?=\.|$)/', 'complaint_categories', $field);
                 $allowed = ['reporter_name', 'relation_to_patient', 'relation_other', 'patient_name', 'phone_number', 'complaint_categories', 'category_other', 'complaint_detail', 'expected_solution'];

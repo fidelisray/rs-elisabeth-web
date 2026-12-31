@@ -14,6 +14,7 @@ class DynamicFormSchemaDto
         public readonly int|string $id,
         public readonly string $title,
         public readonly string $slug,
+        public readonly string $public_token,
         public readonly ?string $description,
         public readonly string $mode,
         public readonly string $locale,
@@ -65,6 +66,7 @@ class DynamicFormSchemaDto
             id: $data['id'] ?? 0,
             title: (string) ($data['title'] ?? ''),
             slug: (string) ($data['slug'] ?? ''),
+            public_token: (string) ($data['public_token'] ?? ($data['slug'] ?? '')),
             description: isset($data['description']) && is_string($data['description'])
                 ? RichTextSanitizer::sanitize($data['description'])
                 : null,
@@ -112,6 +114,7 @@ class DynamicFormSchemaDto
     {
         return [
             'slug' => $this->slug,
+            'public_token' => $this->public_token,
             'title' => $this->title,
             'description' => $this->description,
             'mode' => $this->mode,

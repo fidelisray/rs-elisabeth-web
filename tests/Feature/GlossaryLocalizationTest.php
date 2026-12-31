@@ -53,14 +53,14 @@ class GlossaryLocalizationTest extends TestCase
         $enDuplicates = array_keys(array_filter(array_count_values($enKeys), fn (int $count) => $count > 1));
         $idDuplicates = array_keys(array_filter(array_count_values($idKeys), fn (int $count) => $count > 1));
 
-        $this->assertSame([], $enDuplicates, 'Duplicate keys found in lang/en.json: ' . implode(', ', $enDuplicates));
-        $this->assertSame([], $idDuplicates, 'Duplicate keys found in lang/id.json: ' . implode(', ', $idDuplicates));
+        $this->assertSame([], $enDuplicates, 'Duplicate keys found in lang/en.json: '.implode(', ', $enDuplicates));
+        $this->assertSame([], $idDuplicates, 'Duplicate keys found in lang/id.json: '.implode(', ', $idDuplicates));
 
         $onlyInEn = array_values(array_diff(array_keys($enData), array_keys($idData)));
         $onlyInId = array_values(array_diff(array_keys($idData), array_keys($enData)));
 
-        $this->assertSame([], $onlyInEn, 'Keys missing from lang/id.json: ' . implode(', ', $onlyInEn));
-        $this->assertSame([], $onlyInId, 'Keys missing from lang/en.json: ' . implode(', ', $onlyInId));
+        $this->assertSame([], $onlyInEn, 'Keys missing from lang/id.json: '.implode(', ', $onlyInEn));
+        $this->assertSame([], $onlyInId, 'Keys missing from lang/en.json: '.implode(', ', $onlyInId));
 
         $this->assertSame('Insurance', $enData['Asuransi']);
         $this->assertSame('Optional', $enData['Opsional']);
@@ -95,17 +95,17 @@ class GlossaryLocalizationTest extends TestCase
         $uniqueBladeKeys = array_values(array_unique($extractedKeys));
         $this->assertNotEmpty($uniqueBladeKeys);
 
-        $missingInEn = array_values(array_filter($uniqueBladeKeys, fn (string $k) => !array_key_exists($k, $enData)));
-        $missingInId = array_values(array_filter($uniqueBladeKeys, fn (string $k) => !array_key_exists($k, $idData)));
+        $missingInEn = array_values(array_filter($uniqueBladeKeys, fn (string $k) => ! array_key_exists($k, $enData)));
+        $missingInId = array_values(array_filter($uniqueBladeKeys, fn (string $k) => ! array_key_exists($k, $idData)));
 
-        $this->assertSame([], $missingInEn, 'Active glossary Blade keys missing in lang/en.json: ' . implode(', ', $missingInEn));
-        $this->assertSame([], $missingInId, 'Active glossary Blade keys missing in lang/id.json: ' . implode(', ', $missingInId));
+        $this->assertSame([], $missingInEn, 'Active glossary Blade keys missing in lang/en.json: '.implode(', ', $missingInEn));
+        $this->assertSame([], $missingInId, 'Active glossary Blade keys missing in lang/id.json: '.implode(', ', $missingInId));
 
         $allowedIdenticalEnKeys = ['Reset'];
         foreach ($uniqueBladeKeys as $key) {
             $this->assertNotSame('', trim((string) $enData[$key]), "Empty English translation for key: {$key}");
             $this->assertNotSame('', trim((string) $idData[$key]), "Empty Indonesian translation for key: {$key}");
-            if (!in_array($key, $allowedIdenticalEnKeys, true)) {
+            if (! in_array($key, $allowedIdenticalEnKeys, true)) {
                 $this->assertNotSame(
                     $key,
                     $enData[$key],
@@ -116,11 +116,11 @@ class GlossaryLocalizationTest extends TestCase
 
         // Guard pipe-delimited trans_choice() keys from being invoked via __() anywhere in app/ or resources/.
         $pipeKeys = ['istilah medis dalam', 'kelompok sub-awalan', 'Istilah', 'Grup'];
-        $pipePattern = '/\b__\(\s*([\'"])(' . implode('|', array_map(fn (string $k) => preg_quote($k, '/'), $pipeKeys)) . ')\1/';
+        $pipePattern = '/\b__\(\s*([\'"])('.implode('|', array_map(fn (string $k) => preg_quote($k, '/'), $pipeKeys)).')\1/';
         foreach ([app_path(), resource_path()] as $scanDir) {
             $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($scanDir));
             foreach ($iterator as $file) {
-                if (!$file->isFile() || !in_array($file->getExtension(), ['php', 'js'], true)) {
+                if (! $file->isFile() || ! in_array($file->getExtension(), ['php', 'js'], true)) {
                     continue;
                 }
                 $contents = file_get_contents($file->getPathname());
@@ -131,7 +131,7 @@ class GlossaryLocalizationTest extends TestCase
                 $this->assertDoesNotMatchRegularExpression(
                     $pipePattern,
                     $contents,
-                    'Pipe-delimited trans_choice() key must not be called via __() in ' . $file->getPathname()
+                    'Pipe-delimited trans_choice() key must not be called via __() in '.$file->getPathname()
                 );
             }
         }
@@ -488,6 +488,7 @@ class GlossaryLocalizationTest extends TestCase
                         }
                     }
                 }
+
                 continue;
             }
 

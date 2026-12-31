@@ -5,9 +5,13 @@ namespace App\Services;
 class GlossarySearchService
 {
     public const SCORE_EXACT = 100;
+
     public const SCORE_PREFIX = 80;
+
     public const SCORE_PHRASE_WORD_START = 65;
+
     public const SCORE_ALL_TOKENS_WORD_START = 55;
+
     public const SCORE_ALL_TOKENS_SUBSTRING = 40;
 
     /**
@@ -44,7 +48,7 @@ class GlossarySearchService
         }
 
         $parts = preg_split('/[\s\-]+/u', $clean, -1, PREG_SPLIT_NO_EMPTY);
-        if (!is_array($parts)) {
+        if (! is_array($parts)) {
             return [];
         }
 
@@ -86,7 +90,7 @@ class GlossarySearchService
         $rawSlugLower = mb_strtolower(trim($rawSlug), 'UTF-8');
 
         foreach ($candidates as $candidate) {
-            if (!$this->containsAllTokens($candidate, $tokens)) {
+            if (! $this->containsAllTokens($candidate, $tokens)) {
                 continue;
             }
 
@@ -128,7 +132,7 @@ class GlossarySearchService
         $matched = [];
 
         foreach ($allItems as $item) {
-            if (!is_array($item)) {
+            if (! is_array($item)) {
                 continue;
             }
 
@@ -177,7 +181,7 @@ class GlossarySearchService
         $firstChar = mb_strtoupper(mb_substr($rawPrefix, 0, 1, 'UTF-8'), 'UTF-8');
         $rest = mb_strtolower(mb_substr($rawPrefix, 1, null, 'UTF-8'), 'UTF-8');
 
-        return $firstChar . $rest;
+        return $firstChar.$rest;
     }
 
     /**
@@ -193,7 +197,7 @@ class GlossarySearchService
         $grouped = [];
 
         foreach ($items as $item) {
-            if (!is_array($item)) {
+            if (! is_array($item)) {
                 continue;
             }
 
@@ -271,11 +275,11 @@ class GlossarySearchService
         foreach ($terms as $term) {
             $title = (string) ($term['istilah'] ?? '');
             $slug = (string) ($term['slug'] ?? '');
-            $excerpt = !empty($term['lead_excerpt'])
+            $excerpt = ! empty($term['lead_excerpt'])
                 ? (string) $term['lead_excerpt']
                 : $popularityService->extractLeadExcerpt((string) ($term['deskripsi'] ?? ''), 125);
 
-            $isTrending = !empty($term['is_trending']);
+            $isTrending = ! empty($term['is_trending']);
             $itemPayload = [
                 'slug' => $slug,
                 'istilah' => $title,
@@ -307,7 +311,7 @@ class GlossarySearchService
     protected function containsAllTokens(string $haystack, array $tokens): bool
     {
         foreach ($tokens as $token) {
-            if (!str_contains($haystack, $token)) {
+            if (! str_contains($haystack, $token)) {
                 return false;
             }
         }
@@ -317,7 +321,7 @@ class GlossarySearchService
 
     protected function matchesAtWordStart(string $haystack, string $needle): bool
     {
-        $pattern = '/(?:^|[\s\-])' . preg_quote($needle, '/') . '/u';
+        $pattern = '/(?:^|[\s\-])'.preg_quote($needle, '/').'/u';
 
         return preg_match($pattern, $haystack) === 1;
     }
@@ -328,7 +332,7 @@ class GlossarySearchService
     protected function allTokensMatchAtWordStart(string $haystack, array $tokens): bool
     {
         foreach ($tokens as $token) {
-            if (!$this->matchesAtWordStart($haystack, $token)) {
+            if (! $this->matchesAtWordStart($haystack, $token)) {
                 return false;
             }
         }

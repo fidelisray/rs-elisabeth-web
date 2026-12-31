@@ -277,7 +277,7 @@ Jadwal Dokter Styles - Card Grid (Doctor Card on the main list)
     }
 
     .jadwal-title {
-        font-size: 0.85rem;
+        font-size: var(--m-text-compact);
         margin-bottom: 0.6rem;
         justify-content: center;
     }
@@ -294,7 +294,7 @@ Jadwal Dokter Styles - Card Grid (Doctor Card on the main list)
 
     .jadwal-day-name {
         padding: 5px 6px;
-        font-size: 0.75rem;
+        font-size: var(--m-text-caption);
         margin-bottom: 4px;
     }
 
@@ -304,15 +304,15 @@ Jadwal Dokter Styles - Card Grid (Doctor Card on the main list)
     }
 
     .jadwal-slot .slot-time {
-        font-size: 0.75rem;
+        font-size: var(--m-text-caption);
     }
 
     .jadwal-slot .slot-klinik {
-        font-size: 0.68rem;
+        font-size: var(--m-text-badge);
     }
 
     .modal-day-header {
-        font-size: 0.78rem;
+        font-size: var(--m-text-caption);
         padding: 6px;
     }
 
@@ -327,18 +327,15 @@ Jadwal Dokter Styles - Card Grid (Doctor Card on the main list)
     }
 
     .modal-slot-time {
-        font-size: 0.76rem;
+        font-size: var(--m-text-caption);
     }
 
     .modal-slot-unit {
-        font-size: 0.68rem;
+        font-size: var(--m-text-badge);
     }
-}
 
-@media (max-width: 379.98px) {
-    .jadwal-day-col {
-        flex: 1 1 100%;
-        max-width: 100%;
+    .jadwal-slot-interactive .slot-action-badge {
+        font-size: var(--m-text-badge);
     }
 }
 

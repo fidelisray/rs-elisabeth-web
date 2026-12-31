@@ -1,12 +1,17 @@
+@php
+    $pageDescription = __('Akses dan unduh koleksi dokumen resmi, panduan kesehatan, modul edukasi pasien, serta publikasi dari Rumah Sakit St. Elisabeth Semarang.');
+@endphp
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        @include('components.seo-meta', ['title' => __('Perpustakaan Online - RS St. Elisabeth Semarang')])
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+        @include('components.seo-meta', [
+            'title' => __('Perpustakaan Online - RS St. Elisabeth Semarang'),
+            'seoDescription' => $pageDescription,
+        ])
         @vite([
+            'resources/css/vendor.css',
             'resources/css/footer.css',
             'resources/js/components/back-to-top.js',
             'resources/css/style.css',
@@ -22,12 +27,12 @@
 
         @include('components.navbar')
 
-        <main>
+        <main id="main-content" tabindex="-1">
             @include('components.hero-section', [
                 'badgeIcon' => 'fa-solid fa-book-open-reader',
                 'badgeText' => __('Pusat Dokumen & Edukasi'),
                 'title' => __('Perpustakaan Online'),
-                'subtitle' => __('Akses dan unduh koleksi dokumen resmi, panduan kesehatan, modul edukasi pasien, serta publikasi dari Rumah Sakit St. Elisabeth Semarang.'),
+                'subtitle' => $pageDescription,
                 'breadcrumbs' => [
                     ['label' => __('Beranda'), 'url' => url('/')],
                     ['label' => __('Perpustakaan Online')],
@@ -75,12 +80,12 @@
                             @php
                                 $formattedSize = $item->formattedFileSize();
                                 $categoryLabel = $item->category ?: __('Dokumen Umum');
-                                $excerptText = Str::limit(strip_tags($item->description ?? ''), 120);
+                                $excerptText = \App\Support\RichTextSanitizer::toPlainText($item->description, 120);
                             @endphp
                             <div
                                 class="col-12 col-md-6 col-lg-4 library-item-col"
                                 data-title="{{ Str::lower($item->title) }}"
-                                data-desc="{{ Str::lower(strip_tags($item->description ?? '')) }}"
+                                data-desc="{{ Str::lower(\App\Support\RichTextSanitizer::toPlainText($item->description) ?? '') }}"
                                 data-category="{{ Str::lower($item->category ?? '') }}"
                             >
                                 <article class="library-card">
@@ -171,14 +176,13 @@
         </main>
 
         @include('components.footer')
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-        <script src="https://kit.fontawesome.com/726e331ad1.js" crossorigin="anonymous"></script>
         @vite([
+            'resources/js/vendor.js',
             'resources/js/navbar/navbar.js',
             'resources/js/navbar/navbar-dropdown.js'
         ])
         @if(count($documentsList) > 0)
-            <script>
+            <script nonce="{{ Vite::cspNonce() }}">
                 document.addEventListener('DOMContentLoaded', function () {
                     const searchInput = document.getElementById('librarySearchInput');
                     const categoryButtons = document.querySelectorAll('.library-category-btn');

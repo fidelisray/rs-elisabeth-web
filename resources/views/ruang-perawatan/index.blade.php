@@ -1,11 +1,17 @@
+@php
+    $pageDescription = __('Kenyamanan dan kesembuhan Anda adalah prioritas kami. Pilih ruang perawatan yang sesuai dengan kebutuhan, dari suite eksklusif hingga kelas yang terjangkau, semua dengan standar pelayanan paripurna.');
+@endphp
 <!doctype html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ ($activeSiteTheme ?? null)?->themeKey ?? 'default' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    @include('components.seo-meta', ['title' => __('Ruang Perawatan') . ' - RS St. Elisabeth Semarang'])
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    @include('components.seo-meta', [
+        'title' => __('Ruang Perawatan') . ' - RS St. Elisabeth Semarang',
+        'seoDescription' => $pageDescription,
+    ])
     @vite([
+        'resources/css/vendor.css',
         'resources/css/style.css',
         'resources/css/footer.css',
         'resources/css/btn-accent.css',
@@ -17,16 +23,20 @@
 </head>
 <body>
 
+    @if (!empty($previewMeta['is_preview']))
+        @include('components.preview-banner', ['previewMeta' => $previewMeta])
+    @endif
+
     @include('components.navbar')
 
-    <main class="ruang-perawatan-canvas">
+    <main id="main-content" tabindex="-1" class="ruang-perawatan-canvas">
         <h1 class="visually-hidden">{{ __('Ruang Perawatan RS Santa Elisabeth Semarang') }}</h1>
 
         @include('components.hero-section', [
             'badgeIcon' => 'fa-solid fa-bed-pulse',
             'badgeText' => __('Akomodasi & Rawat Inap'),
             'title' => __('Ruang Perawatan'),
-            'subtitle' => __('Kenyamanan dan kesembuhan Anda adalah prioritas kami. Pilih ruang perawatan yang sesuai dengan kebutuhan, dari suite eksklusif hingga kelas yang terjangkau, semua dengan standar pelayanan paripurna.'),
+            'subtitle' => $pageDescription,
             'headingTag' => 'h2',
             'breadcrumbs' => [
                 ['label' => __('Beranda'), 'url' => url('/')],
@@ -102,7 +112,7 @@
                                 }
                             }
                             $tagsSearch = \Illuminate\Support\Str::lower(implode(' ', array_filter($tagsCollector)));
-                            $descSearch = \Illuminate\Support\Str::lower(strip_tags(($room->tagline ?? '') . ' ' . ($room->description ?? '')));
+                            $descSearch = \Illuminate\Support\Str::lower(\App\Support\RichTextSanitizer::toPlainText(($room->tagline ?? '') . ' ' . ($room->description ?? '')) ?? '');
                         @endphp
                         <div
                             class="col-12 col-md-6 col-lg-4 room-card-col"
@@ -116,7 +126,7 @@
                                 <div class="room-thumb-wrapper">
                                     <a href="{{ route('ruang-perawatan.show', $room->slug) }}" class="room-thumb-link" aria-label="{{ __('Lihat Detail') }} {{ $room->name }}">
                                         <img
-                                            src="{{ $room->image_url ?? Vite::asset('resources/images/feature.jfif') }}"
+                                            src="{{ $room->image_url ?? Vite::asset('resources/images/feature-640.webp') }}"
                                             alt="{{ $room->name }} RS St. Elisabeth Semarang"
                                             loading="lazy"
                                         >
@@ -159,7 +169,7 @@
 
                                     @if($room->tagline || $room->description)
                                     <p class="room-description">
-                                        {{ $room->tagline ?? \Illuminate\Support\Str::limit(strip_tags($room->description), 145) }}
+                                        {{ $room->tagline ?? \App\Support\RichTextSanitizer::toPlainText($room->description, 145) }}
                                     </p>
                                     @endif
 
@@ -265,7 +275,7 @@
                                 <span>{{ __('Hubungi via WhatsApp') }}</span>
                             </a>
                             <a
-                                href="https://regonline.rs-elisabeth.com"
+                                href="{{ config('services.regonline.base_url') }}"
                                 target="_blank"
                                 rel="noopener"
                                 class="btn-cta-outline"
@@ -289,9 +299,8 @@
     @include('components.footer')
 
     @include('components.floating-buttons')
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
-    <script src="https://kit.fontawesome.com/726e331ad1.js" crossorigin="anonymous"></script>
     @vite([
+        'resources/js/vendor.js',
         'resources/js/navbar/navbar.js',
         'resources/js/navbar/navbar-dropdown.js',
         'resources/js/ruang-perawatan/ruang-perawatan.js',

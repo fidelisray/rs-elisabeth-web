@@ -150,28 +150,33 @@ h6 {
     #home-hero {
         min-height: 310px;
         height: auto;
-        padding: 2.75rem 0;
+        padding: var(--m-section-padding) 0;
     }
 
     #home-hero h1 {
-        font-size: 1.5rem !important;
-        line-height: 1.28 !important;
-        margin-bottom: 0.65rem !important;
+        font-size: var(--m-text-title) !important;
+        line-height: 1.25 !important;
+        margin-bottom: 0.75rem !important;
     }
 
     #home-hero p,
     #home-hero p.fs-5 {
-        font-size: 0.9rem !important;
-        line-height: 1.55 !important;
+        font-size: var(--m-text-body) !important;
+        line-height: 1.6 !important;
         margin-bottom: 1.25rem !important;
     }
 
     #home-hero .btn-hero-outline {
         padding: 0.65rem 1.35rem !important;
-        font-size: 0.88rem !important;
-        min-height: 44px;
+        font-size: var(--m-text-compact) !important;
+        min-height: var(--m-control-height);
         display: inline-flex;
         align-items: center;
         justify-content: center;
+    }
+
+    .hero-bg-image {
+        background-attachment: scroll;
+        background-size: cover;
     }
 }
